@@ -23,7 +23,7 @@ Site : https://tafir.fr
 - [Avoir au Maroc](https://tafir.fr/ressources/avoir-facture-maroc.html) : corriger une facture sans casser la numérotation
 - [Relancer une facture impayée](https://tafir.fr/ressources/relancer-facture-impayee-maroc.html) : méthode en 3 étapes
 - [Présentation de Tafir](https://tafir.fr/presentation.html) : ce que fait Tafir, étape par étape
-- [Facturation électronique au Maroc](https://tafir.fr/actualites/facturation-electronique-maroc.html) : calendrier annoncé, ce qui est confirmé ou non, sources
+- [Facturation électronique au Maroc](https://tafir.fr/actualites/facturation-electronique-maroc.html) : loi de finances 2027 (facultative au départ), ce qui est confirmé ou non, sources
 - [À propos](https://tafir.fr/a-propos.html) : mission et limites
 - [Mentions légales](https://tafir.fr/legal.html) : CGU et confidentialité
 
