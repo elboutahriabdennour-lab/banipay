@@ -33,3 +33,4 @@ Site : https://tafir.fr
 - [Guide 2 : facturer](https://tafir.fr/guides/Tafir-Guide-2-Facturer.pdf)
 - [Guide 3 : être payé et piloter](https://tafir.fr/guides/Tafir-Guide-3-Etre-paye-et-piloter.pdf)
 - [Guide 4 : comptable, exports et connexions](https://tafir.fr/guides/Tafir-Guide-4-Comptable-et-connexions.pdf)
+- [Facture électronique pour une TPE au Maroc](https://tafir.fr/ressources/facture-electronique-tpe-maroc.html) : ce qui est confirmé, ce qui ne l'est pas, cinq gestes utiles
