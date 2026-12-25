@@ -61,19 +61,29 @@ const sb = {
     return resultat;
   },
 
+  // Adresse où Supabase renvoie la personne après un clic dans un e-mail. Lue UNIQUEMENT dans l'URL de la requête :
+  // sans elle, le lien de confirmation ramenait sur la page d'accueil du site, déconnecté.
+  retour() { return '?redirect_to=' + encodeURIComponent(window.location.origin + '/app.html'); },
+
   async login(email, pwd) {
     const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
       method: 'POST',
       headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password: pwd })
     });
-    const d = await r.json();
-    if (d.error) throw new Error(d.error_description || d.error);
+    const d = await r.json().catch(function() { return {}; });
+    // Supabase renvoie ses erreurs sous « msg » / « error_code » (vérifié le 25/12) : on se fie au statut HTTP.
+    if (!r.ok || !d.access_token) {
+      if (d.error_code === 'email_not_confirmed' || /not confirmed/i.test(d.msg || d.error_description || '')) throw new Error('Email not confirmed');
+      if (r.status === 429) throw new Error('Trop d\'essais. Patientez une minute puis réessayez.');
+      if (r.status >= 500) throw new Error('Le service ne répond pas. Réessayez dans un instant.');
+      throw new Error('Email ou mot de passe incorrect');
+    }
     sb._setSession(d);
   },
 
   async signup(email, pwd, meta) {
-    const r = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/signup${sb.retour()}`, {
       method: 'POST',
       headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email, password: pwd, data: meta })
@@ -98,7 +108,7 @@ const sb = {
   // jamais un vrai renvoi. Aucun email n'a donc jamais été réellement
   // renvoyé via ce bouton.
   async resendConfirmation(email) {
-    const r = await fetch(`${SUPABASE_URL}/auth/v1/resend`, {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/resend${sb.retour()}`, {
       method: 'POST',
       headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'signup', email: email })
@@ -124,9 +134,8 @@ const sb = {
 
   _setSession(d) {
     sb.token = d.access_token;
-    sb.user = d.user;
     localStorage.setItem('bp_t', d.access_token);
-    localStorage.setItem('bp_u', JSON.stringify(d.user));
+    if (d.user) { sb.user = d.user; localStorage.setItem('bp_u', JSON.stringify(d.user)); }
     if (d.refresh_token) localStorage.setItem('bp_r', d.refresh_token);
     clearInterval(sb.refreshTimer);
     sb.refreshTimer = setInterval(() => sb.refreshSession(), 45 * 60 * 1000);

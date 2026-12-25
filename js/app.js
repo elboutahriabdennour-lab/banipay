@@ -175,13 +175,16 @@ async function afficherPageInvitation(email, entrepriseId) {
         'Vous avez été invité(e) à accéder aux données comptables de cette entreprise en lecture seule. Connectez-vous (ou créez un compte) avec l\u2019adresse ' + escapeHTML(email) + ' : l\u2019invitation vous attend dans vos notifications.' +
       '</div>' +
       '<button id="btn-accept-inv" style="width:100%;padding:14px;background:#6E8F4E;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">' +
-        'Se connecter pour répondre' +
+        'Créer mon accès gratuit' +
       '</button>' +
+      '<button id="btn-login-inv" style="width:100%;padding:12px;margin-top:8px;background:#fff;color:#1B5E4B;border:1.5px solid #DDE3DA;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">J\u2019ai déjà un compte</button>' +
       '<div style="margin-top:20px;font-size:11px;color:#8E9C95">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>' +
     '</div></div>';
   setTimeout(function() {
     const btnA = document.getElementById('btn-accept-inv');
-    if (btnA) btnA.onclick = function() { window.location.href = window.location.origin + window.location.pathname; };
+    if (btnA) btnA.onclick = function() { window.location.href = window.location.origin + window.location.pathname + '?inscription=comptable&email=' + encodeURIComponent(email); };
+    const btnL = document.getElementById('btn-login-inv');
+    if (btnL) btnL.onclick = function() { window.location.href = window.location.origin + window.location.pathname; };
   }, 100);
 }
 
@@ -589,6 +592,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     history.replaceState(null, '', window.location.pathname + window.location.search);
     if (typeof sb._setSession === 'function') {
       sb._setSession({ access_token: accessTokenInvite, refresh_token: refreshTokenInvite });
+      // Le lien reçu par e-mail ne contient pas la fiche de la personne : on la demande. Sans elle, aucune facture
+      // ne pouvait être enregistrée et un comptable arrivait dans un espace entreprise.
+      await sb.verifySession();
+      if (sb.user) localStorage.setItem('bp_u', JSON.stringify(sb.user));
+      if (!sb.user) { sb.logout(); goScreen('auth', null); switchTab('login'); showToast('E-mail confirmé. Connectez-vous.', 'success'); return; }
+      if (typeof suivreEtape === 'function') suivreEtape('email-confirme');
     }
     if (typeof apresConnexionVerifierTelephone === 'function') {
       await apresConnexionVerifierTelephone();
@@ -663,41 +672,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       localStorage.removeItem('bp_remember_v2');
       goScreen('auth');
     } else {
-      const metaRole = sb.user?.user_metadata?.role;
-      let role = metaRole || 'entreprise';
-      CPT.role = role;
-      if (role === 'comptable') {
-        await loadComptableApp();
-        goScreen('comptable');
-      } else {
-        try {
-          const rEnt = await fetch(SUPABASE_URL + '/rest/v1/rpc/mon_entreprise_id', {
-            method: 'POST',
-            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token, 'Content-Type': 'application/json' },
-            body: JSON.stringify({})
-          });
-          STATE.entrepriseId = rEnt.ok ? (await rEnt.json()) : sb.user.id;
-        } catch(eEnt) { STATE.entrepriseId = sb.user.id; }
-        await loadAll();
-        verifierChangementsDevis();
-        verifierRappels();
-        await loadAchats();
-      if (typeof loadBonsCommande === 'function') await loadBonsCommande();
-      if (typeof loadBonsLivraison === 'function') await loadBonsLivraison();
-      if (typeof loadRelancesEnvoyees === 'function') await loadRelancesEnvoyees();
-      // FIX (fonction déjà codée, jamais appelée) : sans ce chargement,
-      // STATE.relancesAchatsVues restait toujours vide — un rappel de
-      // paiement fournisseur déjà "vu" réapparaissait donc chaque jour
-      // au lieu de rester masqué, puisque _relanceAchatDejaVue() ne
-      // trouvait jamais aucune trace de ce qui avait déjà été vu.
-      if (typeof loadRelancesAchatsVues === 'function') await loadRelancesAchatsVues();
-      if (typeof loadEmployes === 'function') await loadEmployes();
-      if (typeof loadDemandesDevis === 'function') await loadDemandesDevis();
-    await loadConversations();
-        if (typeof loadAbonnements === 'function') await loadAbonnements();
-        if (typeof verifierAbonnements === 'function') await verifierAbonnements();
-        goScreen('dashboard');
-      }
+      // Même chemin que la connexion normale : droits, profil et données sont chargés pareil après une actualisation.
+      if (typeof chargementGoogle === 'function') chargementGoogle(true);
+      try {
+        await _continuerApresAuthentification(sb.user?.email || '', null, true, true);
+        if (CPT.role !== 'comptable') {
+          await _essai(async function() { verifierChangementsDevis(); verifierRappels(); }, 'rappels');
+          await _essai(loadConversations, 'loadConversations');
+        }
+      } finally { if (typeof chargementGoogle === 'function') chargementGoogle(false); }
     }
   } else {
     goScreen('auth');

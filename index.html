@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>
+// Lien reçu par e-mail (confirmation, mot de passe) arrivé sur l'accueil : on l'envoie à l'application.
+if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/app.html'+location.search+location.hash);
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tafir : devis et factures pour les entreprises marocaines</title>
@@ -159,7 +163,7 @@
       <h1>Facturez en quelques minutes, <em>votre comptable voit tout</em></h1>
       <p class="lead">Tafir aide les entreprises marocaines à créer leurs devis et leurs factures depuis le téléphone, et donne à leur comptable un accès direct.</p>
       <div class="ctas">
-        <a href="app.html" class="btn btn-vert">Commencer gratuitement</a>
+        <a href="/app.html?inscription=entreprise" class="btn btn-vert">Commencer gratuitement</a>
         <a href="#etapes" class="btn btn-contour">Voir comment ça marche</a>
       </div>
       <ul class="points">
@@ -213,7 +217,7 @@
       <article class="carte"><div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></div><h3>Avoirs et paiements</h3><p>Corrigez une facture par un avoir. Paiements partiels et historique.</p></article>
       <article class="carte"><div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></div><h3>Clients et catalogue</h3><p>ICE, IF et RC enregistrés une fois. Import de vos clients depuis un fichier CSV.</p></article>
       <article class="carte"><div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21c3 0 5-1 5-4a3 3 0 0 0-3-3c-2 0-2 3-2 7z"/><path d="M8 14 20 3l1 1-11 12"/></svg></div><h3>Votre modèle de facture</h3><p>Logo, couleurs et police. Tafir propose des couleurs à partir de votre logo.</p></article>
-      <article class="carte"><div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/></svg></div><h3>Exports et TVA</h3><p>Export CSV, récapitulatif de TVA et journal des actions.</p></article>
+      <article class="carte"><div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/></svg></div><h3>Exports et TVA</h3><p>Export CSV, journal des actions, TVA détaillée sur chaque facture.</p></article>
       <article class="carte"><div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><h3>Mobile d’abord</h3><p>Pensé pour le téléphone&nbsp;: créez une facture chez le client, sans installer d’application.</p></article>
     </div>
   </div>
@@ -231,7 +235,7 @@
         <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Notes échangées sur chaque facture</li>
         <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Accès gratuit pour le comptable</li>
       </ul>
-      <p class="petit">Vous êtes comptable&nbsp;? Demandez à votre client de vous inviter, ou <a href="app.html">créez votre accès</a>.</p>
+      <p class="petit">Vous êtes comptable&nbsp;? Demandez à votre client de vous inviter, ou <a href="/app.html?inscription=comptable">créez votre accès</a>.</p>
     </div>
     <div class="panneau" aria-hidden="true">
       <div class="p-titre">À traiter <span class="badge b-att">3</span></div>
@@ -249,7 +253,7 @@
     <div class="prix">
       <span class="badge-gratuit">Aujourd'hui, tout est gratuit</span>
       <p>Pas de carte bancaire, pas d'engagement. Un compte suffit pour commencer à facturer.</p>
-      <a href="app.html" class="btn btn-vert">Créer mon compte</a>
+      <a href="/app.html?inscription=entreprise" class="btn btn-vert">Créer mon compte</a>
     </div>
   </div>
 </section>
@@ -292,7 +296,7 @@
   <div class="in etroit centre">
     <h2>Votre première facture, aujourd'hui</h2>
     <p>Créez votre compte en une minute. Aucune carte bancaire.</p>
-    <a href="app.html" class="btn btn-lime">Commencer gratuitement</a>
+    <a href="/app.html?inscription=entreprise" class="btn btn-lime">Commencer gratuitement</a>
   </div>
 </section>
 </main>

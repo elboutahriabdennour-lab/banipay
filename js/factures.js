@@ -339,6 +339,7 @@ function ajouterDepuisCatalogue(id) {
 }
 
 async function sauvegarderFacture(isDraft = false) {
+  if (window._factureEnCours) return; // double appui : une seule facture
   if (!isDraft && typeof verifierConnexionRequise === 'function' && !verifierConnexionRequise()) return;
   const client = el('f-client')?.value.trim();
   if (!client) { showToast('Entrez le nom du client', 'error'); return; }
@@ -352,14 +353,14 @@ async function sauvegarderFacture(isDraft = false) {
   const tot = calculerTotauxLignes(STATE.lignesF);
   const ht = tot.ht;
   if (!isDraft) {
-    const pe = STATE.profil || {};
-    if (!/^\d{15}$/.test(String(pe.ice || '').trim()) || !String(pe.adresse || '').trim()) {
+    if (identiteEmetteurIncomplete()) {
       demanderIdentiteEmetteur(function () { sauvegarderFacture(false); });
       return;
     }
   }
   const statut = isDraft ? 'brouillon' : (el('f-statut')?.value || 'envoyee');
   showToast('⏳ Sauvegarde...');
+  window._factureEnCours = true;
   try {
     const clientConnu = (STATE.clients || []).find(function(c) { return c.nom === client; });
     const body = {
@@ -387,8 +388,11 @@ async function sauvegarderFacture(isDraft = false) {
     }
     logAudit('facture', r[0].id, 'creation', (r[0].ref || '') + ' — ' + client + ' — ' + fmt(body.ttc) + ' MAD');
     if (!isDraft) await decrementerStockDepuisLignes(STATE.lignesF, r[0].ref);
-    setTimeout(() => goScreen('dashboard'), 800);
+    if (!isDraft && typeof suivreEtape === 'function') suivreEtape('facture-creee');
+    // On ouvre la facture créée : l'étape suivante, c'est de l'envoyer.
+    if (isDraft) setTimeout(() => goScreen('dashboard'), 800); else openDetail(r[0].id);
   } catch(e) { showToast('❌ ' + e.message, 'error'); }
+  finally { window._factureEnCours = false; }
 }
 
 async function dupliquerFacture(id) {
@@ -1331,7 +1335,8 @@ function demanderIdentiteEmetteur(apres) {
     '<label class="a-lbl">Adresse</label><input class="m-inp" id="idn-adresse" value="' + escapeHTML(p.adresse || '') + '">' +
     '<label class="a-lbl">Ville</label><input class="m-inp" id="idn-ville" value="' + escapeHTML(p.ville || '') + '">' +
     '<label class="a-lbl">Identifiant fiscal (IF)</label><input class="m-inp" id="idn-if" value="' + escapeHTML(p.identifiant_fiscal || '') + '">' +
-    '<label class="a-lbl">RC (si vous en avez un)</label><input class="m-inp" id="idn-rc" value="' + escapeHTML(p.rc || '') + '">' +
+    '<label class="a-lbl">RC (registre de commerce)</label><input class="m-inp" id="idn-rc" value="' + escapeHTML(p.rc || '') + '">' +
+    '<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0 12px;cursor:pointer"><input type="checkbox" id="idn-ae"' + (p.forme === 'Auto-entrepreneur' ? ' checked' : '') + ' style="width:18px;height:18px;flex:none">Je suis auto-entrepreneur (pas de RC)</label>' +
     '<button class="m-btn" id="idn-ok">Enregistrer et continuer</button>' +
     '<button class="m-btn-sec" id="idn-non">Annuler</button></div>';
   document.body.appendChild(ov);
@@ -1341,9 +1346,16 @@ function demanderIdentiteEmetteur(apres) {
     const ice = v('idn-ice'), adresse = v('idn-adresse');
     if (!/^\d{15}$/.test(ice)) { showToast('L\'ICE doit contenir exactement 15 chiffres', 'error'); return; }
     if (!adresse) { showToast('Entrez votre adresse', 'error'); return; }
+    if (!v('idn-raison')) { showToast('Entrez le nom de l\'entreprise', 'error'); return; }
+    if (!v('idn-if')) { showToast('Entrez votre identifiant fiscal (IF)', 'error'); return; }
+    const ae = document.getElementById('idn-ae').checked;
+    if (!ae && !v('idn-rc')) { showToast('Entrez votre RC, ou cochez « auto-entrepreneur »', 'error'); return; }
     const data = { id: (STATE.entrepriseId || sb.user.id), raison: v('idn-raison'), ice: ice, adresse: adresse, ville: v('idn-ville'), identifiant_fiscal: v('idn-if'), rc: v('idn-rc') };
+    if (ae) data.forme = 'Auto-entrepreneur'; else if (p.forme === 'Auto-entrepreneur') data.forme = '';
     try {
       await sb.upsert('profils_entreprise', data);
+      STATE.profil = STATE.profil || {};
+      if ('forme' in data) STATE.profil.forme = data.forme;
       Object.assign(STATE.profil, { raison: data.raison, ice: ice, adresse: adresse, ville: data.ville, identifiant_fiscal: data.identifiant_fiscal, rc: data.rc });
       ov.remove();
       if (typeof apres === 'function') apres();

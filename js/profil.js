@@ -775,7 +775,7 @@ async function supprimerReleve(id) {
   } catch(e) { showToast('Erreur', 'error'); }
 }
 async function inviterComptable() {
-  if (typeof verifierAccesFeature === 'function' && !verifierAccesFeature('comptable_lie', 'Accès comptable')) return;
+  // L'accès comptable est gratuit pour tous : aucun verrou de forfait ici.
   const overlay = document.createElement('div');
   overlay.id = 'modal-inv-cpt';
   overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,0.6);display:flex;align-items:flex-end';
@@ -784,7 +784,7 @@ async function inviterComptable() {
   box.innerHTML =
     '<div style="width:40px;height:4px;background:#DDE3DA;border-radius:2px;margin:0 auto 20px"></div>' +
     '<div style="font-size:17px;font-weight:700;margin-bottom:6px">🤝 Inviter mon comptable</div>' +
-    '<div style="font-size:13px;color:#5B6B64;margin-bottom:16px">Saisissez l\'email de votre comptable. Il recevra une notification dans Tafir.</div>' +
+    '<div style="font-size:13px;color:#5B6B64;margin-bottom:16px">Saisissez l\'email de votre comptable, puis envoyez-lui le lien d\'invitation. C\'est gratuit pour lui.</div>' +
     '<input id="inv-cpt-email-input" class="f-inp" type="email" placeholder="comptable@cabinet.ma" style="margin-bottom:12px">' +
     '<button id="btn-send-inv-cpt" style="width:100%;padding:13px;background:#1B5E4B;color:#fff;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px">✉️ Envoyer l\'invitation</button>' +
     '<button id="btn-close-inv-cpt-modal" style="width:100%;padding:11px;background:#EAE4DA;color:#5B6B64;border:none;border-radius:12px;font-size:13px;cursor:pointer;font-family:inherit">Annuler</button>' +
@@ -867,8 +867,21 @@ async function inviterComptable() {
         })
       });
       feedback.style.color = '#6E8F4E';
-      feedback.textContent = '✅ Invitation envoyée ! Le comptable sera notifié à sa prochaine connexion.';
-      setTimeout(function() { overlay.remove(); }, 2000);
+      try { if (typeof comptableInviteCle === 'function') localStorage.setItem(comptableInviteCle(), '1'); } catch (e) {}
+      if (typeof majDemarrage === 'function') majDemarrage();
+      // Un comptable qui n'a pas encore Tafir ne verrait jamais une notification interne : on donne le lien à envoyer.
+      const lienInv = window.location.origin + '/app.html?invite_email=' + encodeURIComponent(emailCpt) + '&entreprise=' + encodeURIComponent(uid);
+      const texteInv = 'Bonjour, je fais mes factures sur Tafir. Voici votre accès gratuit pour consulter mes factures et les exporter : ' + lienInv;
+      box.innerHTML = '<div style="font-size:17px;font-weight:700;margin-bottom:6px">Dernière étape : envoyez-lui le lien</div>' +
+        '<div style="font-size:13px;color:#5B6B64;margin-bottom:16px">L\'invitation est enregistrée pour ' + escapeHTML(emailCpt) + '. Il doit ouvrir ce lien pour l\'accepter.</div>' +
+        '<a class="s-btn blue" id="inv-wa" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">Envoyer par WhatsApp</a>' +
+        '<a class="s-btn gray" id="inv-mail" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">Envoyer par e-mail</a>' +
+        '<button type="button" class="s-btn gray" id="inv-copie" style="width:100%;margin-bottom:8px">Copier le lien</button>' +
+        '<button type="button" id="inv-fin" style="width:100%;padding:11px;background:none;border:none;color:#5B6B64;font:inherit;font-size:13px;cursor:pointer">Terminé</button>';
+      document.getElementById('inv-wa').href = 'https://wa.me/?text=' + encodeURIComponent(texteInv);
+      document.getElementById('inv-mail').href = 'mailto:' + encodeURIComponent(emailCpt) + '?subject=' + encodeURIComponent('Votre accès à mes factures') + '&body=' + encodeURIComponent(texteInv);
+      document.getElementById('inv-copie').onclick = function () { navigator.clipboard?.writeText(texteInv).then(function () { showToast('✅ Lien copié', 'success'); }); };
+      document.getElementById('inv-fin').onclick = function () { overlay.remove(); };
     } catch(e) {
       feedback.style.color = '#B23A2E';
       feedback.textContent = 'Erreur: ' + e.message;

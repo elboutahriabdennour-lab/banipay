@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="css/fonts.css?v=1">
 <link rel="stylesheet" href="css/style.css?v=1786737877">
 <link rel="stylesheet" href="css/icones.css?v=1">
-<link rel="stylesheet" href="css/refonte.css?v=5">
+<link rel="stylesheet" href="css/refonte.css?v=20261225">
 <style>
 #screen-comptable.active{display:flex!important;flex-direction:column}
 </style>
@@ -218,21 +218,21 @@
 </div>
 
 <script src="js/monitoring-erreurs.js?v=2"></script>
-<script src="js/config.js?v=1789327380"></script>
-  <script src="js/utils.js?v=1789327380"></script>
-  <script src="js/auth.js?v=179060000057"></script>
-<script src="js/auth-google.js?v=8"></script>
+<script src="js/config.js?v=20261225"></script>
+  <script src="js/utils.js?v=20261225"></script>
+  <script src="js/auth.js?v=20261225"></script>
+<script src="js/auth-google.js?v=20261225"></script>
 <script src="js/modele-facture.js?v=1"></script>
 <script src="js/menu-compte.js?v=1"></script>
 <script src="js/dictee-facture.js?v=1795015873"></script>
 <script src="js/export-ventes.js?v=1"></script>
 <script src="js/anti-doublons.js?v=1"></script>
 <script src="js/menu-lateral.js?v=3"></script>
-  <script src="js/nav.js?v=179060000057"></script>
+  <script src="js/nav.js?v=20261225"></script>
   <script src="js/marche.js?v=1789327380"></script>
   <script src="js/contrats.js?v=1789327380"></script>
-  <script src="js/factures.js?v=179040000054"></script>
-  <script src="js/devis.js?v=178932738054"></script>
+  <script src="js/factures.js?v=20261225"></script>
+  <script src="js/devis.js?v=20261225"></script>
   <script src="js/clients.js?v=178932738054"></script>
   <script src="js/produits.js?v=178932738054"></script>
   <script src="js/pdf.js?v=1789327380"></script>
@@ -248,7 +248,7 @@
   <script src="js/liaisons.js?v=1"></script>
   <script src="js/admin.js?v=1"></script>
   <script src="js/a11y.js?v=1"></script>
-  <script src="js/profil.js?v=178932738057"></script>
+  <script src="js/profil.js?v=20261225"></script>
   <script src="js/comptable.js?v=1795015873"></script>
   <script src="js/messages.js?v=1789327380"></script>
 <script src="js/achats.js?v=1789327380"></script>
@@ -276,7 +276,7 @@
 <script src="js/chat-ticket.js?v=1789327380"></script>
 <script src="js/offres.js?v=1795015873"></script>
 <script src="js/acces-total.js?v=1795015873"></script>
-<script src="js/onboarding.js?v=1789327380"></script>
+<script src="js/parcours.js?v=1"></script>
 <script src="js/notes-facture.js?v=1789327380"></script>
 <script src="js/support.js?v=1789327380"></script>
 <script src="js/devis-recus.js?v=1789327380"></script>
@@ -284,7 +284,7 @@
 <script src="js/selection.js?v=1789327380"></script>
 <script src="js/abonnements.js?v=1789327380"></script>
 <script src="js/signature.js?v=1789327380"></script>
-<script src="js/app.js?v=178932738057"></script>
+<script src="js/app.js?v=20261225"></script>
 
 <!-- ARCHIVE -->
 <div class="screen" id="screen-archive">
@@ -1754,8 +1754,8 @@
           <button type="button" onclick="togglePwd('login-password','eye-login')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#8E9C95;padding:0" id="eye-login">👁️</button>
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin:10px 0">
-          <input type="checkbox" id="remember-me" style="width:16px;height:16px;cursor:pointer" onchange="toggleRememberMe()">
-          <label for="remember-me" style="font-size:13px;color:#5B6B64;cursor:pointer">Se souvenir de moi</label>
+          <input type="checkbox" id="remember-me" checked style="width:16px;height:16px;cursor:pointer" onchange="toggleRememberMe()">
+          <label for="remember-me" style="font-size:13px;color:#5B6B64;cursor:pointer">Rester connecté sur cet appareil</label>
         </div>
         <div id="login-err" class="a-err"></div>
         <button class="a-btn a-btn-blue" onclick="doLogin()">Se connecter</button>
@@ -1765,7 +1765,8 @@
       </div>
       <div id="aw-signup" style="display:none">
         <div style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#8E9C95;font-size:13px;margin-bottom:16px" onclick="switchTab('login')">← Retour</div>
-        <div class="auth-title">Créer un compte</div>
+        <div class="auth-title">Créer un compte gratuit</div>
+        <div id="zone-google-inscription"></div>
 
         <!-- ÉTAPE 1: Choisir le type de compte EN PREMIER -->
         <div style="margin-bottom:16px">
@@ -1796,14 +1797,11 @@
         <label class="a-lbl">Email</label><input id="signup-email" class="a-inp" type="email" placeholder="votre@email.com">
         <label class="a-lbl">Mot de passe</label>
         <div style="position:relative">
-          <input id="signup-password" class="a-inp" type="password" placeholder="8 car. min" oninput="checkPwdStrength()" autocomplete="new-password" style="padding-right:44px">
+          <input id="signup-password" class="a-inp" type="password" placeholder="8 caractères minimum" oninput="checkPwdStrength()" autocomplete="new-password" style="padding-right:44px">
           <button type="button" onclick="togglePwd('signup-password','eye-signup')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#8E9C95;padding:0" id="eye-signup">👁️</button>
         </div>
         <div class="pwd-bar"><div id="pwd-bar" class="pwd-fill"></div></div>
-        <div id="pwd-hint" class="pwd-hint"></div>
-        <label class="a-lbl">Confirmer le mot de passe</label>
-        <input id="signup-password2" class="a-inp" type="password" placeholder="Retapez le mot de passe" oninput="checkPwdMatch()">
-        <div id="pwd-match" style="font-size:11px;margin-top:4px;min-height:16px"></div>
+        <div id="pwd-hint" class="pwd-hint">Avec 1 majuscule et 1 chiffre</div>
         <div id="signup-err" class="a-err"></div>
         <!-- NOUVEAU (protection anti-abus) : champ invisible pour un
              humain (position hors écran + tabindex désactivé), que les
@@ -3350,7 +3348,7 @@
 <script src="js/brand.js?v=1"></script>
 <script src="js/refonte.js?v=1"></script>
 <script src="js/mode.js?v=3"></script>
-  <script src="js/bandeau-profil.js?v=1"></script>
+  <script src="js/bandeau-profil.js?v=20261225"></script>
 <script src="js/icones.js?v=1"></script>
 </body>
 </html>

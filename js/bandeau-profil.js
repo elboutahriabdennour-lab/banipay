@@ -1,27 +1,20 @@
 // Tafir — bandeau-profil.js
-// Informations légales de l'entreprise incomplètes : un bandeau sur l'accueil le rappelle, et la création d'une facture est bloquée (voir nav.js).
-function profilLegalIncomplet() {
-  var p = (typeof STATE !== 'undefined' && STATE.profil) ? STATE.profil : null;
-  if (!p || !Object.keys(p).length) return false; // profil pas encore chargé : on ne bloque pas par erreur
-  var rcRequis = p.forme !== 'Auto-entrepreneur'; // l'auto-entrepreneur n'a pas de RC
-  return !p.raison || !p.secteur || (rcRequis && !p.rc) || !p.identifiant_fiscal || !p.ice;
-}
-
+// Rappel sur l'accueil si une mention obligatoire manque alors que des factures existent déjà.
+// Pour un compte sans facture, la liste « Pour démarrer » (js/parcours.js) suffit.
 function majBandeauProfil() {
   var sc = document.getElementById('screen-dashboard');
   if (!sc) return;
   var ancien = document.getElementById('bandeau-profil');
   if (ancien) ancien.remove();
-  if (!profilLegalIncomplet()) return;
+  if (typeof CPT !== 'undefined' && CPT.role === 'comptable') return;
+  if (!(STATE.factures || []).some(function (f) { return f.statut !== 'brouillon'; })) return;
+  if (!identiteEmetteurIncomplete()) return;
   var b = document.createElement('div');
   b.id = 'bandeau-profil';
   b.setAttribute('role', 'status');
-  b.innerHTML = '<div class="bp-txt"><b>Informations légales à compléter</b><span>Raison sociale, secteur, RC, IF et ICE sont nécessaires pour créer une facture.</span></div>' +
+  b.innerHTML = '<div class="bp-txt"><b>Informations à compléter</b><span>ICE, IF, RC et adresse doivent figurer sur vos factures.</span></div>' +
     '<button type="button" class="bp-btn">Compléter</button>';
-  b.querySelector('.bp-btn').onclick = function () {
-    goScreen('profil', null);
-    setTimeout(function () { if (typeof goProfilEdit === 'function') goProfilEdit(true); }, 200);
-  };
+  b.querySelector('.bp-btn').onclick = function () { demanderIdentiteEmetteur(function () { showToast('✅ Informations enregistrées', 'success'); majBandeauProfil(); }); };
   var apres = sc.querySelector('.dash-hello');
   if (apres && apres.parentNode) apres.parentNode.insertBefore(b, apres.nextSibling);
 }

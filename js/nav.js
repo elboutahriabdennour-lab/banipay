@@ -603,13 +603,7 @@ function goScreen(name, options) {
     if (typeof afficherVerrou === 'function') afficherVerrou(name);
     return;
   }
-  // Une facture doit porter les informations légales de l'émetteur : on bloque la création tant qu'elles manquent.
-  if (name === 'nouvelle' && typeof profilLegalIncomplet === 'function' && profilLegalIncomplet()) {
-    if (typeof showToast === 'function') showToast('⚠️ Complétez vos informations légales (raison sociale, ICE, IF, RC) avant de créer une facture', 'error');
-    goScreen('profil', null);
-    setTimeout(function () { if (typeof goProfilEdit === 'function') goProfilEdit(true); }, 200);
-    return;
-  }
+  // Les mentions légales sont demandées à l'ÉMISSION (sauvegarderFacture / convertirEnFacture), pas avant de commencer.
   // FIX (bug trouvé — bouton déconnexion) : sb.logout() (config.js) vide
   // entièrement STATE avant de le réinitialiser partiellement — sans
   // jamais recréer _historiqueEcrans. Sans cette ligne, l'appel suivant
@@ -639,7 +633,8 @@ function goScreen(name, options) {
   }
   hideToast();
   if (typeof appliquerMode === 'function') setTimeout(appliquerMode, 50);
-  if (name === 'dashboard' && typeof majBandeauProfil === 'function') setTimeout(majBandeauProfil, 400);
+  if (name === 'dashboard') setTimeout(function () { if (typeof majBandeauProfil === 'function') majBandeauProfil(); if (typeof majDemarrage === 'function') majDemarrage(); }, 60);
+  if (name === 'nouvelle' && typeof suivreEtape === 'function') suivreEtape('facture-commencee');
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const sc = el('screen-' + name);
   if (sc) { sc.classList.add('active'); sc.scrollTop = 0; }

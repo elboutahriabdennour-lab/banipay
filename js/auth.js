@@ -14,10 +14,10 @@ async function doForgotPassword() {
   // FIX (audit workflow) : même anti-pattern trouvé partout dans cet audit
   // — sans vérifier r.ok, la personne voyait "Lien envoyé" même en cas
   // d'échec, et attendrait indéfiniment un email qui n'arrive jamais.
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/recover${sb.retour()}`, {
     method: 'POST',
     headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, redirect_to: window.location.href })
+    body: JSON.stringify({ email })
   });
   if (!r.ok) { showToast('❌ Erreur — vérifiez votre email et réessayez', 'error'); return; }
   showToast('✅ Lien envoyé sur ' + email, 'success');
@@ -159,7 +159,6 @@ async function doSignup() {
   const nom = el('signup-nom')?.value.trim();
   const email = el('signup-email')?.value.trim();
   const pwd = el('signup-password')?.value;
-  const pwd2 = el('signup-password2')?.value;
   const role = el('signup-role')?.value || 'entreprise';
   const cabinet = el('signup-cabinet')?.value.trim() || '';
   const errEl = el('signup-err');
@@ -168,7 +167,6 @@ async function doSignup() {
   if (pwd.length < 8) { if(errEl) errEl.textContent = '8 caractères minimum'; return; }
   if (!/[A-Z]/.test(pwd)) { if(errEl) errEl.textContent = 'Au moins une majuscule'; return; }
   if (!/[0-9]/.test(pwd)) { if(errEl) errEl.textContent = 'Au moins un chiffre'; return; }
-  if (pwd !== pwd2) { if(errEl) errEl.textContent = 'Mots de passe différents'; return; }
   if (el('signup-cgu') && !el('signup-cgu').checked) { if(errEl) errEl.textContent = 'Veuillez accepter les conditions d\'utilisation et la politique de confidentialité'; return; }
   // NOUVEAU (retour utilisateur) : Supabase ne peut jamais confirmer si
   // un email de confirmation a vraiment été délivré — l'inscription
@@ -234,6 +232,7 @@ async function doSignup() {
       return;
     }
     window._pendingConfirmEmail = email;
+    if (typeof suivreEtape === 'function') suivreEtape('compte-cree');
     switchTab('confirm');
     const cEl3 = el('confirm-email-display');
     if (cEl3) cEl3.textContent = email;
@@ -318,6 +317,8 @@ async function doLogin() {
 
     await _continuerApresAuthentification(email, errEl, remember);
   } catch(e) {
+    // Compte créé mais e-mail pas encore confirmé : on montre l'écran « Vérifiez votre email » avec le bouton de renvoi.
+    if (/not confirmed/i.test(e.message || '')) { if (errEl) errEl.textContent = ''; showEmailConfirmScreen(email); return; }
     if (errEl) errEl.textContent = '❌ ' + (e.message || 'Email ou mot de passe incorrect');
   }
 }
@@ -326,7 +327,7 @@ async function doLogin() {
 // doLogin() pour être réutilisable après la vérification téléphone
 // réussie (voir confirmerCodeVerificationTelephone), sans dupliquer
 // toute la détection de rôle et le chargement du bon tableau de bord.
-async function _continuerApresAuthentification(email, errEl, remember) {
+async function _continuerApresAuthentification(email, errEl, remember, silencieux) {
   try {
     // NOUVEAU (chantier parrainage) : si un code de parrainage a été
     // capturé (voir app.js/index.html), on l'enregistre une seule fois
@@ -429,7 +430,7 @@ async function _continuerApresAuthentification(email, errEl, remember) {
       }, 30000);
       if (errEl) errEl.textContent = '';
       goScreen('comptable');
-      showToast('✅ Bienvenue dans votre espace comptable !', 'success');
+      if (!silencieux) showToast('✅ Bienvenue dans votre espace comptable !', 'success');
     } else {
       // Reset données avant chargement nouveau compte
       STATE.factures = []; STATE.devis = []; STATE.clients = [];
@@ -457,15 +458,18 @@ async function _continuerApresAuthentification(email, errEl, remember) {
       // simplement ignoré (avec un avertissement en console) et la
       // connexion continue quand même.
       await _essai(loadAll, 'loadAll');
-      await _essai(loadAchats, 'loadAchats');
-      if (typeof loadFournisseurs === 'function') await _essai(loadFournisseurs, 'loadFournisseurs');
-      if (typeof loadBonsCommande === 'function') await _essai(loadBonsCommande, 'loadBonsCommande');
-      if (typeof loadBonsLivraison === 'function') await _essai(loadBonsLivraison, 'loadBonsLivraison');
-      if (typeof loadRelancesEnvoyees === 'function') await _essai(loadRelancesEnvoyees, 'loadRelancesEnvoyees');
-      if (typeof loadEmployes === 'function') await _essai(loadEmployes, 'loadEmployes');
-      if (typeof loadDemandesDevis === 'function') await _essai(loadDemandesDevis, 'loadDemandesDevis');
-      if (typeof chargerMesFeatures === 'function') await _essai(chargerMesFeatures, 'chargerMesFeatures');
-      if (typeof loadAbonnements === 'function') await _essai(loadAbonnements, 'loadAbonnements');
+      // Chargés en même temps (et non l'un après l'autre) : la connexion est plus rapide.
+      const lancer = [[loadAchats, 'loadAchats']];
+      if (typeof loadFournisseurs === 'function') lancer.push([loadFournisseurs, 'loadFournisseurs']);
+      if (typeof loadBonsCommande === 'function') lancer.push([loadBonsCommande, 'loadBonsCommande']);
+      if (typeof loadBonsLivraison === 'function') lancer.push([loadBonsLivraison, 'loadBonsLivraison']);
+      if (typeof loadRelancesEnvoyees === 'function') lancer.push([loadRelancesEnvoyees, 'loadRelancesEnvoyees']);
+      if (typeof loadRelancesAchatsVues === 'function') lancer.push([loadRelancesAchatsVues, 'loadRelancesAchatsVues']);
+      if (typeof loadEmployes === 'function') lancer.push([loadEmployes, 'loadEmployes']);
+      if (typeof loadDemandesDevis === 'function') lancer.push([loadDemandesDevis, 'loadDemandesDevis']);
+      if (typeof chargerMesFeatures === 'function') lancer.push([chargerMesFeatures, 'chargerMesFeatures']);
+      if (typeof loadAbonnements === 'function') lancer.push([loadAbonnements, 'loadAbonnements']);
+      await Promise.all(lancer.map(function(x) { return _essai(x[0], x[1]); }));
       if (typeof verifierAbonnements === 'function') await _essai(verifierAbonnements, 'verifierAbonnements');
       // Crée un profil entreprise minimal si absent, pour apparaître
       // immédiatement dans l'annuaire Tafir sans avoir à remplir le profil
@@ -509,11 +513,8 @@ async function _continuerApresAuthentification(email, errEl, remember) {
       // tant qu'elles ne sont pas remplies (voir goScreen dans js/nav.js).
       {
         goScreen('dashboard');
-        showToast('✅ Bienvenue !', 'success');
-        // FIX (bug signalé) : sans cette vérification, l'onboarding se
-        // réaffichait à CHAQUE connexion réussie, pas seulement la
-        // première — rien ne mémorisait jamais qu'il avait déjà été vu.
-        if (typeof afficherOnboarding === 'function' && !STATE.profil?.onboarding_vu) setTimeout(afficherOnboarding, 600);
+        if (!silencieux) showToast('✅ Bienvenue !', 'success');
+        // Les premiers pas sont affichés sur l'accueil, sans fenêtre qui bloque (js/parcours.js).
       }
     }
   } catch(e) {
@@ -639,7 +640,8 @@ async function apresConnexionVerifierTelephone() {
     goScreen('verification-telephone', null);
     return;
   }
-  await _continuerApresAuthentification(sb.user?.email || '', null, false);
+  // true : la personne reste connectée. Avant, elle était déconnectée dès qu'elle actualisait la page.
+  await _continuerApresAuthentification(sb.user?.email || '', null, true);
 }
 
 // ============================================================

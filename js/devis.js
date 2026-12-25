@@ -264,6 +264,10 @@ async function changerStatutDevis(id, statut) {
 
 async function convertirEnFacture(id) {
   const d = STATE.devis.find(x=>x.id===id); if(!d) return;
+  // Mêmes mentions obligatoires que pour une facture créée directement.
+  if (typeof identiteEmetteurIncomplete === 'function' && identiteEmetteurIncomplete()) { demanderIdentiteEmetteur(function () { convertirEnFacture(id); }); return; }
+  if (window._factureEnCours) return;
+  window._factureEnCours = true;
   showToast('⏳ Conversion...');
   try {
     const tot = calculerTotauxLignes(d.lignes); const ht = tot.ht; const ref = getRef('FAC', STATE.factures);
@@ -279,9 +283,11 @@ async function convertirEnFacture(id) {
     await sb.patch('devis',`id=eq.${id}&user_id=eq.${(STATE.entrepriseId || sb.user.id)}`,{statut:'converti',facture_ref:ref});
     d.statut='converti'; d.facture_ref=ref;
     if (typeof decrementerStockDepuisLignes === 'function') await decrementerStockDepuisLignes(d.lignes, ref);
-    showToast('🎉 Facture '+ref+' créée !','success');
-    setTimeout(()=>goScreen('dashboard'),1200);
+    showToast('🎉 Facture '+(r[0].ref||ref)+' créée !','success');
+    if (typeof suivreEtape === 'function') suivreEtape('facture-creee');
+    openDetail(r[0].id);
   } catch(e){showToast('❌ '+e.message,'error');}
+  finally { window._factureEnCours = false; }
 }
 
 async function supprimerDevis(id) {

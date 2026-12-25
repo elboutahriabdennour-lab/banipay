@@ -11,7 +11,9 @@ function getRef(prefix, list) {
   const year = new Date().getFullYear();
   const n = String((list?.length || 0) + 1).padStart(4, '0');
   const custom = STATE.profil?.numerotation;
-  if (custom) return custom.replace('{PREFIX}', prefix).replace('{YEAR}', year).replace('{NUM}', n);
+  // Accepte {annee}/{numero} (affichés en exemple dans le profil) comme {YEAR}/{NUM}. Sans numéro dans le format,
+  // toutes les factures auraient le même : on revient alors au format standard.
+  if (custom && /\{(NUM|numero)\}/i.test(custom)) return custom.replace(/\{(PREFIX|prefixe)\}/gi, prefix).replace(/\{(YEAR|annee)\}/gi, year).replace(/\{(NUM|numero)\}/gi, n);
   return `${prefix}-${year}-${n}`;
 }
 function showToast(msg, type) {
