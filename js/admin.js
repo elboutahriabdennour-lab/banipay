@@ -56,8 +56,13 @@
     } catch (x) { showToast('❌ ' + x.message, 'error'); }
     renderStages();
   }
+  function detailsTexte(a) {
+    var d = a.details || {};
+    return [['Rémunération', d.remuneration], ['Lieu de travail', d.mode], ['Expérience', d.experience], ['Postes', d.places], ['Compétences', (d.competences || []).join(', ')], ['Langues', (d.langues || []).join(', ')]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' : ' + x[1]; }).join('\n');
+  }
   function postLinkedIn(a) {
-    return (a.type === 'stage' ? 'Offre de stage' : 'Offre d’emploi') + ' : ' + a.titre + '\n\nEntreprise : ' + a.nom + '\nVille : ' + a.ville + '\nMétier : ' + a.metier + (a.niveau ? '\nNiveau : Bac+' + a.niveau + ' minimum' : '') + (a.duree ? '\nDurée ou contrat : ' + a.duree : '') + '\n\nPour répondre, le lien est en premier commentaire. 👇\n\n#Comptabilité #Maroc #' + (a.type === 'stage' ? 'Stage' : 'Emploi');
+    var dt = detailsTexte(a);
+    return (a.type === 'stage' ? 'Offre de stage' : 'Offre d’emploi') + ' : ' + a.titre + '\n\nEntreprise : ' + a.nom + '\nVille : ' + a.ville + '\nMétier : ' + a.metier + (a.niveau ? '\nNiveau : Bac+' + a.niveau + ' minimum' : '') + (a.duree ? '\nDurée ou contrat : ' + a.duree : '') + (dt ? '\n' + dt : '') + '\n\nPour répondre, le lien est en premier commentaire. 👇\n\n#Comptabilité #Maroc #' + (a.type === 'stage' ? 'Stage' : 'Emploi');
   }
   async function renderStages() {
     var z = document.getElementById('ad-stages'); if (!z) return;
@@ -69,7 +74,7 @@
     h += '<div class="ad-ligne"><span>Offres en ligne</span><b>' + nb(d.offres) + '</b></div><div class="ad-ligne"><span>Recherches en ligne</span><b>' + nb(d.demandes) + '</b></div><div class="ad-ligne"><span>Prises de contact</span><b>' + nb(d.contacts) + '</b></div>';
     d.annonces.forEach(function (a, i) {
       h += '<div style="border-top:1px solid #DDE3DA;padding:12px 0;margin-top:8px"><b>' + e(a.titre) + '</b><div class="cx-note">' + (a.sens === 'offre' ? 'Offre' : 'Recherche') + ', ' + e(a.type) + ', ' + e(a.nom) + ', ' + e(a.ville) + ', ' + e(a.email) + '<br>' + nb(a.matchs) + ' correspondance(s), ' + nb(a.contacts) + ' contact(s)</div>' +
-        (a.statut === 'a_valider' ? '<div style="white-space:pre-line;font-size:13px;margin:8px 0">' + e(a.description) + '</div><button class="ad-maj" data-st="publier" data-i="' + i + '">Publier</button> <button class="ad-maj" data-st="refuser" data-i="' + i + '">Refuser</button>'
+        (a.statut === 'a_valider' ? '<div style="white-space:pre-line;font-size:13px;margin:8px 0">' + e([a.description, detailsTexte(a), (a.details || {}).profil && 'Profil : ' + a.details.profil, (a.details || {}).apropos && 'À propos : ' + a.details.apropos].filter(Boolean).join('\n\n')) + '</div><button class="ad-maj" data-st="publier" data-i="' + i + '">Publier</button> <button class="ad-maj" data-st="refuser" data-i="' + i + '">Refuser</button>'
           : (a.sens === 'offre' ? '<button class="ad-maj" data-st="post" data-i="' + i + '">Copier le post LinkedIn</button> <button class="ad-maj" data-st="lien" data-i="' + i + '">Copier le lien</button> ' : '') + '<button class="ad-maj" data-st="refuser" data-i="' + i + '">Retirer</button>') + '</div>';
     });
     z.innerHTML = h + '</div>';

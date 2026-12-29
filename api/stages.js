@@ -12,6 +12,19 @@ const VILLES = ['Agadir', 'Al Hoceïma', 'Béni Mellal', 'Berrechid', 'Casablanc
 // « casablanca » ou « Fes » deviennent « Casablanca » et « Fès », pour des filtres propres.
 function sansAccent(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function ville(t) { const x = ligne(t, 50); return VILLES.find(function (v) { return sansAccent(v) === sansAccent(x); }) || x.charAt(0).toUpperCase() + x.slice(1); }
+const COMPETENCES = ['Excel', 'Saisie comptable', 'Rapprochement bancaire', 'Déclaration de TVA', 'États de synthèse', 'Paie', 'CNSS', 'Audit légal', 'Contrôle interne', 'Reporting', 'Budget', 'IFRS', 'Sage', 'SAP', 'Odoo', 'Power BI', 'Relance clients', 'Rédaction juridique'];
+const LANGUES = ['Arabe', 'Français', 'Anglais', 'Espagnol'], MODES = ['Sur place', 'Hybride', 'À distance'], EXPERIENCES = ['Débutant accepté', '1 à 2 ans', '3 à 5 ans', 'Plus de 5 ans'];
+function parmi(l, choix, max) { return Array.isArray(l) ? choix.filter(function (c) { return l.indexOf(c) >= 0; }).slice(0, max) : []; }
+function details(b, sens, type) {
+  const x = b.details && typeof b.details === 'object' ? b.details : {}, d = {};
+  const poser = function (k, v) { if (v && (!Array.isArray(v) || v.length)) d[k] = v; };
+  poser('competences', parmi(x.competences, COMPETENCES, 8)); poser('langues', parmi(x.langues, LANGUES, 4));
+  poser('mode', MODES.indexOf(x.mode) >= 0 ? x.mode : ''); poser('remuneration', ligne(x.remuneration, 50));
+  if (type === 'emploi') poser('experience', EXPERIENCES.indexOf(x.experience) >= 0 ? x.experience : '');
+  if (sens === 'offre') { poser('profil', bloc(x.profil, 900)); poser('apropos', bloc(x.apropos, 500)); const n = parseInt(x.places, 10); if (n >= 2 && n <= 50) d.places = n; }
+  else poser('formation', ligne(x.formation, 90));
+  return d;
+}
 
 function secret() { return crypto.createHmac('sha256', process.env.RESEND_API_KEY).update('tafir-stages-v1').digest('hex'); }
 function empreinte(s) { return crypto.createHash('sha256').update(s).digest('hex'); }
@@ -49,11 +62,12 @@ const ACTIONS = {
   async publier(b, ip) {
     const sens = b.sens === 'offre' ? 'offre' : b.sens === 'demande' ? 'demande' : null, type = b.type === 'emploi' ? 'emploi' : b.type === 'stage' ? 'stage' : null;
     const p = { sens: sens, type: type, titre: ligne(b.titre, 90), nom: ligne(b.nom, 80), ville: ville(b.ville), metier: METIERS.indexOf(b.metier) >= 0 ? b.metier : null, niveau: [0, 2, 3, 5].indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: /^\d{4}-\d{2}-\d{2}$/.test(b.debut || '') ? b.debut : '', description: bloc(b.description, 1500), email: String(b.email || '').trim() };
+    p.details = details(b, sens, type);
     if (!sens || !type || !p.metier || p.titre.length < 5 || p.nom.length < 2 || p.ville.length < 2) return [400, 'Complétez tous les champs demandés.'];
     if (p.description.length < 30) return [400, 'Décrivez votre annonce en une ou deux phrases (30 caractères minimum).'];
     if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
     if (b.accord !== true) return [400, 'Cochez la case d\'accord pour publier.'];
-    if (coordonnees([p.titre, p.nom, p.duree, p.description].join(' '))) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
+    if ([p.titre, p.nom, p.duree, p.description, p.details.remuneration, p.details.profil, p.details.apropos, p.details.formation].some(function (t) { return t && coordonnees(t); })) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
     const r = await rpc('stage_creer', { p_secret: secret(), p_ip: ip, p: p });
     const ok = await envoyer(r.email, 'Confirmez votre annonce', ['Bonjour,', 'Vous avez préparé cette annonce sur Tafir : « ' + r.titre + ' ».', 'Cliquez sur le bouton pour la confirmer. Gardez cet e-mail : le même lien permet de voir les annonces qui correspondent, de prolonger ou de supprimer la vôtre.', 'Si vous n\'êtes pas à l\'origine de cette annonce, ne faites rien. Elle ne sera pas publiée.'], ['Confirmer mon annonce', lienGerer(r.jeton)]);
     return ok ? [200, { ok: true }] : [502, 'L\'e-mail de confirmation n\'a pas pu être envoyé. Réessayez dans un instant.'];
