@@ -289,7 +289,7 @@
   function alertes() { var c = cvs[actif], p = { 'l-nom': c.prenom, 'l-email': c.email, 'l-metier': c.metier, 'l-ville': c.ville }; Object.keys(p).forEach(function (k) { var x = document.getElementById(k); if (x && !x.value) { x.value = p[k]; if (x.selectedIndex === -1) x.value = ''; } }); }
 
   // ── Écran ──
-  function tuile(m) { var k = m.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-'), t = el('span', null, 'tuile m-' + k); t.innerHTML = '<svg class="i" aria-hidden="true"><use href="/stages/icones.svg?v=2#' + k + '"/></svg>'; return t; }
+  function tuile(m) { var k = m.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-'), t = el('span', null, 'tuile m-' + k); t.innerHTML = '<svg class="i" aria-hidden="true"><use href="/carriere/icones.svg?v=2#' + k + '"/></svg>'; return t; }
   function choisirMetier(titre, texte, suite, annuler) {
     var z = el('div', null, 'cv-metiers'); METIERS.filter(function (m) { return m !== 'Autre métier'; }).forEach(function (m) { var b = bouton('', '', function () { suite(m, ''); }); b.append(tuile(m), el('span', m)); z.append(b); });
     // Métier écrit librement : rangé dans une famille pour les conseils et les offres, mais affiché tel que la personne l'écrit.
@@ -440,14 +440,14 @@
     var su = el('div', null, 'cv-suite'); su.append(el('h3', 'Faites-vous trouver'), el('p', 'Publiez une recherche avec les informations de ce CV. Seul votre prénom sera visible.'), bouton('Publier ma recherche', 'b', function () {
       var f = cv.form.find(function (x) { return x.diplome; });
       try { sessionStorage.setItem('tafir_cv_annonce', JSON.stringify({ titre: cv.titre, nom: cv.prenom, ville: cv.ville.slice(0, 50), metier: metierDe(cv), desc: cv.profil, niveau: cv.form.reduce(function (m, x) { var t = TM.norme(x.diplome); return Math.max(m, /doctorat|phd/.test(t) ? 8 : /master|ingenieur|dscg|dess|encg|grande ecole|bac ?\+? ?5/.test(t) ? 5 : /maitrise|bac ?\+? ?4/.test(t) ? 4 : /licence|bachelor|dcg|bac ?\+? ?3/.test(t) ? 3 : /\bdts\b|\bbts\b|\bdut\b|deug|technicien specialise|bac ?\+? ?2/.test(t) ? 2 : /\bbac/.test(t) ? 1 : 0); }, 0), formation: f ? [f.diplome, f.ecole].filter(Boolean).join(', ').slice(0, 90) : '', email: cv.email, competences: cv.comp.map(function (x) { return x.n.trim().slice(0, 40); }).filter(Boolean).slice(0, 8) })); } catch (x) {}
-      location.href = '/stages/publier.html?type=demande&cv=1';
+      location.href = '/carriere/publier.html?type=demande&cv=1';
     }));
     var ba = el('div', null, 'cv-bas'); ba.append(bouton('Télécharger une sauvegarde', 'petit-b', function () { telecharger(new Blob([JSON.stringify({ format: 'tafir-cv', cv: cvs })], { type: 'application/json' }), 'sauvegarde-cv-tafir.json'); }), reprendre(), bouton('Supprimer ce CV', 'petit-b r', function () { if (!confirm('Supprimer ce CV de cet appareil ? C\'est définitif.')) return; cvs.splice(actif, 1); actif = 0; refaire('vous'); }));
     var zo = el('section', null, 'cv-offres'), offres = function () { publiques().then(function (r) {
       if (cvs[actif] !== cv) return; var l = offresPour(cv, r.annonces); zo.replaceChildren(el('h3', 'Offres pour ce CV'));
       if (!l.length) { var al = el('a', 'Recevoir un e-mail dès qu\'il y en a une', 'b c'); al.href = '#alertes'; al.onclick = function () { ['l-metier', 'l-ville', 'l-nom', 'l-email'].forEach(function (k) { var x = document.getElementById(k); if (x) x.value = ''; }); alertes(); }; zo.append(el('p', 'Aucune offre de « ' + metierDe(cv).toLowerCase() + ' » pour l\'instant.'), al); return; }
-      zo.append(el('p', l.length + (l.length > 1 ? ' offres correspondent' : ' offre correspond') + ' à votre CV « ' + metierDe(cv).toLowerCase() + ' ».')); l.slice(0, 4).forEach(function (x) { var e = window.TafirEcrire(x.a, '/stages/a/' + x.a.slug); e.querySelector('.corps').append(el('span', 'En commun : ' + x.r, 'raison')); zo.append(e); });
-      if (l.length > 4) { var t = el('a', 'Voir toutes les offres', 'b c'); t.href = '/stages/candidats'; zo.append(t); }
+      zo.append(el('p', l.length + (l.length > 1 ? ' offres correspondent' : ' offre correspond') + ' à votre CV « ' + metierDe(cv).toLowerCase() + ' ».')); l.slice(0, 4).forEach(function (x) { var e = window.TafirEcrire(x.a, '/carriere/a/' + x.a.slug); e.querySelector('.corps').append(el('span', 'En commun : ' + x.r, 'raison')); zo.append(e); });
+      if (l.length > 4) { var t = el('a', 'Voir toutes les offres', 'b c'); t.href = '/carriere/candidats'; zo.append(t); }
     }); }; offres();
     Rz.append(ac, info, rendu, zo, su); if (gd) Rz.append(zg); Rz.append(ba);
 

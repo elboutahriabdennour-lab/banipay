@@ -129,5 +129,5 @@ if (document.readyState !== 'loading') _injecterBoutonsMenu();
 window.ouvrirRecrutement = function () {
   var p = (typeof STATE !== 'undefined' && STATE.profil) || {}, u = (typeof sb !== 'undefined' && sb.user) || {}, m = u.user_metadata || {}, cabinet = document.querySelector('#screen-comptable.active, #screen-comptable-profil.active');
   try { localStorage.setItem('tafir_vers_emploi', JSON.stringify({ nom: (cabinet ? m.cabinet : p.raison || p.nom) || '', ville: cabinet ? '' : p.ville || '', email: u.email || '', quand: Date.now() })); } catch (e) {}
-  window.open('/stages/publier.html?type=offre', '_blank', 'noopener');
+  window.open('/carriere/publier.html?type=offre', '_blank', 'noopener');
 };

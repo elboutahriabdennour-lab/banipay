@@ -29,7 +29,7 @@
   // Corrections et mots ajoutés depuis l'administration.
   var donnees = function () { return donnees.p || (donnees.p = fetch('/api/stages-page?donnees=1').then(function (r) { return r.json(); }).catch(function () { return { annonces: [], mots: [] }; })); };
   function norme(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
-  function ico(n) { var NS = 'http://www.w3.org/2000/svg', v = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); v.setAttribute('class', 'i'); v.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '/stages/icones.svg?v=2#' + n); v.append(u); return v; }
+  function ico(n) { var NS = 'http://www.w3.org/2000/svg', v = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); v.setAttribute('class', 'i'); v.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '/carriere/icones.svg?v=2#' + n); v.append(u); return v; }
   // Même présentation que dans la liste publique (api/stages-page.js, fonction ecriture).
   function ecrire(a, href, lettre) {
     var d = a.details || {}, o = a.sens === 'offre', c = el(href ? 'a' : 'div', null, 'ecr'), k = norme(a.metier).replace(/[^a-z]+/g, '-'); if (href) c.href = href;
@@ -103,7 +103,7 @@
       if (r.erreur || r.efface) { z.append(el('h1', r.efface ? 'C\'est effacé' : 'Lien non valable'), el('p', r.efface ? 'Vos informations sont supprimées et vous ne recevrez plus d\'alerte.' : r.erreur, 'etat')); return; }
       z.append(el('h1', r.neuf ? 'Vos alertes sont actives' : 'Vos alertes'), el('p', (r.sens === 'entreprise' ? 'Nouveaux profils : ' : 'Nouvelles offres : ') + (r.metier || 'tous les métiers') + ', ' + (r.ville || 'toutes les villes') + '. Un e-mail par jour au plus.', 'etat'), el('p', r.infos ? 'Vous acceptez aussi d\'être contacté pour les nouveautés de Tafir.' : 'Vous ne recevez pas les nouveautés de Tafir.'));
       var d = el('div', null, 'duo'), bt = function (t, c, cl) { var b = el('button', t, 'b ' + cl); b.type = 'button'; b.onclick = function () { b.disabled = true; montrer(c); }; d.append(b); };
-      var v = el('a', r.sens === 'entreprise' ? 'Voir les profils' : 'Voir les offres', 'b'); v.href = r.sens === 'entreprise' ? '/stages/entreprises' : '/stages/candidats'; d.append(v);
+      var v = el('a', r.sens === 'entreprise' ? 'Voir les profils' : 'Voir les offres', 'b'); v.href = r.sens === 'entreprise' ? '/carriere/entreprises' : '/carriere/candidats'; d.append(v);
       bt(r.infos ? 'Ne plus recevoir les nouveautés' : 'Recevoir aussi les nouveautés', r.infos ? 'infos_non' : 'infos_oui', 'c'); bt('Tout arrêter et effacer', 'effacer', 'r'); z.append(d);
       if (r.neuf) etape('stage-alerte-active');
     };
@@ -117,7 +117,7 @@
       var o = sens() === 'offre';
       $('h-espace').textContent = o ? 'Espace entreprises' : 'Espace candidats'; $('h-titre').textContent = o ? 'Publiez votre offre' : 'Publiez votre recherche';
       $('h-sous').textContent = o ? 'Gratuit et sans compte. Plus elle est détaillée, plus les profils proposés sont justes.' : 'Gratuit et sans compte. Seul votre prénom sera visible.';
-      $('h-scene').classList.toggle('entr', o); $('m-suite').textContent = o ? 'Voir les profils disponibles' : 'Voir les offres en ligne'; $('m-suite').href = o ? '/stages/entreprises' : '/stages/candidats'; ici(sens());
+      $('h-scene').classList.toggle('entr', o); $('m-suite').textContent = o ? 'Voir les profils disponibles' : 'Voir les offres en ligne'; $('m-suite').href = o ? '/carriere/entreprises' : '/carriere/candidats'; ici(sens());
       $('l-titre').textContent = o ? 'Titre de l\'offre' : 'Ce que vous cherchez';
       $('p-titre').placeholder = o ? 'Exemple : stagiaire en audit, 4 mois' : 'Exemple : étudiante en audit cherche un stage PFE';
       $('l-nom').textContent = o ? 'Nom du cabinet ou de l\'entreprise' : 'Votre prénom';
@@ -223,19 +223,19 @@
       var c = el('div', null, 'large ges'); g.replaceChildren(sc, c);
       if (enligne) {
         var t = el('div', null, 't'), moi = el('section', null, 'cote'), eux = el('section', null, 'cote');
-        moi.append(el('h2', offre ? 'Votre offre' : 'Votre recherche'), ecrire(a, '/stages/a/' + a.slug, r.matchs.length ? 'A' : ''));
+        moi.append(el('h2', offre ? 'Votre offre' : 'Votre recherche'), ecrire(a, '/carriere/a/' + a.slug, r.matchs.length ? 'A' : ''));
         var th = el('h2', offre ? 'Profils proches ' : 'Offres proches '); th.append(el('span', String(r.matchs.length))); eux.append(th);
         if (!r.matchs.length) { var vd = el('div', null, 'vide'); vd.append(el('p', 'Aucune correspondance pour l\'instant. Vous recevrez un e-mail dès qu\'il y en a une.')); eux.append(vd); }
         r.matchs.forEach(function (m) {
-          var e = ecrire(m, '/stages/a/' + m.slug + '#contact', 'A'), mc = (a.details || {}).competences || [], com = ((m.details || {}).competences || []).filter(function (x) { return mc.indexOf(x) >= 0; });
+          var e = ecrire(m, '/carriere/a/' + m.slug + '#contact', 'A'), mc = (a.details || {}).competences || [], com = ((m.details || {}).competences || []).filter(function (x) { return mc.indexOf(x) >= 0; });
           var rai = [m.metier === a.metier && 'même métier', (a.details || {}).contrat && (a.details || {}).contrat === (m.details || {}).contrat && 'même contrat', norme(m.ville) === norme(a.ville) && 'même ville', com.length && com.length + (com.length > 1 ? ' compétences communes' : ' compétence commune')].filter(Boolean).join(', ');
           if (rai) e.querySelector('.corps').append(el('span', 'En commun : ' + rai, 'raison')); eux.append(e);
         });
         t.append(moi, eux); c.append(t);
-        var pb = el('div', null, 'bloc'), pz = el('div', null, 'st-partage'); pz.dataset.url = location.origin + '/stages/a/' + a.slug; pz.dataset.titre = (offre ? 'Offre : ' : 'Recherche : ') + a.titre + ', ' + a.ville; partage(pz);
+        var pb = el('div', null, 'bloc'), pz = el('div', null, 'st-partage'); pz.dataset.url = location.origin + '/carriere/a/' + a.slug; pz.dataset.titre = (offre ? 'Offre : ' : 'Recherche : ') + a.titre + ', ' + a.ville; partage(pz);
         pb.append(el('h2', 'Partagez-la pour avoir plus de réponses'), pz); c.append(pb);
       } else c.append(ecrire(a));
-      var pont = el('div', null, 'bloc pont'), pl = el('a', offre ? 'Voir Tafir pour les factures' : 'Créer ou adapter mon CV', 'b c'); pl.href = offre ? '/' : '/stages/cv.html';
+      var pont = el('div', null, 'bloc pont'), pl = el('a', offre ? 'Voir Tafir pour les factures' : 'Créer ou adapter mon CV', 'b c'); pl.href = offre ? '/' : '/carriere/cv.html';
       pont.append(el('h2', offre ? 'Et pour vos devis et vos factures ?' : 'Votre CV est-il prêt ?'), el('p', offre ? 'L\'autre partie de Tafir sert à facturer, et votre comptable voit tout. Gratuit pour commencer.' : 'Un CV par métier, en PDF ou en Word, avec les offres qui lui correspondent.'), pl); c.append(pont);
       var gb = el('div', null, 'bloc'); gb.append(el('h2', 'Gérer l\'annonce')); c.append(gb);
       var bs = el('div', null, 'duo'), faire = function (choix, txt, cl, conf) { var b = el('button', txt, 'b ' + cl); b.type = 'button'; b.onclick = async function () { if (conf && !confirm(conf)) return; b.disabled = true; var x = await api({ action: 'modifier', jeton: jeton, choix: choix }); if (x.erreur) { b.disabled = false; return dire(z, x.erreur, true); } if (x.statut === 'supprimee') return seul('Annonce supprimée', 'Vos informations ont été effacées.'); charger(); }; bs.append(b); };

@@ -60,8 +60,8 @@ async function envoyer(a, sujet, lignes, bouton, reponse) {
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: EXPEDITEUR, to: [a], reply_to: reponse || CONTACT, subject: ligne(sujet, 150), text: texte, html: html }) });
   return r.ok;
 }
-function lienGerer(j) { return SITE + '/stages/gerer.html#' + j; }
-function lienAlertes(j) { return SITE + '/stages/alertes.html#' + j; }
+function lienGerer(j) { return SITE + '/carriere/gerer.html#' + j; }
+function lienAlertes(j) { return SITE + '/carriere/alertes.html#' + j; }
 function inscription(sens, b, source) { return { sens: sens, email: String(b.email || '').trim(), nom: ligne(b.nom, 80), tel: ligne(b.tel, 30), ville: b.ville ? ville(b.ville) : '', metier: b.metier ? M.famille(b.metier) : '', infos: b.infos === true, source: source }; }
 // Mots encore inconnus : ils attendent une correction dans l'administration.
 function nouveaux(a, mots) { const d = a.details || {}, r = []; if (d.poste && !M.connu(d.poste) && !corrige(mots, 'metier', d.poste)) r.push({ genre: 'metier', texte: d.poste, famille: a.metier }); (d.competences || []).forEach(function (c) { if (M.COMPETENCES.indexOf(c) < 0 && !corrige(mots, 'competence', c)) r.push({ genre: 'competence', texte: c }); }); return r; }
@@ -69,7 +69,7 @@ function nouveaux(a, mots) { const d = a.details || {}, r = []; if (d.poste && !
 async function prevenirAbonnes(id, a) {
   try {
     const l = (await rpc('stage_abonnes', { p_secret: secret(), p_id: id })) || [];
-    for (const p of l) await envoyer(p.email, (a.sens === 'offre' ? 'Nouvelle offre : ' : 'Nouveau profil : ') + a.titre, ['Bonjour,', a.sens === 'offre' ? 'Une offre vient de paraître dans votre recherche.' : 'Un candidat vient de publier sa recherche.', a.titre + '\n' + [a.nom, a.ville, a.metier].filter(Boolean).join(', '), 'Vous recevez ce message car vous avez demandé ces alertes. Pour les arrêter : ' + lienAlertes(p.jeton)], ['Voir l\'annonce', SITE + '/stages/a/' + a.slug]);
+    for (const p of l) await envoyer(p.email, (a.sens === 'offre' ? 'Nouvelle offre : ' : 'Nouveau profil : ') + a.titre, ['Bonjour,', a.sens === 'offre' ? 'Une offre vient de paraître dans votre recherche.' : 'Un candidat vient de publier sa recherche.', a.titre + '\n' + [a.nom, a.ville, a.metier].filter(Boolean).join(', '), 'Vous recevez ce message car vous avez demandé ces alertes. Pour les arrêter : ' + lienAlertes(p.jeton)], ['Voir l\'annonce', SITE + '/carriere/a/' + a.slug]);
   } catch (e) { console.error('stages abonnes', e.message); }
 }
 async function alerter(id) {

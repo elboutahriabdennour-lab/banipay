@@ -140,7 +140,7 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<nav class="deux-tafir" aria-label="Les deux parties de Tafir"><div><a href="/" aria-current="true">Factures et comptabilité</a><a class="neuf" href="/stages">Stages et emplois</a></div></nav>
+<nav class="deux-tafir" aria-label="Les deux parties de Tafir"><div><a href="/" aria-current="true">Factures et comptabilité</a><a class="neuf" href="/carriere">Stages et emplois</a></div></nav>
 
 <header class="entete">
   <div class="in">
@@ -160,9 +160,9 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
 <main>
 <nav class="besoin" aria-label="Que voulez-vous faire ?"><div class="in"><p>Que voulez-vous faire ?</p><div class="choix">
 <a class="c1" href="/app.html?inscription=entreprise"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Faire une facture</span></a>
-<a class="c2" href="/stages/candidats"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.5V17c3.5 2.7 8.5 2.7 12 0v-5.5M22 9v6"/></svg><span>Trouver un stage ou un emploi</span></a>
-<a class="c3" href="/stages/cv.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="9.5" cy="9" r="2"/><path d="M7 15h10M7 18h6M14 8h3M14 11h3"/></svg><span>Créer mon CV</span></a>
-<a class="c4" href="/stages/entreprises"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4h10v17M14 9h6v12M2 21h20M7.5 8h3M7.5 12h3M7.5 16h3"/></svg><span>Recruter en comptabilité</span></a>
+<a class="c2" href="/carriere/candidats"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.5V17c3.5 2.7 8.5 2.7 12 0v-5.5M22 9v6"/></svg><span>Trouver un stage ou un emploi</span></a>
+<a class="c3" href="/carriere/cv.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="9.5" cy="9" r="2"/><path d="M7 15h10M7 18h6M14 8h3M14 11h3"/></svg><span>Créer mon CV</span></a>
+<a class="c4" href="/carriere/entreprises"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4h10v17M14 9h6v12M2 21h20M7.5 8h3M7.5 12h3M7.5 16h3"/></svg><span>Recruter en comptabilité</span></a>
 </div></div></nav>
 <section class="hero">
   <div class="in hero-grid">
@@ -207,9 +207,9 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
   <div class="in"><div class="txt">
     <h2>Stages et emplois en comptabilité</h2>
     <p>L'autre partie de Tafir : des offres et des profils en comptabilité, finance et audit au Maroc, et un outil gratuit pour créer son CV.</p>
-    <div class="liens-e"><a href="/stages/candidats">Je cherche</a><a href="/stages/entreprises">Je recrute</a><a href="/stages/cv.html">Créer mon CV</a></div>
+    <div class="liens-e"><a href="/carriere/candidats">Je cherche</a><a href="/carriere/entreprises">Je recrute</a><a href="/carriere/cv.html">Créer mon CV</a></div>
   </div></div>
-  <img src="/stages/mosaique.svg?v=1" alt="" width="500" height="500" loading="lazy">
+  <img src="/carriere/mosaique.svg?v=1" alt="" width="500" height="500" loading="lazy">
 </section>
 
 <section class="section" id="etapes">
@@ -325,8 +325,8 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
     <nav class="liens" aria-label="Pied de page">
       <a href="app.html">Se connecter</a>
       <a href="faq.html">Questions fréquentes</a>
-      <a href="/stages">Stages et emplois</a>
-      <a href="/stages/cv.html">Créer un CV</a>
+      <a href="/carriere">Stages et emplois</a>
+      <a href="/carriere/cv.html">Créer un CV</a>
       <a href="ressources/">Guides de facturation</a>
       <a href="actualites/facturation-electronique-maroc.html">Facture électronique</a>
       <a href="ressources/mentions-obligatoires-facture-maroc.html">Mentions d'une facture</a>

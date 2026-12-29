@@ -63,7 +63,7 @@
   function telechargerBase(l) {
     if (!l.length) { showToast('Aucun contact pour l’instant', 'info'); return; }
     var c = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    var t = [['Type', 'Nom', 'E-mail', 'Téléphone', 'Ville', 'Métier', 'Accepte les nouveautés', 'Origine', 'Accord confirmé le', 'Lien de désinscription']].concat(l.map(function (x) { return [x.sens, x.nom, x.email, x.tel, x.ville, x.metier, x.infos ? 'oui' : 'non', x.source, (x.confirme_le || '').slice(0, 10), 'https://tafir.fr/stages/alertes.html#' + x.jeton]; })).map(function (r) { return r.map(c).join(';'); }).join('\r\n');
+    var t = [['Type', 'Nom', 'E-mail', 'Téléphone', 'Ville', 'Métier', 'Accepte les nouveautés', 'Origine', 'Accord confirmé le', 'Lien de désinscription']].concat(l.map(function (x) { return [x.sens, x.nom, x.email, x.tel, x.ville, x.metier, x.infos ? 'oui' : 'non', x.source, (x.confirme_le || '').slice(0, 10), 'https://tafir.fr/carriere/alertes.html#' + x.jeton]; })).map(function (r) { return r.map(c).join(';'); }).join('\r\n');
     var u = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a'); a.href = u; a.download = 'contacts-tafir-emploi.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
   }
   function detailsTexte(a) {
@@ -108,7 +108,7 @@
         if (q === 'mot-oui' || q === 'mot-non') { var zm = b.closest('[data-mot]'), fz = zm.querySelector('[data-k=famille]'); return adminRpc('stage_admin_mot', { p_id: zm.dataset.mot, p_action: q === 'mot-oui' ? 'valider' : 'ignorer', p_texte: zm.querySelector('[data-k=texte]').value, p_famille: fz ? fz.value : '' }); }
         if (q === 'csv' || q === 'csv-infos') return telechargerBase(base.filter(function (c) { return q === 'csv' || c.infos; }));
         if (q === 'activer') return stagesApi({ action: 'activer' });
-        if (q === 'post' || q === 'lien') { navigator.clipboard.writeText(q === 'post' ? postLinkedIn(a) : 'https://tafir.fr/stages/a/' + a.slug).then(function () { showToast('✅ Copié', 'success'); }); return; }
+        if (q === 'post' || q === 'lien') { navigator.clipboard.writeText(q === 'post' ? postLinkedIn(a) : 'https://tafir.fr/carriere/a/' + a.slug).then(function () { showToast('✅ Copié', 'success'); }); return; }
         if (q === 'refuser' && !confirm('Retirer cette annonce ? Son auteur sera prévenu par e-mail.')) return;
         stagesApi({ action: 'moderer', id: a.id, choix: q });
       };

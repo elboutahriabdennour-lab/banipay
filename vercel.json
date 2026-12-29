@@ -54,33 +54,48 @@
     },
     {
       "source": "/stages-comptabilite-maroc.html",
-      "destination": "/stages",
+      "destination": "/carriere",
       "permanent": true
     },
     {
       "source": "/cv",
-      "destination": "/stages/cv.html",
+      "destination": "/carriere/cv.html",
       "permanent": false
     },
     {
       "source": "/emploi",
-      "destination": "/stages",
+      "destination": "/carriere",
       "permanent": false
     },
     {
       "source": "/emplois",
-      "destination": "/stages",
+      "destination": "/carriere",
       "permanent": false
     },
     {
       "source": "/candidats",
-      "destination": "/stages/candidats",
+      "destination": "/carriere/candidats",
       "permanent": false
     },
     {
       "source": "/entreprises",
-      "destination": "/stages/entreprises",
+      "destination": "/carriere/entreprises",
       "permanent": false
+    },
+    {
+      "source": "/stages",
+      "destination": "/carriere",
+      "permanent": true
+    },
+    {
+      "source": "/stages/:chemin*",
+      "destination": "/carriere/:chemin*",
+      "permanent": true
+    },
+    {
+      "source": "/carrieres",
+      "destination": "/carriere",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -89,23 +104,23 @@
       "destination": "/comptables.html"
     },
     {
-      "source": "/stages",
+      "source": "/carriere",
       "destination": "/api/stages-page"
     },
     {
-      "source": "/stages/",
+      "source": "/carriere/",
       "destination": "/api/stages-page"
     },
     {
-      "source": "/stages/candidats",
+      "source": "/carriere/candidats",
       "destination": "/api/stages-page?espace=candidats"
     },
     {
-      "source": "/stages/entreprises",
+      "source": "/carriere/entreprises",
       "destination": "/api/stages-page?espace=entreprises"
     },
     {
-      "source": "/stages/a/:slug",
+      "source": "/carriere/a/:slug",
       "destination": "/api/stages-page?slug=:slug"
     },
     {
