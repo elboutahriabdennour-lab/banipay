@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-32.png">
 <link rel="stylesheet" href="/css/fonts.css?v=1">
-<link rel="stylesheet" href="/css/stages.css?v=6">
+<link rel="stylesheet" href="/css/stages.css?v=8">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -25,29 +25,34 @@
 <div class="scene fine" id="h-scene"><div class="large"><p class="nature" id="h-espace"></p><h1 id="h-titre">Publiez votre annonce</h1><p class="sous" id="h-sous">Gratuit et sans compte. Plus elle est détaillée, mieux elle est rapprochée.</p></div></div>
 <div class="large pub"><div>
 <div id="st-saisie">
+<p class="brouillon" id="p-brouillon" hidden>Votre brouillon a été repris. <button type="button" id="p-vider">Recommencer à zéro</button></p>
 <form id="st-publier" novalidate>
 <section class="partie"><h2>L'essentiel</h2>
-<fieldset class="st-choix"><legend>Vous êtes</legend>
+<fieldset class="st-choix" id="p-qui"><legend>Vous êtes</legend>
 <label><input type="radio" name="sens" value="demande" checked>Je cherche</label><label><input type="radio" name="sens" value="offre">Je recrute</label></fieldset>
 <fieldset class="st-choix"><legend>Pour</legend>
 <label><input type="radio" name="type" value="stage" checked>Un stage</label><label><input type="radio" name="type" value="emploi">Un emploi</label></fieldset>
 <label for="p-titre" id="l-titre">Titre</label><input id="p-titre" maxlength="90">
 <label for="p-nom" id="l-nom">Nom</label><input id="p-nom" maxlength="80"><p class="st-aide" id="aide-nom"></p>
 <div class="st-deux">
-<div><label for="p-metier">Métier</label><select id="p-metier"><option>Comptabilité</option><option>Audit</option><option>Finance</option><option>Contrôle de gestion</option><option>Fiscalité</option><option>Paie et social</option><option>Trésorerie</option><option>Droit des affaires</option><option>Assistanat de gestion</option></select></div>
+<div class="pleine"><label for="p-metier">Métier</label><input id="p-metier" list="metiers" maxlength="60" autocomplete="off" placeholder="Exemple : contrôleur de gestion"><datalist id="metiers"></datalist><p class="st-aide" id="aide-metier">Écrivez-le avec vos mots, ou choisissez dans la liste.</p></div>
 <div><label for="p-ville">Ville</label><input id="p-ville" list="villes" maxlength="50" autocomplete="off"><datalist id="villes"><option>Agadir</option><option>Al Hoceïma</option><option>Béni Mellal</option><option>Berrechid</option><option>Casablanca</option><option>El Jadida</option><option>Essaouira</option><option>Fès</option><option>Kénitra</option><option>Khouribga</option><option>Laâyoune</option><option>Larache</option><option>Marrakech</option><option>Meknès</option><option>Mohammedia</option><option>Nador</option><option>Oujda</option><option>Rabat</option><option>Safi</option><option>Salé</option><option>Settat</option><option>Tanger</option><option>Témara</option><option>Tétouan</option><option>Tout le Maroc</option><option>Télétravail</option></datalist></div>
-<div><label for="p-niveau" id="l-niveau">Niveau</label><select id="p-niveau"><option value="0">Bac ou autre</option><option value="2">Bac+2</option><option value="3">Bac+3</option><option value="5">Bac+5</option></select></div>
-<div><label for="p-duree" id="l-duree">Durée</label><input id="p-duree" maxlength="60"></div>
+<div><label for="p-niveau" id="l-niveau">Niveau</label><select id="p-niveau"><option value="0">Non précisé</option><option value="1">Bac</option><option value="2">Bac+2 (DTS, BTS, DUT)</option><option value="3">Bac+3 (licence)</option><option value="4">Bac+4</option><option value="5">Bac+5 (master, école)</option><option value="8">Doctorat</option></select></div>
+<div data-pour="stage"><label for="p-duree-s">Durée du stage</label><select id="p-duree-s"><option value="">Choisissez</option><option>Moins d'un mois</option><option>1 mois</option><option>2 mois</option><option>3 mois</option><option>4 mois</option><option>5 mois</option><option>6 mois</option><option>Plus de 6 mois</option><option>Durée à convenir</option></select></div>
+<div data-pour="stage"><label for="p-nature">Type de stage (facultatif)</label><select id="p-nature"><option value="">Non précisé</option><option>Stage de fin d'études (PFE)</option><option>Stage d'application</option><option>Stage d'observation</option><option>Stage d'été</option><option>Stage de préembauche</option><option>Alternance</option></select></div>
+<div data-pour="emploi"><label for="p-contrat">Type de contrat</label><select id="p-contrat"><option value="">Choisissez</option><option>CDI</option><option>CDD</option><option>Contrat ANAPEC (insertion)</option><option>Freelance ou mission</option><option>Temps partiel</option><option>Contrat à convenir</option></select></div>
+<div id="z-duree"><label for="p-duree">Durée du contrat (facultatif)</label><input id="p-duree" maxlength="25" placeholder="Exemple : 6 mois"></div>
+<p class="st-aide pleine" id="aide-anapec" hidden>Les conditions du contrat d'insertion sont fixées par l'ANAPEC. Vérifiez-les sur anapec.org avant de recruter.</p>
 </div></section>
 <section class="partie"><h2>Votre annonce en détail</h2>
 <label for="p-desc" id="l-desc">Description</label><textarea id="p-desc" rows="6" maxlength="1500"></textarea>
 <p class="st-aide">Sans e-mail, téléphone ni lien : on vous contactera par le bouton de l'annonce.</p>
 <div data-pour="offre"><label for="p-profil">Le profil recherché (facultatif)</label><textarea id="p-profil" rows="4" maxlength="900" placeholder="Formation, qualités, logiciels déjà utilisés."></textarea></div>
 <div data-pour="demande"><label for="p-formation">Votre formation (facultatif)</label><input id="p-formation" maxlength="90" placeholder="Exemple : master CCA, dernière année"></div>
-<fieldset class="coches"><legend id="l-comp">Compétences</legend><p class="st-aide">Choisissez-en 8 au plus. Elles servent à trouver vos correspondances.</p><div><label><input type="checkbox" name="comp" value="Excel">Excel</label><label><input type="checkbox" name="comp" value="Saisie comptable">Saisie comptable</label><label><input type="checkbox" name="comp" value="Rapprochement bancaire">Rapprochement bancaire</label><label><input type="checkbox" name="comp" value="Déclaration de TVA">Déclaration de TVA</label><label><input type="checkbox" name="comp" value="États de synthèse">États de synthèse</label><label><input type="checkbox" name="comp" value="Paie">Paie</label><label><input type="checkbox" name="comp" value="CNSS">CNSS</label><label><input type="checkbox" name="comp" value="Audit légal">Audit légal</label><label><input type="checkbox" name="comp" value="Contrôle interne">Contrôle interne</label><label><input type="checkbox" name="comp" value="Reporting">Reporting</label><label><input type="checkbox" name="comp" value="Budget">Budget</label><label><input type="checkbox" name="comp" value="IFRS">IFRS</label><label><input type="checkbox" name="comp" value="Sage">Sage</label><label><input type="checkbox" name="comp" value="SAP">SAP</label><label><input type="checkbox" name="comp" value="Odoo">Odoo</label><label><input type="checkbox" name="comp" value="Power BI">Power BI</label><label><input type="checkbox" name="comp" value="Relance clients">Relance clients</label><label><input type="checkbox" name="comp" value="Rédaction juridique">Rédaction juridique</label></div></fieldset>
+<fieldset class="coches"><legend id="l-comp">Compétences</legend><p class="st-aide">Choisissez-en 8 au plus. Elles servent à trouver vos correspondances.</p><div><label><input type="checkbox" name="comp" value="Excel">Excel</label><label><input type="checkbox" name="comp" value="Saisie comptable">Saisie comptable</label><label><input type="checkbox" name="comp" value="Rapprochement bancaire">Rapprochement bancaire</label><label><input type="checkbox" name="comp" value="Déclaration de TVA">Déclaration de TVA</label><label><input type="checkbox" name="comp" value="États de synthèse">États de synthèse</label><label><input type="checkbox" name="comp" value="Paie">Paie</label><label><input type="checkbox" name="comp" value="CNSS">CNSS</label><label><input type="checkbox" name="comp" value="Audit légal">Audit légal</label><label><input type="checkbox" name="comp" value="Contrôle interne">Contrôle interne</label><label><input type="checkbox" name="comp" value="Reporting">Reporting</label><label><input type="checkbox" name="comp" value="Budget">Budget</label><label><input type="checkbox" name="comp" value="IFRS">IFRS</label><label><input type="checkbox" name="comp" value="Sage">Sage</label><label><input type="checkbox" name="comp" value="SAP">SAP</label><label><input type="checkbox" name="comp" value="Odoo">Odoo</label><label><input type="checkbox" name="comp" value="Power BI">Power BI</label><label><input type="checkbox" name="comp" value="Relance clients">Relance clients</label><label><input type="checkbox" name="comp" value="Rédaction juridique">Rédaction juridique</label></div><div class="ajout-comp"><input id="p-autre" maxlength="40" list="competences" aria-label="Autre compétence" placeholder="Autre compétence"><datalist id="competences"></datalist><button type="button" class="petit-b" id="p-plus">Ajouter</button></div></fieldset>
 <fieldset class="coches"><legend>Langues de travail</legend><div><label><input type="checkbox" name="langue" value="Arabe">Arabe</label><label><input type="checkbox" name="langue" value="Français">Français</label><label><input type="checkbox" name="langue" value="Anglais">Anglais</label><label><input type="checkbox" name="langue" value="Espagnol">Espagnol</label></div></fieldset>
 </section>
-<section class="partie"><h2>Conditions</h2><p class="st-aide">Tout est facultatif ici.</p>
+<details class="partie plus"><summary>Date, salaire et autres précisions (facultatif)</summary>
 <div class="st-deux">
 <div><label for="p-debut">Début souhaité</label><input id="p-debut" type="date"></div>
 <div><label for="p-mode">Lieu de travail</label><select id="p-mode"><option value="">Non précisé</option><option>Sur place</option><option>Hybride</option><option>À distance</option></select></div>
@@ -56,7 +61,7 @@
 <div data-pour="offre"><label for="p-places">Nombre de postes</label><input id="p-places" type="number" min="1" max="50" inputmode="numeric" placeholder="1"></div>
 </div>
 <div data-pour="offre"><label for="p-apropos">À propos de votre structure</label><textarea id="p-apropos" rows="3" maxlength="500" placeholder="Activité, taille de l'équipe, type de clients."></textarea></div>
-</section>
+</details>
 <section class="partie"><h2>Votre e-mail</h2>
 <label for="p-email">Adresse e-mail</label><input id="p-email" type="email" maxlength="160" autocomplete="email"><p class="st-aide">Jamais affichée sur le site. Elle sert à confirmer l'annonce et à recevoir les réponses.</p>
 <input class="st-piege" id="p-site" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -77,6 +82,7 @@
 <p>Elle reste en ligne 45 jours. Vous pourrez la fermer ou la supprimer quand vous voulez.</p></aside></div>
 </main>
 <footer class="pied"><nav aria-label="Pied de page"><a href="/stages">Toutes les annonces</a><a href="/stages/candidats">Espace candidats</a><a href="/stages/entreprises">Espace entreprises</a><a href="/stages/cv.html">Créer un CV</a><a href="/">Factures et devis</a><a href="/stages/conditions.html">Conditions d'utilisation</a><a href="/legal.html#stages">Confidentialité</a></nav><p>Tafir met en relation et ne recrute pas. Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>
-<script src="/js/stages.js?v=5"></script>
+<script src="/js/metiers.js?v=1"></script>
+<script src="/js/stages.js?v=7"></script>
 </body>
 </html>

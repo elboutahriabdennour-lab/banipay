@@ -3,7 +3,7 @@
 (function () {
   var app = document.getElementById('cv-app'); if (!app) return;
   var CLE = 'tafir_cv', MAX = 12;
-  var METIERS = ['Comptabilité', 'Audit', 'Finance', 'Contrôle de gestion', 'Fiscalité', 'Paie et social', 'Trésorerie', 'Droit des affaires', 'Assistanat de gestion'];
+  var TM = window.TafirMetiers, METIERS = TM.FAMILLES;
   var COULEURS = [['#2340D9', 'Bleu cobalt'], ['#14194A', 'Bleu nuit'], ['#A3243B', 'Grenade'], ['#0E6B57', 'Vert'], ['#6A2C70', 'Prune'], ['#C2410C', 'Terre'], ['#3B4252', 'Ardoise']];
   // Un modèle est une combinaison : colonne, fond de colonne, en-tête, titres, motif. Tous passent par le même moteur (composer).
   var MODELES = {
@@ -32,9 +32,14 @@
     'Paie et social': { titre: 'Gestionnaire de paie', profil: ['Rigoureux et discret, je traite la paie dans les délais et je réponds clairement aux salariés.', 'Je connais le cycle de paie, de la collecte des variables aux déclarations sociales.'], missions: ['Collecte et contrôle des variables de paie', 'Établissement des bulletins de paie', 'Déclarations à la CNSS', 'Suivi des entrées, sorties et absences', 'Préparation des soldes de tout compte'], comp: ['Paie', 'CNSS', 'Excel', 'Sage', 'Saisie comptable'] },
     'Trésorerie': { titre: 'Trésorier junior', profil: ['Je suis les encaissements et les paiements au jour le jour pour éviter les mauvaises surprises.', 'Organisé et réactif, j\'anticipe les besoins de trésorerie et je tiens des prévisions simples.'], missions: ['Suivi quotidien des soldes bancaires', 'Prévisions de trésorerie à 13 semaines', 'Préparation des virements fournisseurs', 'Relance des factures clients', 'Rapprochements bancaires'], comp: ['Rapprochement bancaire', 'Relance clients', 'Excel', 'Budget', 'Reporting'] },
     'Droit des affaires': { titre: 'Juriste junior en droit des affaires', profil: ['Formé au droit des sociétés et des contrats, je rédige avec précision et je vérifie mes sources.', 'J\'aime traduire une règle juridique en conseil simple et applicable.'], missions: ['Rédaction de statuts et de procès-verbaux', 'Relecture de contrats commerciaux', 'Suivi des formalités au registre du commerce', 'Recherches juridiques', 'Tenue des registres de la société'], comp: ['Rédaction juridique', 'Contrôle interne', 'Excel'] },
-    'Assistanat de gestion': { titre: 'Assistant de gestion', profil: ['Organisé et à l\'écoute, je fais avancer les dossiers et je garde une administration claire.', 'Polyvalent, je passe facilement de la facturation à l\'accueil des clients.'], missions: ['Création des devis et des factures', 'Suivi des paiements et relances clients', 'Classement des pièces pour le comptable', 'Gestion des agendas et du courrier', 'Suivi des commandes et des fournisseurs'], comp: ['Excel', 'Relance clients', 'Saisie comptable', 'Reporting', 'Odoo'] }
+    'Assistanat de gestion': { titre: 'Assistant de gestion', profil: ['Organisé et à l\'écoute, je fais avancer les dossiers et je garde une administration claire.', 'Polyvalent, je passe facilement de la facturation à l\'accueil des clients.'], missions: ['Création des devis et des factures', 'Suivi des paiements et relances clients', 'Classement des pièces pour le comptable', 'Gestion des agendas et du courrier', 'Suivi des commandes et des fournisseurs'], comp: ['Excel', 'Relance clients', 'Saisie comptable', 'Reporting', 'Odoo'] },
+    'Banque et assurance': { titre: 'Chargé de clientèle', profil: ['À l\'écoute et rigoureux, je conseille les clients et je monte des dossiers complets.', 'Formé à la banque et à l\'assurance, je sais expliquer un produit simplement.'], missions: ['Accueil et conseil des clients', 'Ouverture et suivi des comptes', 'Montage de dossiers de crédit', 'Suivi des contrats et des sinistres', 'Contrôle des pièces et de la conformité'], comp: ['Relation client', 'Analyse de crédit', 'Excel', 'Contrôle interne', 'Reporting'] },
+    'Ressources humaines': { titre: 'Chargé de ressources humaines', profil: ['Organisé et discret, j\'accompagne les salariés de l\'embauche au départ.', 'J\'aime le contact et je tiens des dossiers à jour et faciles à retrouver.'], missions: ['Rédaction et diffusion des offres d\'emploi', 'Tri des candidatures et premiers entretiens', 'Préparation des contrats de travail', 'Suivi des congés et des absences', 'Organisation des formations'], comp: ['Recrutement', 'CNSS', 'Paie', 'Excel', 'Droit du travail'] },
+    'Achats et logistique': { titre: 'Assistant achats et logistique', profil: ['Je compare, je négocie et je suis les commandes jusqu\'à la livraison.', 'Méthodique, je veille au niveau des stocks et aux délais.'], missions: ['Demandes de prix et comparaison des offres', 'Passation et suivi des commandes', 'Suivi des stocks et inventaires', 'Relation avec les fournisseurs et les transporteurs', 'Contrôle des factures fournisseurs'], comp: ['Gestion de stock', 'Négociation', 'Excel', 'SAP', 'Import-export'] },
+    'Informatique de gestion': { titre: 'Consultant ERP junior', profil: ['Je fais le lien entre les équipes finance et les outils informatiques.', 'Curieux et pédagogue, j\'aide les utilisateurs à tirer parti de leur logiciel.'], missions: ['Recueil des besoins des utilisateurs', 'Paramétrage et tests du logiciel', 'Formation et assistance des utilisateurs', 'Création de rapports et de tableaux de bord', 'Contrôle de la qualité des données'], comp: ['SAP', 'Sage', 'Odoo', 'Power BI', 'SQL', 'Excel'] },
+    'Autre métier': { titre: '', profil: ['Sérieux et motivé, j\'apprends vite et je respecte les délais.', 'Organisé et à l\'aise en équipe, je cherche un poste où progresser.'], missions: ['Suivi des dossiers au quotidien', 'Relation avec les clients et les partenaires', 'Préparation de documents et de rapports', 'Travail en équipe sur des projets'], comp: ['Excel', 'Word', 'Organisation', 'Travail en équipe', 'Communication'] }
   };
-  var PUBLIABLES = ['Excel', 'Saisie comptable', 'Rapprochement bancaire', 'Déclaration de TVA', 'États de synthèse', 'Paie', 'CNSS', 'Audit légal', 'Contrôle interne', 'Reporting', 'Budget', 'IFRS', 'Sage', 'SAP', 'Odoo', 'Power BI', 'Relance clients', 'Rédaction juridique'];
+  function metierDe(c) { return c.poste || c.metier; }
 
   // ── Données ──
   function el(tag, txt, cl) { var x = document.createElement(tag); if (txt != null) x.textContent = txt; if (cl) x.className = cl; return x; }
@@ -45,11 +50,11 @@
     c = c && typeof c === 'object' ? c : {};
     var liste = function (l, champs) { return (Array.isArray(l) ? l : []).slice(0, 15).map(function (x) { var o = {}; champs.forEach(function (k) { o[k] = s(x && x[k], k === 'missions' ? 1500 : 120); }); return o; }); };
     var m = Object.prototype.hasOwnProperty.call(MODELES, c.modele) ? c.modele : 'zellige', M = MODELES[m], parmi = function (v, l, d) { return l.indexOf(v) >= 0 ? v : d; };
-    var o = { id: s(c.id, 30) || id(), metier: parmi(c.metier, METIERS, 'Comptabilité'), modele: m, couleur: /^#[0-9a-f]{6}$/i.test(c.couleur || '') ? c.couleur : M.couleur, police: parmi(c.police, Object.keys(FAMILLES), M.police), niv: parmi(c.niv, ['texte', 'points', 'barres'], M.niv), taille: parmi(c.taille, [.92, 1, 1.08], 1), air: parmi(c.air, [.8, 1, 1.25], 1), forme: parmi(c.forme, ['carre', 'rond', 'etoile'], M.photo || 'carre'),
+    var o = { id: s(c.id, 30) || id(), metier: parmi(c.metier, METIERS, 'Comptabilité'), poste: s(c.poste, 60), modele: m, couleur: /^#[0-9a-f]{6}$/i.test(c.couleur || '') ? c.couleur : M.couleur, police: parmi(c.police, Object.keys(FAMILLES), M.police), niv: parmi(c.niv, ['texte', 'points', 'barres'], M.niv), taille: parmi(c.taille, [.92, 1, 1.08], 1), air: parmi(c.air, [.8, 1, 1.25], 1), forme: parmi(c.forme, ['carre', 'rond', 'etoile'], M.photo || 'carre'),
       prenom: s(c.prenom, 40), nom: s(c.nom, 50), titre: s(c.titre, 80), email: s(c.email, 120), tel: s(c.tel, 30), ville: s(c.ville, 60), lien: s(c.lien, 120), photo: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.photo || '') ? c.photo : '',
       profil: s(c.profil, 900), exp: liste(c.exp, ['poste', 'lieu', 'dates', 'missions']), form: liste(c.form, ['diplome', 'ecole', 'dates']), langues: s(c.langues, 200), interets: s(c.interets, 200),
       comp: (Array.isArray(c.comp) ? c.comp : []).map(function (x) { return { n: s(typeof x === 'string' ? x : x && x.n, 50), v: Math.min(5, Math.max(1, Math.round(Number(x && x.v)) || 3)) }; }).slice(0, 20),
-      libres: (Array.isArray(c.libres) ? c.libres : []).slice(0, 6).map(function (x) { return { id: 'l' + s(x && x.id, 12).replace(/[^a-z0-9]/gi, ''), titre: s(x && x.titre, 50), texte: s(x && x.texte, 1200) }; }), titres: {}, ordre: [] };
+      libres: (Array.isArray(c.libres) ? c.libres : []).slice(0, 6).map(function (x) { return { id: 'l' + s(x && x.id, 12).replace(/[^a-z0-9]/gi, ''), titre: s(x && x.titre, 50), texte: s(x && x.texte, 1200) }; }), titres: {}, ordre: [], importe: c.importe === true };
     Object.keys(RUBRIQUES).forEach(function (k) { if (c.titres && s(c.titres[k], 40)) o.titres[k] = s(c.titres[k], 40); });
     var toutes = Object.keys(RUBRIQUES).concat(o.libres.map(function (x) { return x.id; }));
     (Array.isArray(c.ordre) ? c.ordre : []).concat(toutes).forEach(function (k) { if (toutes.indexOf(k) >= 0 && o.ordre.indexOf(k) < 0) o.ordre.push(k); });
@@ -95,7 +100,7 @@
     fam = cv.police;
     var M = MODELES[cv.modele], P = [], base = cv.couleur, C = lisible(base), E = '#14194A', G = '#4A5070', S = cv.taille, A = cv.air, vide = !cv.prenom && !cv.nom, partie = 'vous';
     var fondCote = M.fond === 'plein' ? base : M.fond === 'nuit' ? '#14194A' : M.fond === 'clair' ? mix(base, '#FFFFFF', .88) : '', encreCote = M.fond === 'plein' ? surFond(base) : M.fond === 'nuit' ? '#FFFFFF' : E;
-    var nom = net(vide ? 'Prénom Nom' : (cv.prenom + ' ' + cv.nom).trim()), titre = net(cv.titre || IDEES[cv.metier].titre);
+    var nom = net(vide ? 'Prénom Nom' : (cv.prenom + ' ' + cv.nom).trim()), titre = net(cv.titre || IDEES[cv.metier].titre || metierDe(cv));
     var contacts = [cv.tel, cv.email, cv.ville, cv.lien].map(net).filter(function (x) { return x.trim(); }); if (!contacts.length) contacts = ['Téléphone', 'E-mail', 'Ville'];
     var ton = [mix(base, '#FFFFFF', .16), mix(base, '#000000', .2), mix(base, '#FFFFFF', .36), base];
     var sx = M.cote === 'g' ? 0 : 142, haut = 0, decor = function (n) {
@@ -237,7 +242,7 @@
     var cv = cvs[actif], C = lisible(cv.couleur).slice(1).toUpperCase(), x = function (t) { return String(t).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
     var p = function (t, o) { o = o || {}; return '<w:p><w:pPr>' + (o.st ? '<w:pStyle w:val="' + o.st + '"/>' : '') + (o.suite ? '<w:keepNext/>' : '') + (o.puce ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : '') + '<w:spacing w:before="' + (o.av || 0) + '" w:after="' + (o.ap == null ? 40 : o.ap) + '"/></w:pPr>' + String(t).split('\n').map(function (l, i) { return '<w:r>' + (o.g || o.c || o.z ? '<w:rPr>' + (o.g ? '<w:b/>' : '') + (o.c ? '<w:color w:val="' + o.c + '"/>' : '') + (o.z ? '<w:sz w:val="' + o.z * 2 + '"/>' : '') + '</w:rPr>' : '') + (i ? '<w:br/>' : '') + '<w:t xml:space="preserve">' + x(l) + '</w:t></w:r>'; }).join('') + '</w:p>'; };
     var h = function (t) { return p(t, { st: 'Heading1', av: 240, ap: 80 }); }, b = '';
-    b += p((cv.prenom + ' ' + cv.nom).trim() || 'Prénom Nom', { st: 'Title', ap: 20 }) + p(cv.titre || IDEES[cv.metier].titre, { g: 1, c: C, z: 13, ap: 60 }) + p([cv.tel, cv.email, cv.ville, cv.lien].filter(Boolean).join('  |  '), { c: '4A5070', ap: 80 });
+    b += p((cv.prenom + ' ' + cv.nom).trim() || 'Prénom Nom', { st: 'Title', ap: 20 }) + p(cv.titre || IDEES[cv.metier].titre || metierDe(cv), { g: 1, c: C, z: 13, ap: 60 }) + p([cv.tel, cv.email, cv.ville, cv.lien].filter(Boolean).join('  |  '), { c: '4A5070', ap: 80 });
     var T1 = function (k) { return h(cv.titres[k] || RUBRIQUES[k]); }, puces = function (t) { return t.split('\n').filter(function (m) { return m.trim(); }).map(function (m) { return p(m.trim().replace(/^[-•]\s*/, ''), { puce: 1, ap: 20 }); }).join(''); };
     cv.ordre.forEach(function (k) {
       if (k === 'profil' && cv.profil.trim()) b += T1(k) + p(cv.profil.trim());
@@ -257,7 +262,7 @@
   }
 
   // ── Fichiers ──
-  function fichier(ext) { var c = cvs[actif]; return ('CV ' + c.prenom + ' ' + c.nom + ' ' + c.metier).replace(/œ/g, 'oe').replace(/Œ/g, 'Oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.' + ext; }
+  function fichier(ext) { var c = cvs[actif]; return ('CV ' + c.prenom + ' ' + c.nom + ' ' + metierDe(c)).replace(/œ/g, 'oe').replace(/Œ/g, 'Oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.' + ext; }
   function telecharger(b, n) { var u = URL.createObjectURL(b), a = el('a'); a.href = u; a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
   function etape(n) { try { window.va('pageview', { route: '/etape/' + n, path: '/etape/' + n }); } catch (e) {} }
   var info; function dire(t, ko) { info.textContent = t; info.className = 'st-msg ' + (ko ? 'ko' : 'ok'); }
@@ -284,27 +289,53 @@
   function alertes() { var c = cvs[actif], p = { 'l-nom': c.prenom, 'l-email': c.email, 'l-metier': c.metier, 'l-ville': c.ville }; Object.keys(p).forEach(function (k) { var x = document.getElementById(k); if (x && !x.value) { x.value = p[k]; if (x.selectedIndex === -1) x.value = ''; } }); }
 
   // ── Écran ──
-  function tuile(m) { var k = m.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-'), t = el('span', null, 'tuile m-' + k); t.innerHTML = '<svg class="i" aria-hidden="true"><use href="/stages/icones.svg?v=1#' + k + '"/></svg>'; return t; }
+  function tuile(m) { var k = m.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-'), t = el('span', null, 'tuile m-' + k); t.innerHTML = '<svg class="i" aria-hidden="true"><use href="/stages/icones.svg?v=2#' + k + '"/></svg>'; return t; }
   function choisirMetier(titre, texte, suite, annuler) {
-    var z = el('div', null, 'cv-metiers'); METIERS.forEach(function (m) { var b = bouton('', '', function () { suite(m); }); b.append(tuile(m), el('span', m)); z.append(b); });
-    app.replaceChildren(el('h2', titre), el('p', texte), z);
+    var z = el('div', null, 'cv-metiers'); METIERS.filter(function (m) { return m !== 'Autre métier'; }).forEach(function (m) { var b = bouton('', '', function () { suite(m, ''); }); b.append(tuile(m), el('span', m)); z.append(b); });
+    // Métier écrit librement : rangé dans une famille pour les conseils et les offres, mais affiché tel que la personne l'écrit.
+    var li = el('form', null, 'cv-libre'), d = el('div'), lb = el('label', 'Écrivez votre métier'), i = el('input'), dl = el('datalist'); lb.htmlFor = i.id = 'cv-metier'; i.maxLength = 60; i.autocomplete = 'off'; i.placeholder = 'Exemple : credit manager'; dl.id = 'cv-metiers-liste'; i.setAttribute('list', dl.id);
+    var opts = function (l) { dl.replaceChildren.apply(dl, l.map(function (t) { var o = el('option'); o.value = t; return o; })); }, base = []; METIERS.forEach(function (m) { base = base.concat(TM.POSTES[m]); }); opts(base); publiques().then(function (r) { opts(Array.from(new Set(base.concat(r.mots.filter(function (m) { return m.g === 'metier'; }).map(function (m) { return m.t; }))))); });
+    var ok = el('button', 'Continuer', 'b'); d.append(lb, i, dl); li.append(d, ok); li.onsubmit = function (e) { e.preventDefault(); var t = i.value.replace(/\s+/g, ' ').trim(); if (t.length < 2) return i.focus(); publiques().then(function (r) { var n = TM.norme(t), c = r.mots.find(function (m) { return m.g === 'metier' && m.e === n; }), k = TM.connu(t); t = c ? c.t : k ? k.t : t.charAt(0).toUpperCase() + t.slice(1); suite(c && METIERS.indexOf(c.f) >= 0 ? c.f : TM.famille(t), t); }); };
+    var im = el('div', null, 'cv-import'), fi = el('input'), et = el('p', '', 'st-msg'); fi.type = 'file'; fi.id = 'cv-fichier'; fi.hidden = true; fi.accept = '.pdf,.docx,image/*,application/pdf'; et.setAttribute('role', 'status');
+    var bi = bouton('Importer mon CV', 'b', function () { fi.click(); }); im.append(el('h3', 'Vous avez déjà un CV ?'), el('p', 'Importez-le en PDF, en Word ou en photo. Il est lu sur votre appareil, sans être envoyé, puis remis en page.'), fi, bi, et);
+    fi.onchange = async function () {
+      if (!fi.files[0]) return; bi.disabled = true; var dit = function (t, ko) { et.textContent = t; et.className = 'st-msg ' + (ko ? 'ko' : 'ok'); };
+      try { dit('Lecture du CV…'); if (!window.TafirImport) await script('/js/cv-import.js?v=1'); importer(await window.TafirImport.lire(fi.files[0], dit)); }
+      catch (e) { bi.disabled = false; fi.value = ''; dit({ format: 'Ce format n\'est pas lu. Choisissez un PDF, un fichier Word .docx ou une photo.', taille: 'Ce fichier est trop lourd (15 Mo au plus).', vide: 'Le texte n\'est pas lisible. Essayez une photo plus nette, ou remplissez le CV à la main.' }[e.message] || 'Ce fichier n\'a pas pu être lu. Essayez un autre format.', true); }
+    };
+    app.replaceChildren(el('h2', titre), el('p', texte), li, el('p', 'Ou choisissez un domaine :', 'st-aide'), z); if (!annuler || !/Copier/.test(titre)) app.insertBefore(im, li);
     if (annuler) app.append(bouton('Revenir à mes CV', 'petit-b', ecran));
     if (!cvs.length) { var l = el('div', null, 'cv-bas'); l.append(reprendre()); app.append(l); }
   }
+  var publiques = function () { return publiques.p || (publiques.p = fetch('/api/stages-page?donnees=1').then(function (r) { return r.json(); }).catch(function () { return { annonces: [], mots: [] }; })); };
+  // Offres pour ce CV : comparées ici, sur l'appareil. Le CV n'est pas envoyé.
+  function offresPour(cv, l) {
+    var n = TM.norme, miennes = cv.comp.map(function (x) { return n(x.n); }).filter(Boolean), po = n(metierDe(cv)), vi = n(cv.ville);
+    return l.filter(function (a) { return a.sens === 'offre'; }).map(function (a) {
+      var d = a.details || {}, com = (d.competences || []).filter(function (x) { return miennes.indexOf(n(x)) >= 0; }), meme = n(d.poste || '') === po, fam = a.metier === cv.metier && a.metier !== 'Autre métier', v = vi && (n(a.ville) === vi || /tout le maroc|teletravail/.test(n(a.ville)));
+      return { a: a, pts: meme || fam || com.length > 2 ? (meme ? 4 : 0) + (fam ? 4 : 0) + Math.min(3, com.length) + (v ? 2 : 0) : 0, r: [meme || fam ? 'même métier' : '', v ? 'votre ville' : '', com.length ? com.length + (com.length > 1 ? ' compétences communes' : ' compétence commune') : ''].filter(Boolean).join(', ') };
+    }).filter(function (x) { return x.pts; }).sort(function (x, y) { return y.pts - x.pts; });
+  }
   function nouveau(base) {
     if (cvs.length >= MAX) return dire('Vous avez déjà ' + MAX + ' CV. Supprimez-en un pour continuer.', true);
-    choisirMetier(base ? 'Copier ce CV pour quel métier ?' : 'Pour quel métier ?', base ? 'Vos informations et votre modèle sont repris. Vous adaptez ensuite le titre, le profil et les compétences.' : 'Vous pourrez en créer un autre ensuite, sans tout ressaisir.', function (m) {
+    choisirMetier(base ? 'Copier ce CV pour quel métier ?' : 'Pour quel métier ?', base ? 'Vos informations et votre modèle sont repris. Vous adaptez ensuite le titre, le profil et les compétences.' : 'Vous pourrez en créer un autre ensuite, sans tout ressaisir.', function (m, nom) {
       var creer = function (modele) {
         var c = propre(base ? JSON.parse(JSON.stringify(base)) : { metier: m, modele: modele, exp: [{}], form: [{}] });
-        c.id = id(); c.metier = m; c.titre = IDEES[m].titre; if (base) { c.profil = ''; c.comp = []; }
+        c.id = id(); c.metier = m; c.poste = nom || ''; c.titre = nom || IDEES[m].titre; if (base) { c.profil = ''; c.comp = []; }
         cvs.push(c); actif = cvs.length - 1; ecran.volet = 'contenu'; ecran.ouvert = 'vous'; garder(); ecran(); app.scrollIntoView(); etape('cv-cree');
       };
       if (base) return creer(base.modele);
-      var g = galerie(exemple(m), '', creer); app.replaceChildren(el('h2', 'Choisissez un modèle'), el('p', 'Vous pourrez en changer à tout moment, sans perdre votre texte. Chaque modèle a ses couleurs et sa police, que vous réglez ensuite.'), g, bouton('Changer de métier', 'petit-b', function () { nouveau(); })); app.scrollIntoView();
+      var g = galerie(exemple(m, nom), '', creer); app.replaceChildren(el('h2', 'Choisissez un modèle'), el('p', 'Vous pourrez en changer à tout moment, sans perdre votre texte. Chaque modèle a ses couleurs et sa police, que vous réglez ensuite.'), g, bouton('Changer de métier', 'petit-b', function () { nouveau(); })); app.scrollIntoView();
     }, cvs.length > 0);
   }
+  // CV importé : la personne choisit un modèle, puis vérifie chaque rubrique.
+  function importer(o) {
+    var c = propre(o); if (!c.titre) c.titre = IDEES[c.metier].titre; if (!c.exp.length) c.exp = [{ poste: '', lieu: '', dates: '', missions: '' }]; if (!c.form.length) c.form = [{ diplome: '', ecole: '', dates: '' }]; c.importe = true;
+    var g = galerie(c, '', function (k) { var N = MODELES[k]; c.modele = k; c.couleur = N.couleur; c.police = N.police; c.niv = 'texte'; c.id = id(); cvs.push(c); actif = cvs.length - 1; ecran.volet = 'contenu'; ecran.ouvert = 'vous'; garder(); ecran(); app.scrollIntoView(); etape('cv-importe'); });
+    app.replaceChildren(el('h2', 'Votre CV est lu. Choisissez son nouveau modèle'), el('p', 'Vous vérifierez ensuite chaque rubrique : la lecture automatique peut se tromper.'), g, bouton('Recommencer', 'petit-b', function () { nouveau(); })); app.scrollIntoView();
+  }
   // Exemple affiché dans la galerie : une personne fictive, clairement sans nom.
-  function exemple(m) { var I = IDEES[m]; return propre({ metier: m, prenom: 'Prénom', nom: 'Nom', titre: I.titre, email: 'prenom.nom@mail.ma', tel: '+212 6 00 00 00 00', ville: 'Casablanca', profil: I.profil.join(' '), exp: [{ poste: 'Stage de fin d\'études', lieu: 'Cabinet, Casablanca', dates: 'février à juin 2026', missions: I.missions.slice(0, 4).join('\n') }, { poste: 'Stage d\'observation', lieu: 'Entreprise, Rabat', dates: 'été 2025', missions: I.missions.slice(2, 5).join('\n') }], form: [{ diplome: 'Master', ecole: 'École, Casablanca', dates: '2026' }, { diplome: 'Licence', ecole: 'Faculté, Rabat', dates: '2024' }], comp: I.comp.slice(0, 5).map(function (n, i) { return { n: n, v: [5, 4, 4, 3, 3][i] }; }), langues: 'Arabe, français courant, anglais', interets: 'Course à pied, lecture' }); }
+  function exemple(m, nom) { var I = IDEES[m]; return propre({ metier: m, prenom: 'Prénom', nom: 'Nom', titre: nom || I.titre || 'Votre métier', email: 'prenom.nom@mail.ma', tel: '+212 6 00 00 00 00', ville: 'Casablanca', profil: I.profil.join(' '), exp: [{ poste: 'Stage de fin d\'études', lieu: 'Cabinet, Casablanca', dates: 'février à juin 2026', missions: I.missions.slice(0, 4).join('\n') }, { poste: 'Stage d\'observation', lieu: 'Entreprise, Rabat', dates: 'été 2025', missions: I.missions.slice(2, 5).join('\n') }], form: [{ diplome: 'Master', ecole: 'École, Casablanca', dates: '2026' }, { diplome: 'Licence', ecole: 'Faculté, Rabat', dates: '2024' }], comp: I.comp.slice(0, 5).map(function (n, i) { return { n: n, v: [5, 4, 4, 3, 3][i] }; }), langues: 'Arabe, français courant, anglais', interets: 'Course à pied, lecture' }); }
   function galerie(source, choisi, suite) {
     var z = el('div', null, 'cv-galerie');
     Object.keys(MODELES).forEach(function (k) {
@@ -321,10 +352,11 @@
   }
 
   function ecran() {
+    document.body.classList.toggle('a-des-cv', cvs.length > 0);
     if (!cvs.length) return nouveau();
     if (actif >= cvs.length) actif = 0;
     var cv = cvs[actif], I = IDEES[cv.metier], M = MODELES[cv.modele], rendu = el('div', null, 'cv-feuilles'), timer, volet = ecran.volet || 'contenu', ouvert = ecran.ouvert === undefined ? 'vous' : ecran.ouvert;
-    var maj = function () { clearTimeout(timer); timer = setTimeout(function () { garder(); polices(cv.police).then(function () { if (cvs[actif] === cv) dessiner(rendu); }); if (!stockageOk) dire('Votre navigateur ne peut pas enregistrer ce CV. Téléchargez-le avant de fermer la page.', true); }, 110); };
+    var maj = function () { clearTimeout(timer); timer = setTimeout(function () { garder(); offres(); polices(cv.police).then(function () { if (cvs[actif] === cv) dessiner(rendu); }); if (!stockageOk) dire('Votre navigateur ne peut pas enregistrer ce CV. Téléchargez-le avant de fermer la page.', true); }, 110); };
     var refaire = function (r) { if (r !== undefined) ecran.ouvert = r; garder(); ecran(); };
     var champ = function (o, k, t, opt) {
       opt = opt || {}; var d = el('div'), l = el('label', t), i = el(opt.lignes ? 'textarea' : 'input'); i.id = 'cv-' + (opt.p || '') + k + (opt.n == null ? '' : '-' + opt.n); l.htmlFor = i.id; if (opt.lignes) i.rows = opt.lignes; else i.type = opt.type || 'text';
@@ -334,7 +366,7 @@
     var idees = function (l, f, enLigne) { var z = el('div', null, 'idees' + (enLigne ? ' large-i' : '')); l.forEach(function (x) { z.append(bouton(x, '', function () { this.remove(); f(x); maj(); })); }); return z; };
     var segment = function (nom, l, v, f) { var z = el('div', null, 'cv-reglage'), g = el('div', null, 'seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', nom); l.forEach(function (x) { var b = bouton(x[1], '', function () { f(x[0]); g.querySelectorAll('button').forEach(function (y) { y.setAttribute('aria-pressed', y === b); }); maj(); }); b.setAttribute('aria-pressed', v === x[0]); g.append(b); }); z.append(el('p', nom), g); return z; };
 
-    var onglets = el('div', null, 'cv-liste'); cvs.forEach(function (c, i) { var b = bouton('', '', function () { actif = i; refaire('vous'); }); b.setAttribute('aria-pressed', i === actif); b.append(tuile(c.metier), el('span', 'CV ' + c.metier.toLowerCase())); onglets.append(b); }); onglets.append(bouton('Nouveau CV', 'plus', function () { nouveau(); }));
+    var onglets = el('div', null, 'cv-liste'); cvs.forEach(function (c, i) { var b = bouton('', '', function () { actif = i; refaire('vous'); }); b.setAttribute('aria-pressed', i === actif); b.append(tuile(c.metier), el('span', 'CV ' + metierDe(c).toLowerCase())); onglets.append(b); }); onglets.append(bouton('Nouveau CV', 'plus', function () { nouveau(); }));
 
     // ── Volet de gauche : contenu, modèle, style ──
     var S = el('div', null, 'cv-saisie'), Z = el('div'), vol = el('div', null, 'seg cv-volets'); vol.setAttribute('role', 'group'); vol.setAttribute('aria-label', 'Réglages du CV');
@@ -360,7 +392,7 @@
 
     var FORMES = {
       profil: function (c) { var pr = champ(cv, 'profil', 'Votre profil en deux phrases', { lignes: 4, max: 900 }); c.append(pr, el('p', 'Des exemples à adapter :', 'st-aide'), idees(I.profil, function (x) { cv.profil = (cv.profil.trim() + ' ' + x).trim(); pr.champ.value = cv.profil; })); titreRub(c, 'profil'); },
-      exp: function (c) { blocs(c, 'exp', cv.exp, function (z, o, n) { var mi = champ(o, 'missions', 'Ce que vous avez fait, une ligne par mission', { lignes: 5, max: 1500, n: n }); z.append(champ(o, 'poste', 'Poste', { n: n, ex: 'Exemple : stagiaire en ' + cv.metier.toLowerCase() }), duo(champ(o, 'lieu', 'Structure et ville', { n: n, ex: 'Exemple : cabinet, Rabat' }), champ(o, 'dates', 'Dates', { n: n, ex: 'Exemple : mars à juin 2026' })), mi, idees(I.missions.filter(function (x) { return o.missions.indexOf(x) < 0; }), function (x) { o.missions = (o.missions.trim() ? o.missions.trim() + '\n' : '') + x; mi.champ.value = o.missions; })); }, function () { return { poste: '', lieu: '', dates: '', missions: '' }; }, 'Ajouter une expérience'); titreRub(c, 'exp'); },
+      exp: function (c) { blocs(c, 'exp', cv.exp, function (z, o, n) { var mi = champ(o, 'missions', 'Ce que vous avez fait, une ligne par mission', { lignes: 5, max: 1500, n: n }); z.append(champ(o, 'poste', 'Poste', { n: n, ex: 'Exemple : stagiaire en ' + metierDe(cv).toLowerCase() }), duo(champ(o, 'lieu', 'Structure et ville', { n: n, ex: 'Exemple : cabinet, Rabat' }), champ(o, 'dates', 'Dates', { n: n, ex: 'Exemple : mars à juin 2026' })), mi, idees(I.missions.filter(function (x) { return o.missions.indexOf(x) < 0; }), function (x) { o.missions = (o.missions.trim() ? o.missions.trim() + '\n' : '') + x; mi.champ.value = o.missions; })); }, function () { return { poste: '', lieu: '', dates: '', missions: '' }; }, 'Ajouter une expérience'); titreRub(c, 'exp'); },
       form: function (c) { blocs(c, 'form', cv.form, function (z, o, n) { z.append(champ(o, 'diplome', 'Diplôme', { n: n, ex: 'Exemple : licence en économie et gestion' }), duo(champ(o, 'ecole', 'École et ville', { n: n }), champ(o, 'dates', 'Année', { n: n, p: 'f-', ex: 'Exemple : 2025' }))); }, function () { return { diplome: '', ecole: '', dates: '' }; }, 'Ajouter une formation'); titreRub(c, 'form'); },
       comp: function (c) {
         c.append(el('p', cv.niv === 'texte' ? 'Pour afficher un niveau, choisissez « Étoiles » ou « Barres » dans Style.' : 'Cliquez sur les étoiles pour régler votre niveau, honnêtement.', 'st-aide'));
@@ -376,6 +408,8 @@
       interets: function (c) { c.append(champ(cv, 'interets', 'Centres d\'intérêt (facultatif)', { max: 200 })); titreRub(c, 'interets'); }
     };
     if (volet === 'contenu') {
+      if (cv.importe) { var ve = el('div', null, 'cv-avis'); ve.append(el('p', 'CV importé : ouvrez chaque rubrique et corrigez ce qui est mal placé.'), bouton('J\'ai vérifié', 'petit-b', function () { cv.importe = false; refaire(); })); Z.append(ve); }
+      else if (!cv.profil.trim() && !cv.comp.length) { var au = el('div', null, 'cv-avis'); au.append(el('p', 'Pour aller vite, partez d\'un profil et de compétences déjà écrits pour ce métier. Gardez seulement ce qui est vrai pour vous.'), bouton('Remplir pour moi', 'petit-b', function () { cv.profil = I.profil[0]; cv.comp = I.comp.slice(0, 5).map(function (x) { return { n: x, v: 3 }; }); refaire('profil'); })); Z.append(au); }
       Z.append(rub('vous', 'Vous', function (c) {
         c.append(champ(cv, 'titre', 'Titre du CV', { max: 80 }), duo(champ(cv, 'prenom', 'Prénom', { max: 40, auto: 'given-name' }), champ(cv, 'nom', 'Nom', { max: 50, auto: 'family-name' }), champ(cv, 'email', 'E-mail', { type: 'email', auto: 'email' }), champ(cv, 'tel', 'Téléphone', { type: 'tel', max: 30, auto: 'tel' }), champ(cv, 'ville', 'Ville', { max: 60 }), champ(cv, 'lien', 'Profil LinkedIn (facultatif)', {})));
         var ph = el('div', null, 'cv-photo'), pi = el('input'); pi.type = 'file'; pi.accept = 'image/*'; pi.hidden = true; pi.id = 'cv-photo';
@@ -388,7 +422,7 @@
       });
       if (cv.libres.length < 6) { var aj = el('div', null, 'cv-ajout'); aj.append(el('p', 'Ajouter une rubrique')); var li = el('div', null, 'cv-ligne'); ['Certifications', 'Projets', 'Associations et bénévolat', 'Logiciels', 'Références', 'Rubrique libre'].forEach(function (t) { li.append(bouton(t, 'petit-b', function () { var x = { id: 'l' + id().slice(-9), titre: t === 'Rubrique libre' ? '' : t, texte: '' }; cv.libres.push(x); cv.ordre.push(x.id); refaire(x.id); })); }); aj.append(li); Z.append(aj); }
     } else if (volet === 'modele') {
-      Z.append(el('p', 'Cliquez sur un modèle : votre texte se remet en page tout seul.', 'st-aide'), galerie(cv.prenom && (cv.exp[0] || {}).poste ? cv : exemple(cv.metier), cv.modele, function (k) { var N = MODELES[k]; cv.modele = k; cv.couleur = N.couleur; cv.police = N.police; cv.niv = N.niv; cv.forme = N.photo || 'carre'; Z.querySelectorAll('.cv-galerie button').forEach(function (b, i) { b.setAttribute('aria-pressed', Object.keys(MODELES)[i] === k); }); maj(); }));
+      Z.append(el('p', 'Cliquez sur un modèle : votre texte se remet en page tout seul.', 'st-aide'), galerie(cv.prenom && (cv.exp[0] || {}).poste ? cv : exemple(cv.metier, cv.poste), cv.modele, function (k) { var N = MODELES[k]; cv.modele = k; cv.couleur = N.couleur; cv.police = N.police; cv.niv = N.niv; cv.forme = N.photo || 'carre'; Z.querySelectorAll('.cv-galerie button').forEach(function (b, i) { b.setAttribute('aria-pressed', Object.keys(MODELES)[i] === k); }); maj(); }));
     } else {
       var pal = el('div', null, 'cv-reglage'), pa = el('div', null, 'pastilles'), li2 = el('label', null, 'libre'), ic = el('input'); pal.append(el('p', 'Couleur'));
       var marquer = function () { pa.querySelectorAll('button').forEach(function (y) { y.setAttribute('aria-pressed', y.dataset.c === cv.couleur); }); };
@@ -404,11 +438,17 @@
     rendu.onclick = function (e) { var k = e.target.dataset && e.target.dataset.r; if (!k) return; ecran.volet = 'contenu'; ecran.vue = 'saisie'; refaire(k); var d = app.querySelector('details[data-r="' + k + '"]'); if (d) { d.scrollIntoView({ block: 'center' }); var i = d.querySelector('input:not([hidden]),textarea'); if (i) i.focus({ preventScroll: true }); } };
     var su = el('div', null, 'cv-suite'); su.append(el('h3', 'Faites-vous trouver'), el('p', 'Publiez une recherche avec les informations de ce CV. Seul votre prénom sera visible.'), bouton('Publier ma recherche', 'b', function () {
       var f = cv.form.find(function (x) { return x.diplome; });
-      try { sessionStorage.setItem('tafir_cv_annonce', JSON.stringify({ titre: cv.titre, nom: cv.prenom, ville: cv.ville.slice(0, 50), metier: cv.metier, desc: cv.profil, formation: f ? [f.diplome, f.ecole].filter(Boolean).join(', ').slice(0, 90) : '', email: cv.email, competences: cv.comp.map(function (x) { return x.n; }).filter(function (x) { return PUBLIABLES.indexOf(x) >= 0; }).slice(0, 8) })); } catch (x) {}
+      try { sessionStorage.setItem('tafir_cv_annonce', JSON.stringify({ titre: cv.titre, nom: cv.prenom, ville: cv.ville.slice(0, 50), metier: metierDe(cv), desc: cv.profil, niveau: cv.form.reduce(function (m, x) { var t = TM.norme(x.diplome); return Math.max(m, /doctorat|phd/.test(t) ? 8 : /master|ingenieur|dscg|dess|encg|grande ecole|bac ?\+? ?5/.test(t) ? 5 : /maitrise|bac ?\+? ?4/.test(t) ? 4 : /licence|bachelor|dcg|bac ?\+? ?3/.test(t) ? 3 : /\bdts\b|\bbts\b|\bdut\b|deug|technicien specialise|bac ?\+? ?2/.test(t) ? 2 : /\bbac/.test(t) ? 1 : 0); }, 0), formation: f ? [f.diplome, f.ecole].filter(Boolean).join(', ').slice(0, 90) : '', email: cv.email, competences: cv.comp.map(function (x) { return x.n.trim().slice(0, 40); }).filter(Boolean).slice(0, 8) })); } catch (x) {}
       location.href = '/stages/publier.html?type=demande&cv=1';
     }));
     var ba = el('div', null, 'cv-bas'); ba.append(bouton('Télécharger une sauvegarde', 'petit-b', function () { telecharger(new Blob([JSON.stringify({ format: 'tafir-cv', cv: cvs })], { type: 'application/json' }), 'sauvegarde-cv-tafir.json'); }), reprendre(), bouton('Supprimer ce CV', 'petit-b r', function () { if (!confirm('Supprimer ce CV de cet appareil ? C\'est définitif.')) return; cvs.splice(actif, 1); actif = 0; refaire('vous'); }));
-    Rz.append(ac, info, rendu, su, ba);
+    var zo = el('section', null, 'cv-offres'), offres = function () { publiques().then(function (r) {
+      if (cvs[actif] !== cv) return; var l = offresPour(cv, r.annonces); zo.replaceChildren(el('h3', 'Offres pour ce CV'));
+      if (!l.length) { var al = el('a', 'Recevoir un e-mail dès qu\'il y en a une', 'b c'); al.href = '#alertes'; al.onclick = function () { ['l-metier', 'l-ville', 'l-nom', 'l-email'].forEach(function (k) { var x = document.getElementById(k); if (x) x.value = ''; }); alertes(); }; zo.append(el('p', 'Aucune offre de « ' + metierDe(cv).toLowerCase() + ' » pour l\'instant.'), al); return; }
+      zo.append(el('p', l.length + (l.length > 1 ? ' offres correspondent' : ' offre correspond') + ' à votre CV « ' + metierDe(cv).toLowerCase() + ' ».')); l.slice(0, 4).forEach(function (x) { var e = window.TafirEcrire(x.a, '/stages/a/' + x.a.slug); e.querySelector('.corps').append(el('span', 'En commun : ' + x.r, 'raison')); zo.append(e); });
+      if (l.length > 4) { var t = el('a', 'Voir toutes les offres', 'b c'); t.href = '/stages/candidats'; zo.append(t); }
+    }); }; offres();
+    Rz.append(ac, info, rendu, zo, su, ba);
 
     var Gr = el('div', null, 'cv-grille'), vu = el('div', null, 'cv-vues seg'); Gr.dataset.vue = ecran.vue || 'saisie';
     [['saisie', 'Remplir'], ['rendu', 'Voir et télécharger']].forEach(function (x) { var y = bouton(x[1], '', function () { Gr.dataset.vue = ecran.vue = x[0]; vu.querySelectorAll('button').forEach(function (k) { k.setAttribute('aria-pressed', k === y); }); app.scrollIntoView(); }); y.setAttribute('aria-pressed', Gr.dataset.vue === x[0]); vu.append(y); });

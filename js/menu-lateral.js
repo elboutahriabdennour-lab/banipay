@@ -38,6 +38,7 @@ var TAFIR_MODULES = [
   { id: 'messagerie', groupe: 'Bientôt disponible', libelle: 'Messagerie', icone: 'message-circle', ecran: 'messages' },
   { id: 'annuaire', groupe: 'Bientôt disponible', libelle: 'Annuaire', icone: 'users', ecran: 'annuaire' },
   { id: 'marche', groupe: 'Bientôt disponible', libelle: 'Marché', icone: 'shopping-cart', ecran: 'marche' },
+  { id: 'emploi', groupe: 'Compte', libelle: 'Stages et emplois', icone: 'users', action: function () { window.open('/stages/entreprises', '_blank', 'noopener'); } },
   { id: 'abonnements-offres', groupe: 'Compte', libelle: 'Abonnements', icone: 'banknote', action: function () { window._retourMonForfait = 'dashboard'; goScreen('mon-forfait', null); } },
   { id: 'parametres', groupe: 'Compte', libelle: 'Paramètres', icone: 'settings', ecran: 'parametres' },
   { id: 'support', groupe: 'Compte', libelle: 'Support', icone: 'message-circle', action: function () { window._retourSupport = 'dashboard'; goScreen('support', null); } },

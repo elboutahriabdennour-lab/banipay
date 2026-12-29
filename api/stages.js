@@ -7,19 +7,27 @@ const SUPABASE_URL = process.env.SUPABASE_URL || 'https://samojsvlfcrhdpspngsp.s
 const SUPABASE_ANON = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhbW9qc3ZsZmNyaGRwc3BuZ3NwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyODEwNTgsImV4cCI6MjA5Nzg1NzA1OH0.ulmUmEysD4BYZDFAtWADteuw6UUKwFCkD9ebLxoZS9w';
 const SITE = 'https://tafir.fr';
 const EXPEDITEUR = 'Tafir Stages et emplois <stages@tafir.fr>', CONTACT = 'contact@tafir.fr';
-const METIERS = ['Comptabilité', 'Audit', 'Finance', 'Contrôle de gestion', 'Fiscalité', 'Paie et social', 'Trésorerie', 'Droit des affaires', 'Assistanat de gestion'];
+const M = require('../js/metiers.js'), METIERS = M.FAMILLES;
 const VILLES = ['Agadir', 'Al Hoceïma', 'Béni Mellal', 'Berrechid', 'Casablanca', 'El Jadida', 'Essaouira', 'Fès', 'Kénitra', 'Khouribga', 'Laâyoune', 'Larache', 'Marrakech', 'Meknès', 'Mohammedia', 'Nador', 'Oujda', 'Rabat', 'Safi', 'Salé', 'Settat', 'Tanger', 'Témara', 'Tétouan', 'Tout le Maroc', 'Télétravail'];
 // « casablanca » ou « Fes » deviennent « Casablanca » et « Fès », pour des filtres propres.
 function sansAccent(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function ville(t) { const x = ligne(t, 50); return VILLES.find(function (v) { return sansAccent(v) === sansAccent(x); }) || x.charAt(0).toUpperCase() + x.slice(1); }
-const COMPETENCES = ['Excel', 'Saisie comptable', 'Rapprochement bancaire', 'Déclaration de TVA', 'États de synthèse', 'Paie', 'CNSS', 'Audit légal', 'Contrôle interne', 'Reporting', 'Budget', 'IFRS', 'Sage', 'SAP', 'Odoo', 'Power BI', 'Relance clients', 'Rédaction juridique'];
 const LANGUES = ['Arabe', 'Français', 'Anglais', 'Espagnol'], MODES = ['Sur place', 'Hybride', 'À distance'], EXPERIENCES = ['Débutant accepté', '1 à 2 ans', '3 à 5 ans', 'Plus de 5 ans'];
 function parmi(l, choix, max) { return Array.isArray(l) ? choix.filter(function (c) { return l.indexOf(c) >= 0; }).slice(0, max) : []; }
-function details(b, sens, type) {
+// Texte libre : première lettre en majuscule, puis corrections déjà validées dans l'administration.
+function beau(t, max) { const x = ligne(t, max); return x.charAt(0).toUpperCase() + x.slice(1); }
+function corrige(mots, genre, t) { const n = M.norme(t), m = (mots || []).find(function (x) { return x.g === genre && (x.e === n || M.norme(x.t) === n); }); return m || null; }
+function competences(l, mots) {
+  const r = [];
+  (Array.isArray(l) ? l : []).slice(0, 20).forEach(function (t) { let x = beau(t, 40); if (x.length < 2) return; const c = corrige(mots, 'competence', x), k = M.COMPETENCES.find(function (y) { return M.norme(y) === M.norme(x); }); x = c ? c.t : k || x; if (!r.some(function (y) { return M.norme(y) === M.norme(x); })) r.push(x); });
+  return r.slice(0, 8);
+}
+function details(b, sens, type, mots) {
   const x = b.details && typeof b.details === 'object' ? b.details : {}, d = {};
   const poser = function (k, v) { if (v && (!Array.isArray(v) || v.length)) d[k] = v; };
-  poser('competences', parmi(x.competences, COMPETENCES, 8)); poser('langues', parmi(x.langues, LANGUES, 4));
+  poser('competences', competences(x.competences, mots)); poser('langues', parmi(x.langues, LANGUES, 4));
   poser('mode', MODES.indexOf(x.mode) >= 0 ? x.mode : ''); poser('remuneration', ligne(x.remuneration, 50));
+  if (type === 'stage') poser('nature', M.NATURES.indexOf(x.nature) >= 0 ? x.nature : ''); else poser('contrat', M.CONTRATS.indexOf(x.contrat) >= 0 ? x.contrat : '');
   if (type === 'emploi') poser('experience', EXPERIENCES.indexOf(x.experience) >= 0 ? x.experience : '');
   if (sens === 'offre') { poser('profil', bloc(x.profil, 900)); poser('apropos', bloc(x.apropos, 500)); const n = parseInt(x.places, 10); if (n >= 2 && n <= 50) d.places = n; }
   else poser('formation', ligne(x.formation, 90));
@@ -52,7 +60,9 @@ async function envoyer(a, sujet, lignes, bouton, reponse) {
 }
 function lienGerer(j) { return SITE + '/stages/gerer.html#' + j; }
 function lienAlertes(j) { return SITE + '/stages/alertes.html#' + j; }
-function inscription(sens, b, source) { return { sens: sens, email: String(b.email || '').trim(), nom: ligne(b.nom, 80), tel: ligne(b.tel, 30), ville: b.ville ? ville(b.ville) : '', metier: METIERS.indexOf(b.metier) >= 0 ? b.metier : '', infos: b.infos === true, source: source }; }
+function inscription(sens, b, source) { return { sens: sens, email: String(b.email || '').trim(), nom: ligne(b.nom, 80), tel: ligne(b.tel, 30), ville: b.ville ? ville(b.ville) : '', metier: b.metier ? M.famille(b.metier) : '', infos: b.infos === true, source: source }; }
+// Mots encore inconnus : ils attendent une correction dans l'administration.
+function nouveaux(a, mots) { const d = a.details || {}, r = []; if (d.poste && !M.connu(d.poste) && !corrige(mots, 'metier', d.poste)) r.push({ genre: 'metier', texte: d.poste, famille: a.metier }); (d.competences || []).forEach(function (c) { if (M.COMPETENCES.indexOf(c) < 0 && !corrige(mots, 'competence', c)) r.push({ genre: 'competence', texte: c }); }); return r; }
 // Personnes inscrites aux alertes (base de contacts).
 async function prevenirAbonnes(id, a) {
   try {
@@ -70,13 +80,18 @@ async function alerter(id) {
 const ACTIONS = {
   async publier(b, ip) {
     const sens = b.sens === 'offre' ? 'offre' : b.sens === 'demande' ? 'demande' : null, type = b.type === 'emploi' ? 'emploi' : b.type === 'stage' ? 'stage' : null;
-    const p = { sens: sens, type: type, titre: ligne(b.titre, 90), nom: ligne(b.nom, 80), ville: ville(b.ville), metier: METIERS.indexOf(b.metier) >= 0 ? b.metier : null, niveau: [0, 2, 3, 5].indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: /^\d{4}-\d{2}-\d{2}$/.test(b.debut || '') ? b.debut : '', description: bloc(b.description, 1500), email: String(b.email || '').trim() };
-    p.details = details(b, sens, type);
+    const p = { sens: sens, type: type, titre: ligne(b.titre, 90), nom: ligne(b.nom, 80), ville: ville(b.ville), metier: null, niveau: M.NIVEAUX.indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: /^\d{4}-\d{2}-\d{2}$/.test(b.debut || '') ? b.debut : '', description: bloc(b.description, 1500), email: String(b.email || '').trim() };
+    const mots = await rpc('stage_mots_publics').catch(function () { return []; });
+    p.details = details(b, sens, type, mots);
+    const ecrit = beau(b.metier, 60), cm = corrige(mots, 'metier', ecrit), km = M.connu(ecrit);
+    if (ecrit.length >= 2) { p.metier = cm && METIERS.indexOf(cm.f) >= 0 ? cm.f : M.famille(ecrit); p.details.poste = cm ? cm.t : km ? km.t : ecrit; }
+    if (type === 'emploi' && p.details.contrat) p.duree = p.details.contrat + (M.TEMPORAIRES.indexOf(p.details.contrat) >= 0 && ligne(b.duree, 25) ? ', ' + ligne(b.duree, 25) : '');
+    if (!p.duree) return [400, type === 'stage' ? 'Choisissez la durée du stage.' : 'Choisissez le type de contrat.'];
     if (!sens || !type || !p.metier || p.titre.length < 5 || p.nom.length < 2 || p.ville.length < 2) return [400, 'Complétez tous les champs demandés.'];
     if (p.description.length < 30) return [400, 'Décrivez votre annonce en une ou deux phrases (30 caractères minimum).'];
     if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
     if (b.accord !== true) return [400, 'Cochez la case d\'accord pour publier.'];
-    if ([p.titre, p.nom, p.duree, p.description, p.details.remuneration, p.details.profil, p.details.apropos, p.details.formation].some(function (t) { return t && coordonnees(t); })) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
+    if ([p.titre, p.nom, p.duree, p.description, p.details.remuneration, p.details.profil, p.details.apropos, p.details.formation, p.details.poste].concat(p.details.competences || []).some(function (t) { return t && coordonnees(t); })) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
     const r = await rpc('stage_creer', { p_secret: secret(), p_ip: ip, p: p });
     const ok = await envoyer(r.email, 'Confirmez votre annonce', ['Bonjour,', 'Vous avez préparé cette annonce sur Tafir : « ' + r.titre + ' ».', 'Cliquez sur le bouton pour la confirmer. Gardez cet e-mail : le même lien permet de voir les annonces qui correspondent, de prolonger ou de supprimer la vôtre.', 'Si vous n\'êtes pas à l\'origine de cette annonce, ne faites rien. Elle ne sera pas publiée.'], ['Confirmer mon annonce', lienGerer(r.jeton)]);
     if (b.infos === true) await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: inscription(sens === 'offre' ? 'entreprise' : 'candidat', b, 'annonce') }).catch(function (e) { console.error('stages base', e.message); });
@@ -85,6 +100,7 @@ const ACTIONS = {
   async ouvrir(b) {
     const r = await rpc('stage_ouvrir', { p_secret: secret(), p_jeton: String(b.jeton || '') });
     if (!r) return [404, 'Ce lien n\'est plus valable.'];
+    if (r.neuf) { const l = nouveaux(r.annonce, await rpc('stage_mots_publics').catch(function () { return []; })); if (l.length) await rpc('stage_mots_noter', { p_secret: secret(), p: l }).catch(function () {}); }
     if (r.neuf && r.annonce.sens === 'offre') await envoyer(CONTACT, 'Offre à relire : ' + r.annonce.titre, ['Une nouvelle offre attend votre validation.', r.annonce.nom + ', ' + r.annonce.ville], ['Ouvrir l\'administration', SITE + '/app.html']).catch(function () {});
     if (r.neuf) await rpc('stage_base_annonce', { p_secret: secret(), p_jeton: String(b.jeton) }).catch(function () {});
     if (r.neuf && r.annonce.sens === 'demande') { await alerter(r.annonce.id); await prevenirAbonnes(r.annonce.id, r.annonce); }

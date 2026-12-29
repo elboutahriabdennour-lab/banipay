@@ -27,7 +27,7 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
 <meta name="twitter:title" content="Tafir : devis et factures pour les entreprises marocaines">
 <meta name="twitter:image" content="https://tafir.fr/og-image.jpg">
 <link rel="stylesheet" href="/css/fonts.css?v=1">
-<link rel="stylesheet" href="css/accueil.css?v=3">
+<link rel="stylesheet" href="css/accueil.css?v=4">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -153,10 +153,17 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
       <a href="#faq">Questions</a>
     </nav>
     <a href="app.html" class="btn btn-sombre">Se connecter</a>
+    <details class="menu-tel"><summary aria-label="Menu"><span></span></summary><nav aria-label="Menu du téléphone"><a href="#etapes">Comment ça marche</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#comptables">Pour les comptables</a><a href="#tarifs">Tarifs</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/modeles/">Modèles Excel gratuits</a><a href="/outils/calculateur-tva-maroc.html">Calculateur de TVA</a><a href="#faq">Questions</a></nav></details>
   </div>
 </header>
 
 <main>
+<nav class="besoin" aria-label="Que voulez-vous faire ?"><div class="in"><p>Que voulez-vous faire ?</p><div class="choix">
+<a class="c1" href="/app.html?inscription=entreprise"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Faire une facture</span></a>
+<a class="c2" href="/stages/candidats"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.5V17c3.5 2.7 8.5 2.7 12 0v-5.5M22 9v6"/></svg><span>Trouver un stage ou un emploi</span></a>
+<a class="c3" href="/stages/cv.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="9.5" cy="9" r="2"/><path d="M7 15h10M7 18h6M14 8h3M14 11h3"/></svg><span>Créer mon CV</span></a>
+<a class="c4" href="/stages/entreprises"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4h10v17M14 9h6v12M2 21h20M7.5 8h3M7.5 12h3M7.5 16h3"/></svg><span>Recruter en comptabilité</span></a>
+</div></div></nav>
 <section class="hero">
   <div class="in hero-grid">
     <div class="hero-texte">
@@ -334,6 +341,8 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
 </footer>
 
 <script>
+// Menu du téléphone : se referme après un choix
+document.querySelectorAll('.menu-tel nav a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').open=false})});
 // Capture le code de parrainage dès la page d'accueil
 (function(){
   try{

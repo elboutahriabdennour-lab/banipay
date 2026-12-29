@@ -56,6 +56,10 @@
     } catch (x) { showToast('❌ ' + x.message, 'error'); }
     renderStages();
   }
+  async function adminRpc(nom, args) {
+    try { var r = await appel(nom, args); if (!r.ok) throw new Error(); showToast('✅ C’est corrigé', 'success'); } catch (x) { showToast('❌ La correction n’a pas été enregistrée', 'error'); }
+    renderStages();
+  }
   function telechargerBase(l) {
     if (!l.length) { showToast('Aucun contact pour l’instant', 'info'); return; }
     var c = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
@@ -68,7 +72,7 @@
   }
   function postLinkedIn(a) {
     var dt = detailsTexte(a);
-    return (a.type === 'stage' ? 'Offre de stage' : 'Offre d’emploi') + ' : ' + a.titre + '\n\nEntreprise : ' + a.nom + '\nVille : ' + a.ville + '\nMétier : ' + a.metier + (a.niveau ? '\nNiveau : Bac+' + a.niveau + ' minimum' : '') + (a.duree ? '\nDurée ou contrat : ' + a.duree : '') + (dt ? '\n' + dt : '') + '\n\nPour répondre, le lien est en premier commentaire. 👇\n\n#Comptabilité #Maroc #' + (a.type === 'stage' ? 'Stage' : 'Emploi');
+    return (a.type === 'stage' ? 'Offre de stage' : 'Offre d’emploi') + ' : ' + a.titre + '\n\nEntreprise : ' + a.nom + '\nVille : ' + a.ville + '\nMétier : ' + a.metier + (a.niveau ? '\nNiveau : ' + (window.TafirMetiers ? window.TafirMetiers.niveau(a.niveau) : 'Bac+' + a.niveau) + ' minimum' : '') + (a.duree ? '\nDurée ou contrat : ' + a.duree : '') + (dt ? '\n' + dt : '') + '\n\nPour répondre, le lien est en premier commentaire. 👇\n\n#Comptabilité #Maroc #' + (a.type === 'stage' ? 'Stage' : 'Emploi');
   }
   async function renderStages() {
     var z = document.getElementById('ad-stages'); if (!z) return;
@@ -78,11 +82,15 @@
     var h = '<div class="cx-bloc"><h3>Stages et emplois</h3>';
     if (!d.actif) h += '<div class="cx-note">Dernière étape : activez la plateforme. À refaire seulement si vous changez la clé Resend.</div><button class="ad-maj" data-st="activer">Activer la plateforme</button>';
     h += '<div class="ad-ligne"><span>Offres en ligne</span><b>' + nb(d.offres) + '</b></div><div class="ad-ligne"><span>Recherches en ligne</span><b>' + nb(d.demandes) + '</b></div><div class="ad-ligne"><span>Prises de contact</span><b>' + nb(d.contacts) + '</b></div>';
+    var fam = (window.TafirMetiers || { FAMILLES: [] }).FAMILLES, choixFam = function (v, k) { return '<select ' + k + ' style="padding:8px;border:1px solid #DDE3DA;border-radius:8px;max-width:100%">' + fam.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + e(x) + '</option>'; }).join('') + '</select>'; }, champ = function (v, k, l) { return '<label style="display:block;font-size:12px;margin-top:8px">' + l + '<input ' + k + ' value="' + e(v) + '" style="display:block;width:100%;padding:9px;border:1px solid #DDE3DA;border-radius:8px;font-size:15px"></label>'; };
     d.annonces.forEach(function (a, i) {
       h += '<div style="border-top:1px solid #DDE3DA;padding:12px 0;margin-top:8px"><b>' + e(a.titre) + '</b><div class="cx-note">' + (a.sens === 'offre' ? 'Offre' : 'Recherche') + ', ' + e(a.type) + ', ' + e(a.nom) + ', ' + e(a.ville) + ', ' + e(a.email) + '<br>' + nb(a.matchs) + ' correspondance(s), ' + nb(a.contacts) + ' contact(s)</div>' +
         (a.statut === 'a_valider' ? '<div style="white-space:pre-line;font-size:13px;margin:8px 0">' + e([a.description, detailsTexte(a), (a.details || {}).profil && 'Profil : ' + a.details.profil, (a.details || {}).apropos && 'À propos : ' + a.details.apropos].filter(Boolean).join('\n\n')) + '</div><button class="ad-maj" data-st="publier" data-i="' + i + '">Publier</button> <button class="ad-maj" data-st="refuser" data-i="' + i + '">Refuser</button>'
-          : (a.sens === 'offre' ? '<button class="ad-maj" data-st="post" data-i="' + i + '">Copier le post LinkedIn</button> <button class="ad-maj" data-st="lien" data-i="' + i + '">Copier le lien</button> ' : '') + '<button class="ad-maj" data-st="refuser" data-i="' + i + '">Retirer</button>') + '</div>';
+          : (a.sens === 'offre' ? '<button class="ad-maj" data-st="post" data-i="' + i + '">Copier le post LinkedIn</button> <button class="ad-maj" data-st="lien" data-i="' + i + '">Copier le lien</button> ' : '') + '<button class="ad-maj" data-st="refuser" data-i="' + i + '">Retirer</button>') + ' <button class="ad-maj" data-st="corriger" data-i="' + i + '">Corriger</button><div data-corr="' + i + '" hidden>' + champ(a.titre, 'data-k="titre" maxlength="90"', 'Titre') + champ((a.details || {}).poste || a.metier, 'data-k="poste" maxlength="60"', 'Métier affiché') + '<label style="display:block;font-size:12px;margin:8px 0">Domaine<br>' + choixFam(a.metier, 'data-k="metier"') + '</label>' + champ(a.ville, 'data-k="ville" maxlength="50"', 'Ville') + '<button class="ad-maj" data-st="enregistrer" data-i="' + i + '">Enregistrer</button></div></div>';
     });
+    var mots = null;
+    try { var rm = await appel('stage_admin_mots'); if (rm.ok) mots = await rm.json(); } catch (x) {}
+    h += '</div><div class="cx-bloc"><h3>Mots à vérifier</h3>' + (!mots ? '<div class="cx-note">Lancez le SQL 075 dans Supabase, puis revenez ici.</div>' : !mots.length ? '<div class="cx-note">Rien à vérifier. Les métiers et compétences écrits par les visiteurs arriveront ici.</div>' : '<div class="cx-note">Corrigez l’écriture puis validez : le mot rejoint la liste proposée à tous, et les annonces qui le contiennent sont corrigées.</div>' + mots.map(function (m) { return '<div data-mot="' + e(m.id) + '" data-g="' + e(m.genre) + '" style="border-top:1px solid #DDE3DA;padding:10px 0">' + champ(m.propose, 'data-k="texte" maxlength="60"', (m.genre === 'metier' ? 'Métier' : 'Compétence') + ', écrit ' + nb(m.vus) + ' fois') + (m.genre === 'metier' ? '<div style="margin:8px 0">' + choixFam(m.famille, 'data-k="famille"') + '</div>' : '') + '<div style="margin-top:8px"><button class="ad-maj" data-st="mot-oui">Valider</button> <button class="ad-maj" data-st="mot-non">Ignorer</button></div></div>'; }).join(''));
     var base = null;
     try { var rb = await appel('stage_base_liste'); if (rb.ok) base = await rb.json(); } catch (x) {}
     var nbs = function (s) { return nb((base || []).filter(function (c) { return c.sens === s; }).length); };
@@ -91,6 +99,9 @@
     z.querySelectorAll('[data-st]').forEach(function (b) {
       b.onclick = function () {
         var a = d.annonces[b.dataset.i], q = b.dataset.st;
+        if (q === 'corriger') { var zc = z.querySelector('[data-corr="' + b.dataset.i + '"]'); zc.hidden = !zc.hidden; return; }
+        if (q === 'enregistrer') { var o = {}; z.querySelectorAll('[data-corr="' + b.dataset.i + '"] [data-k]').forEach(function (x) { o[x.dataset.k] = x.value; }); return adminRpc('stage_admin_corriger', { p_id: a.id, p: o }); }
+        if (q === 'mot-oui' || q === 'mot-non') { var zm = b.closest('[data-mot]'), fz = zm.querySelector('[data-k=famille]'); return adminRpc('stage_admin_mot', { p_id: zm.dataset.mot, p_action: q === 'mot-oui' ? 'valider' : 'ignorer', p_texte: zm.querySelector('[data-k=texte]').value, p_famille: fz ? fz.value : '' }); }
         if (q === 'csv' || q === 'csv-infos') return telechargerBase(base.filter(function (c) { return q === 'csv' || c.infos; }));
         if (q === 'activer') return stagesApi({ action: 'activer' });
         if (q === 'post' || q === 'lien') { navigator.clipboard.writeText(q === 'post' ? postLinkedIn(a) : 'https://tafir.fr/stages/a/' + a.slug).then(function () { showToast('✅ Copié', 'success'); }); return; }
