@@ -55,3 +55,6 @@ Site : https://tafir.fr
 - [Tableau de bord d'indicateurs (marge, point mort, délai clients, BFR) : modèle Excel](https://tafir.fr/modeles/tableau-de-bord-indicateurs-excel-maroc.html): Modèle Excel de tableau de bord : marge brute, résultat estimé, point mort, délai de paiement des clients, BFR et part des factures en retard.
 - [Tableau d'amortissement en ligne (linéaire et dégressif)](https://tafir.fr/outils/tableau-amortissement-en-ligne.html): Calculez en ligne un tableau d'amortissement linéaire ou dégressif et téléchargez-le en CSV. Gratuit, sans inscription.
 - [Calculateur de seuil de rentabilité (point mort)](https://tafir.fr/outils/seuil-de-rentabilite-calculateur.html): Calculez votre seuil de rentabilité : le chiffre d'affaires minimum pour couvrir vos charges fixes. Gratuit, sans inscription.
+
+## Stages
+- [Stages en comptabilité au Maroc : publier ou trouver une offre](https://tafir.fr/stages-comptabilite-maroc.html): Cabinets comptables au Maroc : faites passer votre offre de stage gratuitement. Étudiants en comptabilité : les offres, et comment bien préparer sa candidature.
