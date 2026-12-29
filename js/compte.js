@@ -1,0 +1,71 @@
+// Tafir — compte.js : compte de la partie « Stages et emplois » (Google, ou e-mail et mot de passe). C'est le même compte que pour les factures.
+(function () {
+  var URL_B = 'https://samojsvlfcrhdpspngsp.supabase.co';
+  // Clé publique « anon » : déjà visible dans le site, ce n'est pas un secret.
+  var CLE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhbW9qc3ZsZmNyaGRwc3BuZ3NwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyODEwNTgsImV4cCI6MjA5Nzg1NzA1OH0.ulmUmEysD4BYZDFAtWADteuw6UUKwFCkD9ebLxoZS9w';
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) URL_B = 'http://localhost:8801';
+  var RETOUR = 'tafir_retour_carriere';
+  function lireJ(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function poser(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
+  // La session de cette partie est à part. À défaut, celle de l'application de factures est reprise, si la personne a choisi d'y rester connectée.
+  function lire() {
+    var s = lireJ('tafir_compte'); if (s && s.t && s.u) return s;
+    try { if (localStorage.getItem('bp_remember_v2') === '1' && localStorage.getItem('bp_t')) { var u = lireJ('bp_u'); if (u && u.email) return { t: localStorage.getItem('bp_t'), r: localStorage.getItem('bp_r'), u: u, app: true }; } } catch (e) {}
+    return null;
+  }
+  function ecrire(d, app) {
+    if (app) { poser('bp_t', d.access_token); if (d.refresh_token) poser('bp_r', d.refresh_token); if (d.user) poser('bp_u', d.user); }
+    else poser('tafir_compte', { t: d.access_token, r: d.refresh_token, u: { id: d.user.id, email: d.user.email, user_metadata: { nom: nomDe(d.user) } } });
+  }
+  function nomDe(u) { var m = (u && u.user_metadata) || {}; return String(m.nom || m.given_name || m.full_name || m.name || '').slice(0, 80); }
+  function contenu(t) { try { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return {}; } }
+  async function appel(chemin, corps, jeton, methode) {
+    var r, d = {};
+    try { r = await fetch(URL_B + '/auth/v1/' + chemin, { method: methode || 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + (jeton || CLE), 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined }); d = await r.json().catch(function () { return {}; }); }
+    catch (e) { return { ko: 'Connexion impossible. Vérifiez votre réseau puis réessayez.', reseau: true }; }
+    if (r.ok) return d;
+    var m = String(d.error_code || '') + ' ' + String(d.msg || d.message || d.error_description || d.error || '');
+    return { statut: r.status, attente: /not.confirmed/i.test(m), ko: /invalid.*credentials/i.test(m) ? 'E-mail ou mot de passe incorrect.' : /not.confirmed/i.test(m) ? 'Votre adresse n\'est pas encore confirmée. Ouvrez l\'e-mail reçu et cliquez sur le lien.' : r.status === 429 || /rate.limit/i.test(m) ? 'Trop de demandes pour le moment. Continuez avec Google, ou réessayez dans une heure.' : /already/i.test(m) ? 'Un compte existe déjà avec cette adresse. Connectez-vous.' : /same.password/i.test(m) ? 'Choisissez un mot de passe différent de l\'ancien.' : /password/i.test(m) ? 'Choisissez un mot de passe plus difficile à deviner.' : /email/i.test(m) ? 'Vérifiez votre adresse e-mail.' : 'Un problème est survenu. Réessayez.' };
+  }
+  var encours = null;
+  // Session prête à l'emploi (renouvelée si besoin), ou null.
+  function session() { return encours || (encours = (async function () {
+    var s = lire(); if (!s) return null;
+    if ((contenu(s.t).exp || 0) * 1000 > Date.now() + 60000) return s;
+    var d = s.r ? await appel('token?grant_type=refresh_token', { refresh_token: s.r }) : { ko: 1 };
+    if (d.access_token && d.user) { ecrire(d, s.app); return lire(); }
+    if (!d.reseau && d.statut !== 429 && !(d.statut >= 500)) oublier(s.app);
+    return null;
+  })().finally(function () { encours = null; })); }
+  function oublier(app) { poser('tafir_compte', null); if (app) ['bp_t', 'bp_r', 'bp_u', 'bp_remember_v2'].forEach(function (k) { poser(k, null); }); }
+  function interne(u) { return typeof u === 'string' && /^\/carriere(\/[a-z0-9\/._-]*)?(\?[^#]*)?(#[a-z0-9-]*)?$/i.test(u) ? u : ''; }
+  // Google et les e-mails ramènent à app.html, seule adresse déjà autorisée ; app.html renvoie ensuite ici.
+  function noterRetour(u) { poser(RETOUR, { u: interne(u), quand: Date.now() }); }
+  function adresseRetour() { return encodeURIComponent(location.origin + '/app.html'); }
+  function dansAppli() { var m = /(Instagram|FBAN|FBAV|FB_IAB|Messenger|WhatsApp|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp)/i.exec(navigator.userAgent || ''); return !!m; }
+
+  window.TafirCompte = {
+    session: session, connecte: function () { return !!lire(); }, nom: nomDe, interne: interne, dansAppli: dansAppli,
+    lien: function (u) { return '/carriere/compte.html' + (u ? '?retour=' + encodeURIComponent(u) : ''); },
+    google: function (u) { noterRetour(u); location.href = URL_B + '/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=' + adresseRetour(); },
+    creer: async function (email, mdp, u) {
+      noterRetour(u); var d = await appel('signup?redirect_to=' + adresseRetour(), { email: email, password: mdp, data: { origine: 'carriere' } });
+      if (d.ko) return d;
+      if (d.access_token) { ecrire(d); return { connecte: true }; }
+      var x = d.user || d; if (x.identities && !x.identities.length) return { ko: 'Un compte existe déjà avec cette adresse. Connectez-vous.', existe: true };
+      return { ok: true };
+    },
+    renvoyer: function (email) { return appel('resend?redirect_to=' + adresseRetour(), { type: 'signup', email: email }); },
+    entrer: async function (email, mdp) { var d = await appel('token?grant_type=password', { email: email, password: mdp }); if (d.access_token && d.user) { ecrire(d); return { connecte: true }; } return d.ko ? d : { ko: 'Un problème est survenu. Réessayez.' }; },
+    oubli: function (email, u) { noterRetour(u); return appel('recover?redirect_to=' + adresseRetour(), { email: email }); },
+    // Retour de Google ou d'un lien reçu par e-mail.
+    accueillir: async function (jeton, renouvellement) {
+      var u = await appel('user', null, jeton, 'GET'); if (u.ko || !u.id || !u.email) return { ko: u.reseau ? u.ko : 'La connexion n\'a pas abouti. Réessayez.' };
+      ecrire({ access_token: jeton, refresh_token: renouvellement, user: u });
+      var n = lireJ(RETOUR) || {}; poser(RETOUR, null);
+      return { connecte: true, retour: Date.now() - (n.quand || 0) < 36e5 ? interne(n.u) : '' };
+    },
+    motDePasse: async function (mdp) { var s = await session(); return s ? appel('user', { password: mdp }, s.t, 'PUT') : { ko: 'Ce lien a expiré. Demandez-en un nouveau.' }; },
+    sortir: async function () { var s = lire(); if (s) { await appel('logout?scope=local', null, s.t); oublier(s.app); } }
+  };
+})();

@@ -1,10 +1,12 @@
 // Tafir — stages.js : filtres, partage, contact, publication et espace de gestion des annonces.
 (function () {
   var $ = function (i) { return document.getElementById(i); };
+  var T = window.TafirCompte;
   function etape(n) { try { window.va('pageview', { route: '/etape/' + n, path: '/etape/' + n }); } catch (e) {} }
   async function api(corps) {
     var r, d = {};
-    try { r = await fetch('/api/stages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); d = await r.json(); } catch (e) { return { erreur: 'Connexion impossible. Vérifiez votre réseau puis réessayez.' }; }
+    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && (corps.action === 'publier' || corps.action === 'inscrire')) h.Authorization = 'Bearer ' + s.t;
+    try { r = await fetch('/api/stages', { method: 'POST', headers: h, body: JSON.stringify(corps) }); d = await r.json(); } catch (e) { return { erreur: 'Connexion impossible. Vérifiez votre réseau puis réessayez.' }; }
     return r.ok ? d : { erreur: d.erreur || 'Un problème est survenu. Réessayez.' };
   }
   function dire(z, t, ko) { z.textContent = t; z.className = 'st-msg ' + (ko ? 'ko' : 'ok'); }
@@ -69,6 +71,11 @@
     filtrer();
   }
 
+  // Personne connectée : son adresse est déjà vérifiée, on ne la redemande pas.
+  function moi(id) { if (!T || !$(id)) return Promise.resolve(null); return T.session().then(function (s) { if (s) $(id).value = s.u.email; return s; }).catch(function () { return null; }); }
+  moi('c-email'); moi('r-email').then(function (s) { if (!s) return; var a = el('a', 'Ouvrir mon compte', 'b'), f = $('st-retrouver'); a.href = '/carriere/compte.html'; f.replaceWith(a); });
+  moi('l-email').then(function (s) { if (s) $('l-email').readOnly = true; });
+
   var fc = $('st-contact');
   if (fc) fc.addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -92,6 +99,7 @@
     e.preventDefault(); var b = fl.querySelector('button'), z = $('l-etat'); b.disabled = true; dire(z, 'Envoi en cours…');
     var r = await api({ action: 'inscrire', sens: fl.dataset.sens, nom: $('l-nom').value, email: $('l-email').value, metier: $('l-metier').value, ville: $('l-ville').value, tel: $('l-tel') ? $('l-tel').value : '', accord: $('l-ok').checked, infos: $('l-infos').checked, site: $('l-site').value });
     b.disabled = false; if (r.erreur) return dire(z, r.erreur, true);
+    if (r.actif) { dire(z, 'Vos alertes sont actives. Vous les retrouvez dans « Mon compte ».'); return etape('stage-alerte-active'); }
     dire(z, 'Regardez vos e-mails : un clic sur le lien reçu active vos alertes.'); etape('stage-alerte');
   });
 
@@ -116,7 +124,7 @@
     var adapter = function () {
       var o = sens() === 'offre';
       $('h-espace').textContent = o ? 'Espace entreprises' : 'Espace candidats'; $('h-titre').textContent = o ? 'Publiez votre offre' : 'Publiez votre recherche';
-      $('h-sous').textContent = o ? 'Gratuit et sans compte. Plus elle est détaillée, plus les profils proposés sont justes.' : 'Gratuit et sans compte. Seul votre prénom sera visible.';
+      $('h-sous').textContent = o ? 'Gratuit. Plus elle est détaillée, plus les profils proposés sont justes.' : 'Gratuit. Seul votre prénom sera visible.';
       $('h-scene').classList.toggle('entr', o); $('m-suite').textContent = o ? 'Voir les profils disponibles' : 'Voir les offres en ligne'; $('m-suite').href = o ? '/carriere/entreprises' : '/carriere/candidats'; ici(sens());
       $('l-titre').textContent = o ? 'Titre de l\'offre' : 'Ce que vous cherchez';
       $('p-titre').placeholder = o ? 'Exemple : stagiaire en audit, 4 mois' : 'Exemple : étudiante en audit cherche un stage PFE';
@@ -155,6 +163,11 @@
     // Arrivée depuis l'application Tafir : informations déjà connues, utilisées une seule fois.
     try { var ap = JSON.parse(localStorage.getItem('tafir_vers_emploi') || 'null'); localStorage.removeItem('tafir_vers_emploi'); if (ap && t === 'offre' && Date.now() - ap.quand < 18e5) ['nom', 'ville', 'email'].forEach(function (k) { if (ap[k] && !$('p-' + k).value) $('p-' + k).value = String(ap[k]).slice(0, k === 'email' ? 160 : k === 'nom' ? 80 : 50); }); } catch (e) {}
     $('p-vider').onclick = function () { oublier(); location.reload(); };
+    var pc = $('p-compte'); if (T) T.session().catch(function () { return null; }).then(function (s) {
+      pc.hidden = false;
+      if (!s) { var a = el('a', 'Créer un compte ou me connecter', 'b c'); a.href = T.lien(location.pathname + location.search); pc.append(el('p', 'Avec un compte Tafir (Google ou e-mail), vous publiez sans e-mail de confirmation. Sinon, continuez simplement ci-dessous.'), a); return; }
+      pc.append(el('p', 'Vous publiez avec votre compte ' + s.u.email + '. Aucun e-mail à confirmer.')); $('p-email').value = s.u.email; $('p-email').readOnly = true; $('aide-email').textContent = 'Jamais affichée sur le site. C\'est l\'adresse de votre compte : elle reçoit les réponses.'; if (!$('p-nom').value && sens() === 'demande') $('p-nom').value = T.nom(s.u).split(' ')[0]; apercu();
+    });
     var signaler = function (i, m) { var x = $(i), p = el('p', m, 'err'); x.classList.add('manque'); x.setAttribute('aria-invalid', 'true'); p.id = 'e-' + i; x.setAttribute('aria-describedby', p.id); (i === 'p-ok' ? x.closest('label') : x).after(p); };
     var verifier = function () {
       fp.querySelectorAll('.err').forEach(function (x) { x.remove(); }); fp.querySelectorAll('.manque').forEach(function (x) { x.classList.remove('manque'); x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
@@ -200,7 +213,10 @@
       var nm = verifier(), b = fp.querySelector('button[type=submit]'), z = $('p-etat'); if (nm) return dire(z, nm > 1 ? 'Il manque ' + nm + ' informations, signalées en rouge.' : 'Il manque une information, signalée en rouge.', true); b.disabled = true; dire(z, 'Envoi en cours…');
       var r = await api({ action: 'publier', sens: sens(), type: fp.querySelector('input[name=type]:checked').value, titre: $('p-titre').value, nom: $('p-nom').value, ville: $('p-ville').value, metier: $('p-metier').value, niveau: $('p-niveau').value, duree: enStage() ? $('p-duree-s').value : $('z-duree').hidden ? '' : $('p-duree').value, debut: $('p-debut').value, description: $('p-desc').value, details: details(), infos: $('p-infos').checked, email: $('p-email').value, accord: $('p-ok').checked, site: $('p-site').value });
       if (r.erreur) { b.disabled = false; return dire(z, r.erreur, true); }
-      oublier(); etape('stage-publie'); $('p-mail').textContent = $('p-email').value.trim(); $('st-saisie').hidden = true; $('m-factures').hidden = !(sens() === 'offre' || $('p-contrat').value === 'Freelance ou mission' && !enStage()); $('m-cv').hidden = sens() === 'offre'; $('st-merci').hidden = false; window.scrollTo(0, 0);
+      oublier(); etape('stage-publie'); if (r.compte) {
+        var off = sens() === 'offre', lg = el('a', 'Gérer mon annonce', 'b'); lg.href = '/carriere/gerer.html#' + r.jeton; $('m-titre').textContent = off ? 'Votre offre est envoyée' : 'Votre recherche est en ligne';
+        $('m-texte').textContent = off ? 'Nous la relisons avant de la mettre en ligne. Vous recevrez un e-mail, et vous pouvez la suivre dans « Mon compte ».' : 'Elle est visible pendant 45 jours. Vous recevrez un e-mail quand une offre correspond.'; $('m-rien').replaceChildren(lg);
+      } else $('p-mail').textContent = $('p-email').value.trim(); $('st-saisie').hidden = true; $('m-factures').hidden = !(sens() === 'offre' || $('p-contrat').value === 'Freelance ou mission' && !enStage()); $('m-cv').hidden = sens() === 'offre'; $('st-merci').hidden = false; window.scrollTo(0, 0);
     });
   }
 

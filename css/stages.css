@@ -229,3 +229,22 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:1}h2{font-weight:750;letter
 .signaler{margin:28px 0 0;font-size:15px}.signaler a{display:inline-flex;align-items:center;min-height:44px;color:var(--rouge)}
 .scene:not(.entr):not(.cv) .nature{color:#FFC857!important}
 .pont{background:var(--clair);border-radius:20px;padding:24px 26px}.pont p{margin:0 0 14px}
+/* Compte */
+.haut nav .n-compte{gap:7px}.n-compte .i{width:20px;height:20px}
+.acces{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:36px 72px;align-items:start;padding-top:40px;padding-bottom:50px}
+.acces .seg{margin-bottom:18px}.acces .seg button{flex:1;padding:0 8px}.acces .boite .b{width:100%}.acces .boite .b[type=submit]{margin-top:20px}
+.google{gap:12px;border-color:#AEB8DE!important;color:var(--encre)!important}.ou-mail{display:flex;align-items:center;gap:14px;margin:18px 0 0;font-size:14.5px;color:var(--douce)}.ou-mail::before,.ou-mail::after{content:"";flex:1;height:1px;background:var(--ligne)}
+.mdp{position:relative}.mdp input{padding-right:98px}.voir{position:absolute;right:4px;top:3px;min-height:44px;padding:0 12px;border:0;background:none;font:600 14.5px 'Inter',sans-serif;color:var(--cobalt);cursor:pointer}
+.texte-b{border:0;background:none;padding:10px 0;font:600 15px 'Inter',sans-serif;color:var(--cobalt);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.accord{margin-top:14px}
+.ma-ligne{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--ligne);color:var(--encre);text-decoration:none}.ma-ligne>span{min-width:0;overflow-wrap:anywhere}.ma-ligne b{display:block;font-size:17px}.ma-ligne:hover b{text-decoration:underline}.ma-ligne span span{color:var(--douce);font-size:15px}
+.ma-ligne em{flex:none;font-style:normal;font-weight:650;font-size:14px;padding:5px 11px;border-radius:6px;background:var(--clair)}.ma-ligne .st-publiee{background:#C9F2E3}.ma-ligne .st-a_valider,.ma-ligne .st-a_confirmer{background:#FFE9B8}
+.mot{background:var(--papier);border-radius:12px;padding:18px 20px;margin-top:12px;max-width:760px}.mot .st-aide{margin:2px 0 0}.corps-mot{white-space:pre-line;overflow-wrap:anywhere;margin:10px 0}.mot a{overflow-wrap:anywhere}
+#compte-app .bloc .b{margin-top:14px}#compte-app .bloc .duo .b{margin-top:0}#compte-app .bloc .duo+.st-msg+.st-aide{margin-top:4px}
+.avec-compte{background:var(--clair);border-radius:12px;padding:16px 18px;margin:0 0 26px}.avec-compte p{margin:0}.avec-compte .b{margin-top:12px;min-height:46px}
+@media(max-width:899px){.acces{grid-template-columns:minmax(0,1fr);padding-top:26px}}
+@media(max-width:639px){.n-compte span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.haut nav .n-compte{min-width:32px;justify-content:center}.n-compte .i{width:23px;height:23px}}
+@media(max-width:380px){.haut nav{gap:9px;font-size:13.5px}.haut .logo{font-size:19px}}
+.haut nav a{white-space:nowrap}
+@media(max-width:480px){.haut .logo i{display:none}.haut .logo{font-size:24px}.haut nav{gap:15px;font-size:15px}}
+@media(max-width:380px){.haut .logo{font-size:22px}.haut nav{gap:10px;font-size:14px}}
+@media(max-width:350px){.haut .logo{font-size:20px}.haut nav{gap:9px;font-size:13.5px}}

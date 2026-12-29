@@ -7,6 +7,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1B5E4B">
 <meta name="description" content="Tafir — Gestion de factures et devis pour PME marocaines">
+<script>
+// Retour de connexion demandé depuis la partie Stages et emplois : on y renvoie, sans ouvrir l'application de factures.
+(function(){var h=location.hash;if(!/[#&](access_token|error)=/.test(h))return;var n=null,o='';try{n=JSON.parse(localStorage.getItem('tafir_retour_carriere')||'null')}catch(e){}
+try{var t=(h.match(/access_token=([^&]+)/)||[])[1];if(t)o=(JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).user_metadata||{}).origine||''}catch(e){}
+if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(h)))location.replace('/carriere/compte.html'+h)})();
+</script>
 <title>Tafir — Gestion Factures &amp; Devis</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -221,7 +227,7 @@
 <script src="js/config.js?v=20261225"></script>
   <script src="js/utils.js?v=20261225"></script>
   <script src="js/auth.js?v=20261225"></script>
-<script src="js/auth-google.js?v=20261225"></script>
+<script src="js/auth-google.js?v=20261229"></script>
 <script src="js/modele-facture.js?v=1"></script>
 <script src="js/menu-compte.js?v=1"></script>
 <script src="js/dictee-facture.js?v=1795015873"></script>
@@ -1762,7 +1768,7 @@
         <button class="a-btn a-btn-blue" onclick="doLogin()">Se connecter</button>
         <div class="a-link" style="margin-top:10px"><a onclick="doForgotPassword()">Mot de passe oublié ?</a></div>
         <div class="a-link">Pas de compte ? <a onclick="switchTab('signup')">Créer un compte</a></div>
-        <div class="a-link" style="margin-top:14px;line-height:1.5">Stage, emploi ou CV ? <a href="/carriere">Pas besoin de compte, c’est ici</a></div>
+        <div class="a-link" style="margin-top:14px;line-height:1.5">Stage, emploi ou CV ? <a href="/carriere">C’est ici</a></div>
         <div class="a-link" style="font-size:11px;margin-top:6px"><a href="legal.html#mentions" target="_blank" rel="noopener">Mentions légales</a> · <a href="legal.html#cgu" target="_blank" rel="noopener">CGU</a> · <a href="legal.html#confidentialite" target="_blank" rel="noopener">Confidentialité</a></div>
       </div>
       <div id="aw-signup" style="display:none">

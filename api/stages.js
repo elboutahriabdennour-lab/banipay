@@ -79,8 +79,26 @@ async function alerter(id) {
   } catch (e) { console.error('stages alertes', e.message); }
 }
 
+// Personne connectée à son compte Tafir, avec une adresse vérifiée. Sinon null.
+async function titulaire(jeton) {
+  if (!jeton || jeton === SUPABASE_ANON) return null;
+  const r = await fetch(SUPABASE_URL + '/auth/v1/user', { headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + jeton } });
+  const u = r.ok ? await r.json().catch(function () { return null; }) : null;
+  return u && u.id && emailOk(u.email) && (u.email_confirmed_at || u.confirmed_at) ? { email: u.email.toLowerCase() } : null;
+}
+
 const ACTIONS = {
-  async publier(b, ip) {
+  async compte(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, 'Connexion requise.'];
+    return [200, await rpc('stage_compte', { p_secret: secret(), p_email: t.email })];
+  },
+  async compte_effacer(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, 'Connexion requise.'];
+    await rpc('stage_compte_effacer', { p_secret: secret(), p_email: t.email });
+    return [200, { ok: true }];
+  },
+  async publier(b, ip, jeton) {
+    const t = await titulaire(jeton); if (jeton && !t) return [401, 'Votre connexion a expiré. Reconnectez-vous : votre texte est gardé.']; if (t) b.email = t.email;
     const sens = b.sens === 'offre' ? 'offre' : b.sens === 'demande' ? 'demande' : null, type = b.type === 'emploi' ? 'emploi' : b.type === 'stage' ? 'stage' : null;
     const p = { sens: sens, type: type, titre: ligne(b.titre, 90), nom: ligne(b.nom, 80), ville: ville(b.ville), metier: null, niveau: M.NIVEAUX.indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: dateOk(b.debut) ? b.debut : '', description: bloc(b.description, 1500), email: String(b.email || '').trim() };
     const mots = await rpc('stage_mots_publics').catch(function () { return []; });
@@ -94,6 +112,13 @@ const ACTIONS = {
     if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
     if (b.accord !== true) return [400, 'Cochez la case d\'accord pour publier.'];
     if ([p.titre, p.nom, p.duree, p.description, p.details.remuneration, p.details.profil, p.details.apropos, p.details.formation, p.details.poste].concat(p.details.competences || []).some(function (t) { return t && coordonnees(t); })) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
+    // Avec un compte, l'adresse est déjà vérifiée : pas d'e-mail de confirmation.
+    const c = t ? await rpc('stage_creer_compte', { p_secret: secret(), p_ip: ip, p: p }).catch(function (e) { if (e.statut === 404) return null; throw e; }) : null;
+    if (c) {
+      if (b.infos === true) await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: inscription(sens === 'offre' ? 'entreprise' : 'candidat', b, 'annonce') }).catch(function (e) { console.error('stages base', e.message); });
+      const o = await ACTIONS.ouvrir({ jeton: c.jeton });
+      return o[0] === 200 ? [200, { ok: true, compte: true, jeton: c.jeton }] : o;
+    }
     const r = await rpc('stage_creer', { p_secret: secret(), p_ip: ip, p: p });
     const ok = await envoyer(r.email, 'Confirmez votre annonce', ['Bonjour,', 'Vous avez préparé cette annonce sur Tafir : « ' + r.titre + ' ».', 'Cliquez sur le bouton pour la confirmer. Gardez cet e-mail : le même lien permet de voir les annonces qui correspondent, de prolonger ou de supprimer la vôtre.', 'Si vous n\'êtes pas à l\'origine de cette annonce, ne faites rien. Elle ne sera pas publiée.'], ['Confirmer mon annonce', lienGerer(r.jeton)]);
     if (b.infos === true) await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: inscription(sens === 'offre' ? 'entreprise' : 'candidat', b, 'annonce') }).catch(function (e) { console.error('stages base', e.message); });
@@ -109,12 +134,14 @@ const ACTIONS = {
     delete r.annonce.id;
     return [200, r];
   },
-  async inscrire(b, ip) {
-    const sens = b.sens === 'entreprise' ? 'entreprise' : b.sens === 'candidat' ? 'candidat' : null, p = inscription(sens, b, 'alerte');
+  async inscrire(b, ip, jeton) {
+    const t = await titulaire(jeton); if (jeton && !t) return [401, 'Votre connexion a expiré. Reconnectez-vous.']; if (t) b.email = t.email;
+    const sens = b.sens === 'entreprise' ? 'entreprise' : b.sens === 'candidat' ? 'candidat' : null, p = inscription(sens, b, t ? 'compte' : 'alerte');
     if (!sens || p.nom.length < 2) return [400, sens === 'entreprise' ? 'Indiquez le nom de votre structure.' : 'Indiquez votre prénom.'];
     if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
     if (b.accord !== true) return [400, 'Cochez la première case pour recevoir les alertes.'];
     const r = await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: p });
+    if (t) { await rpc('stage_inscription', { p_secret: secret(), p_jeton: r.jeton, p_choix: 'voir' }); return [200, { ok: true, actif: true }]; }
     const ok = r.deja ? await envoyer(p.email, 'Vos alertes sont déjà actives', ['Bonjour,', 'Cette adresse reçoit déjà les alertes de Tafir Emploi.', 'Le bouton permet de les voir ou de les arrêter.'], ['Gérer mes alertes', lienAlertes(r.jeton)])
       : await envoyer(p.email, 'Activez vos alertes', ['Bonjour,', 'Vous avez demandé à recevoir les alertes de Tafir Emploi : ' + (p.metier || 'tous les métiers') + ', ' + (p.ville || 'toutes les villes') + '.', 'Cliquez sur le bouton pour les activer. Le même lien permet de les arrêter et d\'effacer vos informations.', 'Si vous n\'avez rien demandé, ne faites rien.'], ['Activer mes alertes', lienAlertes(r.jeton)]);
     return ok ? [200, { ok: true }] : [502, 'L\'e-mail n\'a pas pu être envoyé. Réessayez dans un instant.'];
@@ -187,6 +214,7 @@ module.exports = async function handler(req, res) {
     const r = await ACTIONS[b.action](b, ip, jeton);
     return res.status(r[0]).json(typeof r[1] === 'string' ? { erreur: r[1] } : r[1]);
   } catch (e) {
+    if (/limite_compte/.test(e.message)) return res.status(429).json({ erreur: 'Vous avez atteint la limite de 10 annonces. Fermez ou supprimez une annonce dans « Mon compte ».' });
     if (/trop_attente/.test(e.message)) return res.status(429).json({ erreur: 'Trois annonces attendent déjà votre confirmation. Ouvrez les e-mails reçus et cliquez sur le lien, en regardant aussi dans les indésirables.' });
     if (/trop/.test(e.message)) return res.status(429).json({ erreur: 'Beaucoup de demandes sont arrivées aujourd\'hui. Réessayez demain : votre texte reste enregistré sur cet appareil tant que cette page est ouverte.' });
     if (/acces_refuse|permission denied|JWT/i.test(e.message) && jeton) return res.status(403).json({ erreur: 'Réservé à l\'administrateur.' });
