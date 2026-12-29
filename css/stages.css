@@ -248,3 +248,4 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:1}h2{font-weight:750;letter
 @media(max-width:480px){.haut .logo i{display:none}.haut .logo{font-size:24px}.haut nav{gap:15px;font-size:15px}}
 @media(max-width:380px){.haut .logo{font-size:22px}.haut nav{gap:10px;font-size:14px}}
 @media(max-width:350px){.haut .logo{font-size:20px}.haut nav{gap:9px;font-size:13.5px}}
+.porte-compte{background:var(--papier);border-radius:14px;padding:24px;max-width:460px;font-weight:400;color:var(--encre)}.porte-compte h2{font-size:22px;margin:0 0 6px}.porte-compte p{margin:0 0 16px;font-weight:400;color:var(--douce)}.porte-compte .b{width:100%;margin:0 0 10px}.boite .porte-compte,.panneau .porte-compte{padding:6px 0 0;background:none}.boite .porte-compte h2,.panneau .porte-compte h2{font-size:19px}

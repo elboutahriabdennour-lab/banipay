@@ -79,12 +79,15 @@ async function alerter(id) {
   } catch (e) { console.error('stages alertes', e.message); }
 }
 
+// Adresses jetables : refusées, pour que chaque compte soit celui d'une vraie personne.
+const JETABLE = /@(?:[^@]*\.)?(?:yopmail|mailinator|guerrillamail|sharklasers|grr\.la|10minutemail|tempmail|temp-mail|throwawaymail|trashmail|getnada|maildrop|dispostable|mohmal|emailondeck|fakeinbox|tempr\.email|mintemail|moakt|mail\.tm|1secmail|minuteinbox|burnermail|spamgourmet)(?:\.|$)/i;
+const CONNEXION = 'Connectez-vous à votre compte Tafir pour continuer.';
 // Personne connectée à son compte Tafir, avec une adresse vérifiée. Sinon null.
 async function titulaire(jeton) {
   if (!jeton || jeton === SUPABASE_ANON) return null;
   const r = await fetch(SUPABASE_URL + '/auth/v1/user', { headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + jeton } });
   const u = r.ok ? await r.json().catch(function () { return null; }) : null;
-  return u && u.id && emailOk(u.email) && (u.email_confirmed_at || u.confirmed_at) ? { email: u.email.toLowerCase() } : null;
+  return u && u.id && emailOk(u.email) && !JETABLE.test(u.email) && (u.email_confirmed_at || u.confirmed_at) ? { email: u.email.toLowerCase() } : null;
 }
 
 const ACTIONS = {
@@ -98,7 +101,7 @@ const ACTIONS = {
     return [200, { ok: true }];
   },
   async publier(b, ip, jeton) {
-    const t = await titulaire(jeton); if (jeton && !t) return [401, 'Votre connexion a expiré. Reconnectez-vous : votre texte est gardé.']; if (t) b.email = t.email;
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION]; b.email = t.email;
     const sens = b.sens === 'offre' ? 'offre' : b.sens === 'demande' ? 'demande' : null, type = b.type === 'emploi' ? 'emploi' : b.type === 'stage' ? 'stage' : null;
     const p = { sens: sens, type: type, titre: ligne(b.titre, 90), nom: ligne(b.nom, 80), ville: ville(b.ville), metier: null, niveau: M.NIVEAUX.indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: dateOk(b.debut) ? b.debut : '', description: bloc(b.description, 1500), email: String(b.email || '').trim() };
     const mots = await rpc('stage_mots_publics').catch(function () { return []; });
@@ -113,7 +116,7 @@ const ACTIONS = {
     if (b.accord !== true) return [400, 'Cochez la case d\'accord pour publier.'];
     if ([p.titre, p.nom, p.duree, p.description, p.details.remuneration, p.details.profil, p.details.apropos, p.details.formation, p.details.poste].concat(p.details.competences || []).some(function (t) { return t && coordonnees(t); })) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
     // Avec un compte, l'adresse est déjà vérifiée : pas d'e-mail de confirmation.
-    const c = t ? await rpc('stage_creer_compte', { p_secret: secret(), p_ip: ip, p: p }).catch(function (e) { if (e.statut === 404) return null; throw e; }) : null;
+    const c = await rpc('stage_creer_compte', { p_secret: secret(), p_ip: ip, p: p }).catch(function (e) { if (e.statut === 404) return null; throw e; });
     if (c) {
       if (b.infos === true) await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: inscription(sens === 'offre' ? 'entreprise' : 'candidat', b, 'annonce') }).catch(function (e) { console.error('stages base', e.message); });
       const o = await ACTIONS.ouvrir({ jeton: c.jeton });
@@ -135,31 +138,19 @@ const ACTIONS = {
     return [200, r];
   },
   async inscrire(b, ip, jeton) {
-    const t = await titulaire(jeton); if (jeton && !t) return [401, 'Votre connexion a expiré. Reconnectez-vous.']; if (t) b.email = t.email;
-    const sens = b.sens === 'entreprise' ? 'entreprise' : b.sens === 'candidat' ? 'candidat' : null, p = inscription(sens, b, t ? 'compte' : 'alerte');
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION]; b.email = t.email;
+    const sens = b.sens === 'entreprise' ? 'entreprise' : b.sens === 'candidat' ? 'candidat' : null, p = inscription(sens, b, 'compte');
     if (!sens || p.nom.length < 2) return [400, sens === 'entreprise' ? 'Indiquez le nom de votre structure.' : 'Indiquez votre prénom.'];
     if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
     if (b.accord !== true) return [400, 'Cochez la première case pour recevoir les alertes.'];
     const r = await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: p });
-    if (t) { await rpc('stage_inscription', { p_secret: secret(), p_jeton: r.jeton, p_choix: 'voir' }); return [200, { ok: true, actif: true }]; }
-    const ok = r.deja ? await envoyer(p.email, 'Vos alertes sont déjà actives', ['Bonjour,', 'Cette adresse reçoit déjà les alertes de Tafir Emploi.', 'Le bouton permet de les voir ou de les arrêter.'], ['Gérer mes alertes', lienAlertes(r.jeton)])
-      : await envoyer(p.email, 'Activez vos alertes', ['Bonjour,', 'Vous avez demandé à recevoir les alertes de Tafir Emploi : ' + (p.metier || 'tous les métiers') + ', ' + (p.ville || 'toutes les villes') + '.', 'Cliquez sur le bouton pour les activer. Le même lien permet de les arrêter et d\'effacer vos informations.', 'Si vous n\'avez rien demandé, ne faites rien.'], ['Activer mes alertes', lienAlertes(r.jeton)]);
-    return ok ? [200, { ok: true }] : [502, 'L\'e-mail n\'a pas pu être envoyé. Réessayez dans un instant.'];
+    await rpc('stage_inscription', { p_secret: secret(), p_jeton: r.jeton, p_choix: 'voir' });
+    return [200, { ok: true, actif: true }];
   },
   async inscription(b) {
     const c = ['voir', 'infos_oui', 'infos_non', 'effacer'].indexOf(b.choix) >= 0 ? b.choix : 'voir';
     const r = await rpc('stage_inscription', { p_secret: secret(), p_jeton: String(b.jeton || ''), p_choix: c });
     return r ? [200, r] : [404, 'Ce lien n\'est plus valable.'];
-  },
-  async retrouver(b, ip) {
-    const email = String(b.email || '').trim();
-    if (!emailOk(email)) return [400, 'Vérifiez votre adresse e-mail.'];
-    const l = (await rpc('stage_retrouver', { p_secret: secret(), p_ip: ip, p_email: email })) || [];
-    if (l.length) {
-      const ok = await envoyer(email, l.length > 1 ? 'Vos annonces sur Tafir' : 'Votre annonce sur Tafir', ['Bonjour,', l.length > 1 ? 'Voici les liens pour gérer vos annonces.' : 'Voici le lien pour gérer « ' + l[0].titre + ' ».'].concat(l.length > 1 ? l.map(function (a) { return a.titre + '\n' + lienGerer(a.jeton); }) : [], ['Gardez ces liens pour vous : ils permettent de modifier ou de supprimer.']), l.length > 1 ? null : ['Ouvrir mon annonce', lienGerer(l[0].jeton)]);
-      if (!ok) return [502, 'L\'e-mail n\'a pas pu être envoyé. Réessayez dans un instant.'];
-    }
-    return [200, { ok: true }]; // même réponse que l'adresse soit connue ou non
   },
   async modifier(b) {
     const a = ['fermer', 'prolonger', 'supprimer'].indexOf(b.choix) >= 0 ? b.choix : null;
@@ -167,10 +158,10 @@ const ACTIONS = {
     const r = await rpc('stage_modifier', { p_secret: secret(), p_jeton: String(b.jeton || ''), p_action: a });
     return r ? [200, { statut: r }] : [404, 'Ce lien n\'est plus valable.'];
   },
-  async contacter(b, ip) {
-    const nom = ligne(b.nom, 80), email = String(b.email || '').trim(), message = bloc(b.message, 1200);
+  async contacter(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    const nom = ligne(b.nom, 80), email = t.email, message = bloc(b.message, 1200);
     if (nom.length < 2 || message.length < 20) return [400, 'Écrivez votre nom et un message d\'au moins 20 caractères.'];
-    if (!emailOk(email)) return [400, 'Vérifiez votre adresse e-mail.'];
     if (b.accord !== true) return [400, 'Cochez la case d\'accord pour envoyer.'];
     const r = await rpc('stage_contacter', { p_secret: secret(), p_ip: ip, p_slug: String(b.slug || ''), p_nom: nom, p_email: email, p_message: message });
     if (!r) return [404, 'Cette annonce n\'est plus en ligne.'];

@@ -5,7 +5,7 @@
   function etape(n) { try { window.va('pageview', { route: '/etape/' + n, path: '/etape/' + n }); } catch (e) {} }
   async function api(corps) {
     var r, d = {};
-    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && (corps.action === 'publier' || corps.action === 'inscrire')) h.Authorization = 'Bearer ' + s.t;
+    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && ['publier', 'inscrire', 'contacter'].indexOf(corps.action) >= 0) h.Authorization = 'Bearer ' + s.t;
     try { r = await fetch('/api/stages', { method: 'POST', headers: h, body: JSON.stringify(corps) }); d = await r.json(); } catch (e) { return { erreur: 'Connexion impossible. Vérifiez votre réseau puis réessayez.' }; }
     return r.ok ? d : { erreur: d.erreur || 'Un problème est survenu. Réessayez.' };
   }
@@ -71,10 +71,16 @@
     filtrer();
   }
 
-  // Personne connectée : son adresse est déjà vérifiée, on ne la redemande pas.
-  function moi(id) { if (!T || !$(id)) return Promise.resolve(null); return T.session().then(function (s) { if (s) $(id).value = s.u.email; return s; }).catch(function () { return null; }); }
-  moi('c-email'); moi('r-email').then(function (s) { if (!s) return; var a = el('a', 'Ouvrir mon compte', 'b'), f = $('st-retrouver'); a.href = '/carriere/compte.html'; f.replaceWith(a); });
-  moi('l-email').then(function (s) { if (s) $('l-email').readOnly = true; });
+  // Publier, écrire et recevoir des alertes demandent un compte. Sans connexion, le formulaire laisse la place à l'encart de connexion.
+  function reserver(f, titre, texte, retour, suite) {
+    if (!f) return; var fermer = function () { f.hidden = true; f.after(T.porte(titre, texte, retour)); };
+    if (!T.connecte()) return fermer();
+    T.session().catch(function () { return null; }).then(function (s) { if (s) suite(s); else fermer(); });
+  }
+  function adresse(id, s) { $(id).value = s.u.email; $(id).readOnly = true; }
+  var ici0 = location.pathname + location.search;
+  reserver($('st-contact'), 'Connectez-vous pour écrire', 'Un compte gratuit suffit. Votre message part ensuite directement à l\'auteur de l\'annonce.', location.pathname + '#contact', function (s) { adresse('c-email', s); if (!$('c-nom').value) $('c-nom').value = T.nom(s.u); });
+  reserver($('st-alertes'), 'Connectez-vous pour activer vos alertes', 'Un compte gratuit suffit.', location.pathname + '#alertes', function (s) { adresse('l-email', s); });
 
   var fc = $('st-contact');
   if (fc) fc.addEventListener('submit', async function (e) {
@@ -86,21 +92,12 @@
   });
 
   function ici(s) { ['offre', 'demande'].forEach(function (k) { var n = $('n-' + k); if (n) { if (k === s) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); } }); }
-  var fr = $('st-retrouver');
-  if (fr) fr.addEventListener('submit', async function (e) {
-    e.preventDefault(); var b = fr.querySelector('button'), z = $('r-etat'); b.disabled = true; dire(z, 'Envoi en cours…');
-    var r = await api({ action: 'retrouver', email: $('r-email').value }); b.disabled = false;
-    if (r.erreur) return dire(z, r.erreur, true);
-    dire(z, 'Si une annonce existe avec cette adresse, le lien vient de partir. Regardez aussi les indésirables.');
-  });
-
   var fl = $('st-alertes');
   if (fl) fl.addEventListener('submit', async function (e) {
     e.preventDefault(); var b = fl.querySelector('button'), z = $('l-etat'); b.disabled = true; dire(z, 'Envoi en cours…');
     var r = await api({ action: 'inscrire', sens: fl.dataset.sens, nom: $('l-nom').value, email: $('l-email').value, metier: $('l-metier').value, ville: $('l-ville').value, tel: $('l-tel') ? $('l-tel').value : '', accord: $('l-ok').checked, infos: $('l-infos').checked, site: $('l-site').value });
     b.disabled = false; if (r.erreur) return dire(z, r.erreur, true);
-    if (r.actif) { dire(z, 'Vos alertes sont actives. Vous les retrouvez dans « Mon compte ».'); return etape('stage-alerte-active'); }
-    dire(z, 'Regardez vos e-mails : un clic sur le lien reçu active vos alertes.'); etape('stage-alerte');
+    dire(z, 'Vos alertes sont actives. Vous les retrouvez dans « Mon compte ».'); etape('stage-alerte-active');
   });
 
   var ab = $('st-abonne');
@@ -163,10 +160,9 @@
     // Arrivée depuis l'application Tafir : informations déjà connues, utilisées une seule fois.
     try { var ap = JSON.parse(localStorage.getItem('tafir_vers_emploi') || 'null'); localStorage.removeItem('tafir_vers_emploi'); if (ap && t === 'offre' && Date.now() - ap.quand < 18e5) ['nom', 'ville', 'email'].forEach(function (k) { if (ap[k] && !$('p-' + k).value) $('p-' + k).value = String(ap[k]).slice(0, k === 'email' ? 160 : k === 'nom' ? 80 : 50); }); } catch (e) {}
     $('p-vider').onclick = function () { oublier(); location.reload(); };
-    var pc = $('p-compte'); if (T) T.session().catch(function () { return null; }).then(function (s) {
-      pc.hidden = false;
-      if (!s) { var a = el('a', 'Créer un compte ou me connecter', 'b c'); a.href = T.lien(location.pathname + location.search); pc.append(el('p', 'Avec un compte Tafir (Google ou e-mail), vous publiez sans e-mail de confirmation. Sinon, continuez simplement ci-dessous.'), a); return; }
-      pc.append(el('p', 'Vous publiez avec votre compte ' + s.u.email + '. Aucun e-mail à confirmer.')); $('p-email').value = s.u.email; $('p-email').readOnly = true; $('aide-email').textContent = 'Jamais affichée sur le site. C\'est l\'adresse de votre compte : elle reçoit les réponses.'; if (!$('p-nom').value && sens() === 'demande') $('p-nom').value = T.nom(s.u).split(' ')[0]; apercu();
+    reserver(fp, 'Connectez-vous pour publier', 'Un compte gratuit suffit. Ensuite, votre annonce se remplit en quelques minutes.', ici0, function (s) {
+      $('p-compte').hidden = false; $('p-compte').append(el('p', 'Vous publiez avec votre compte ' + s.u.email + '.')); adresse('p-email', s);
+      if (!$('p-nom').value && sens() === 'demande') $('p-nom').value = T.nom(s.u).split(' ')[0]; apercu();
     });
     var signaler = function (i, m) { var x = $(i), p = el('p', m, 'err'); x.classList.add('manque'); x.setAttribute('aria-invalid', 'true'); p.id = 'e-' + i; x.setAttribute('aria-describedby', p.id); (i === 'p-ok' ? x.closest('label') : x).after(p); };
     var verifier = function () {

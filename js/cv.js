@@ -270,6 +270,8 @@
   async function sortir(b, quoi) {
     var m = manque(); if (m) return dire(m, true);
     b.disabled = true; dire('Préparation…');
+    // Le CV reste sur l'appareil ; le compte est demandé seulement pour le télécharger ou le partager.
+    if (!(await window.TafirCompte.session().catch(function () { return null; }))) { b.disabled = false; garder(); dire(''); info.replaceChildren(window.TafirCompte.porte('Connectez-vous pour télécharger votre CV', 'Un compte gratuit suffit. Votre CV est gardé ici, vous le retrouverez au retour.', '/carriere/cv.html')); info.scrollIntoView({ block: 'center' }); return; }
     try {
       if (quoi === 'word') { telecharger(word(), fichier('docx')); dire('Votre fichier Word est prêt.'); }
       else {
