@@ -19,16 +19,28 @@
   }
   document.querySelectorAll('.st-partage').forEach(partage);
 
+  // Lettrage : survoler ou atteindre une annonce met en avant celle qui lui répond.
+  document.querySelectorAll('.t .ecr[data-l]').forEach(function (e) {
+    var montrer = function (oui) { document.querySelectorAll('.t .ecr[data-l="' + e.dataset.l + '"]').forEach(function (x) { x.classList.toggle('vis', oui); }); };
+    ['mouseenter', 'focus'].forEach(function (n) { e.addEventListener(n, function () { montrer(true); }); });
+    ['mouseleave', 'blur'].forEach(function (n) { e.addEventListener(n, function () { montrer(false); }); });
+  });
   if ($('st-liste')) {
     var filtrer = function () {
-      var n = 0;
-      document.querySelectorAll('#st-liste .st-carte').forEach(function (c) {
-        var ok = ['sens', 'type', 'metier', 'ville'].every(function (k) { var v = $('f-' + k).value; return !v || c.dataset[k] === v; });
-        c.hidden = !ok; if (ok) n++;
+      var n = { offre: 0, demande: 0 };
+      document.querySelectorAll('#st-liste a.ecr').forEach(function (c) {
+        var ok = ['type', 'metier', 'ville'].every(function (k) { var v = $('f-' + k).value; return !v || c.dataset[k] === v; });
+        c.hidden = !ok; if (ok) n[c.dataset.sens]++;
       });
-      $('st-nb').textContent = n ? n + (n > 1 ? ' annonces' : ' annonce') : 'Aucune annonce avec ces critères. Élargissez la ville ou le métier.';
+      ['offre', 'demande'].forEach(function (k) { document.querySelector('[data-n=' + k + ']').textContent = n[k]; });
+      var t = n.offre + n.demande;
+      $('st-nb').textContent = t ? t + (t > 1 ? ' annonces' : ' annonce') : 'Rien avec ces critères. Élargissez la ville ou le métier.';
     };
-    ['sens', 'type', 'metier', 'ville'].forEach(function (k) { $('f-' + k).addEventListener('change', filtrer); });
+    ['type', 'metier', 'ville'].forEach(function (k) { $('f-' + k).addEventListener('change', filtrer); });
+    document.querySelectorAll('.onglets button').forEach(function (b) { b.onclick = function () {
+      $('st-liste').dataset.vue = b.dataset.vue;
+      document.querySelectorAll('.onglets button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    }; });
   }
 
   var fc = $('st-contact');
@@ -55,13 +67,21 @@
     };
     var t = new URLSearchParams(location.search).get('type');
     if (t === 'offre') fp.querySelector('input[value=offre]').checked = true;
-    fp.querySelectorAll('input[name=sens]').forEach(function (i) { i.addEventListener('change', adapter); }); adapter();
+    // Aperçu : l'annonce se compose pendant la saisie.
+    var apercu = function () {
+      var o = sens() === 'offre', nv = $('p-niveau').value, v = function (i) { return $(i).value.trim(); };
+      $('v-titre').textContent = v('p-titre') || (o ? 'Titre de votre offre' : 'Ce que vous cherchez');
+      $('v-nom').textContent = v('p-nom') || (o ? 'Votre cabinet' : 'Votre prénom');
+      $('v-faits').textContent = [fp.querySelector('input[name=type]:checked').value === 'stage' ? 'Stage' : 'Emploi', v('p-ville') || 'Ville', $('p-metier').value, nv !== '0' ? 'Bac+' + nv + (o ? ' minimum' : '') : '', v('p-duree')].filter(Boolean).join(', ');
+    };
+    fp.addEventListener('input', apercu);
+    fp.querySelectorAll('input[name=sens]').forEach(function (i) { i.addEventListener('change', adapter); }); adapter(); apercu();
     fp.addEventListener('submit', async function (e) {
       e.preventDefault();
       var b = fp.querySelector('button[type=submit]'), z = $('p-etat'); b.disabled = true; dire(z, 'Envoi en cours…');
       var r = await api({ action: 'publier', sens: sens(), type: fp.querySelector('input[name=type]:checked').value, titre: $('p-titre').value, nom: $('p-nom').value, ville: $('p-ville').value, metier: $('p-metier').value, niveau: $('p-niveau').value, duree: $('p-duree').value, debut: $('p-debut').value, description: $('p-desc').value, email: $('p-email').value, accord: $('p-ok').checked, site: $('p-site').value });
       if (r.erreur) { b.disabled = false; return dire(z, r.erreur, true); }
-      etape('stage-publie'); $('p-mail').textContent = $('p-email').value.trim(); fp.hidden = true; $('st-merci').hidden = false; window.scrollTo(0, 0);
+      etape('stage-publie'); $('p-mail').textContent = $('p-email').value.trim(); $('st-saisie').hidden = true; $('st-merci').hidden = false; window.scrollTo(0, 0);
     });
   }
 
@@ -73,24 +93,29 @@
       var r = await api({ action: 'ouvrir', jeton: jeton }); g.textContent = '';
       if (r.erreur) { g.append(el('h1', 'Annonce introuvable'), el('p', r.erreur)); return; }
       var a = r.annonce, z = el('p', '', 'st-msg');
-      g.append(el('h1', a.titre), el('p', STATUT[a.statut] + (a.statut === 'publiee' && a.expire_le ? ' Elle le reste jusqu\'au ' + new Date(a.expire_le).toLocaleDateString('fr-FR') + '.' : ''), 'enbref'));
-      if (r.contacts) g.append(el('p', r.contacts + (r.contacts > 1 ? ' personnes vous ont écrit' : ' personne vous a écrit') + '. Les messages sont dans votre boîte e-mail.'));
+      var offre = a.sens === 'offre';
+      var ecr = function (m, href, lettre) {
+        var c = el(href ? 'a' : 'div', null, 'ecr'); if (href) c.href = href;
+        c.append(el('b', m.titre), el('span', m.nom, 'qui'), el('span', [m.type === 'stage' ? 'Stage' : 'Emploi', m.ville, m.metier, m.niveau ? 'Bac+' + m.niveau : '', m.duree].filter(Boolean).join(', '), 'faits'));
+        if (lettre) { var s = el('span', lettre, 'ltr'); s.setAttribute('aria-label', 'Correspondance'); c.append(s); } return c;
+      };
+      g.append(el('h1', a.titre), el('p', STATUT[a.statut] + (a.statut === 'publiee' && a.expire_le ? ' Elle le reste jusqu\'au ' + new Date(a.expire_le).toLocaleDateString('fr-FR') + '.' : '') + (r.contacts ? ' ' + r.contacts + (r.contacts > 1 ? ' personnes vous ont écrit' : ' personne vous a écrit') + ' : regardez votre boîte e-mail.' : ''), 'etat'));
       if (a.statut === 'publiee') {
-        var v = el('a', 'Voir mon annonce'); v.href = '/stages/a/' + a.slug; var pv = el('p'); pv.append(v); g.append(pv, el('h2', 'Partagez-la'));
-        var pz = el('div', null, 'st-partage'); pz.dataset.url = location.origin + '/stages/a/' + a.slug; pz.dataset.titre = (a.sens === 'offre' ? 'Offre : ' : 'Recherche : ') + a.titre + ', ' + a.ville; partage(pz); g.append(pz);
-        g.append(el('h2', a.sens === 'offre' ? 'Profils qui correspondent' : 'Offres qui correspondent'));
-        if (!r.matchs.length) g.append(el('p', 'Aucune pour l\'instant. Vous recevrez un e-mail dès qu\'il y en a une.'));
-        else { var li = el('div', null, 'st-liste'); r.matchs.forEach(function (m) {
-          var c = el('a', null, 'st-carte'); c.href = '/stages/a/' + m.slug + '#contact';
-          var raisons = [m.metier === a.metier ? 'même métier' : 'métier proche', m.ville.toLowerCase() === a.ville.toLowerCase() ? 'même ville' : 'ville compatible'];
-          c.append(el('span', raisons.join(', ').replace(/^./, function (x) { return x.toUpperCase(); }), 'st-genre'), el('b', m.titre), el('span', m.nom, 'st-nom'), el('span', [m.ville, m.metier, m.niveau ? 'Bac+' + m.niveau : '', m.duree].filter(Boolean).join(', '), 'st-faits')); li.append(c); }); g.append(li); }
+        var t = el('div', null, 't'), moi = el('section', null, 'cote'), eux = el('section', null, 'cote');
+        moi.append(el('h2', offre ? 'Votre offre' : 'Votre recherche'), ecr(a, '/stages/a/' + a.slug, r.matchs.length ? 'A' : ''));
+        var th = el('h2', offre ? 'Profils qui correspondent ' : 'Offres qui correspondent '); th.append(el('span', String(r.matchs.length))); eux.append(th);
+        if (!r.matchs.length) { var vd = el('div', null, 'vide'); vd.append(el('p', 'Aucune correspondance pour l\'instant. Vous recevrez un e-mail dès qu\'il y en a une.')); eux.append(vd); }
+        r.matchs.forEach(function (m) { eux.append(ecr(m, '/stages/a/' + m.slug + '#contact', 'A')); });
+        t.append(moi, eux); g.append(t);
+        var pb = el('div', null, 'bloc'), pz = el('div', null, 'st-partage'); pz.dataset.url = location.origin + '/stages/a/' + a.slug; pz.dataset.titre = (offre ? 'Offre : ' : 'Recherche : ') + a.titre + ', ' + a.ville; partage(pz);
+        pb.append(el('h2', 'Partagez-la pour avoir plus de réponses'), pz); g.append(pb);
       }
-      g.append(el('h2', 'Gérer'));
-      var bs = el('div', null, 'st-boutons'), faire = function (choix, txt, cl, conf) { var b = el('button', txt, 'b ' + cl); b.type = 'button'; b.onclick = async function () { if (conf && !confirm(conf)) return; b.disabled = true; var x = await api({ action: 'modifier', jeton: jeton, choix: choix }); if (x.erreur) { b.disabled = false; return dire(z, x.erreur, true); } if (x.statut === 'supprimee') { g.textContent = ''; g.append(el('h1', 'Annonce supprimée'), el('p', 'Vos informations ont été effacées.')); return; } charger(); }; bs.append(b); };
+      var gb = el('div', null, 'bloc'); gb.append(el('h2', 'Gérer')); g.append(gb);
+      var bs = el('div', null, 'duo'), faire = function (choix, txt, cl, conf) { var b = el('button', txt, 'b ' + cl); b.type = 'button'; b.onclick = async function () { if (conf && !confirm(conf)) return; b.disabled = true; var x = await api({ action: 'modifier', jeton: jeton, choix: choix }); if (x.erreur) { b.disabled = false; return dire(z, x.erreur, true); } if (x.statut === 'supprimee') { g.textContent = ''; g.append(el('h1', 'Annonce supprimée'), el('p', 'Vos informations ont été effacées.')); return; } charger(); }; bs.append(b); };
       if (a.statut === 'publiee') faire('fermer', a.sens === 'offre' ? 'La place est prise' : 'J\'ai trouvé', 'c');
       if (a.publiee_le && a.statut !== 'refusee') faire('prolonger', a.statut === 'publiee' ? 'Prolonger de 45 jours' : 'Remettre en ligne', 'c');
       faire('supprimer', 'Supprimer', 'r', 'Supprimer cette annonce et les informations liées ? C\'est définitif.');
-      g.append(bs, z);
+      gb.append(bs, z);
       if (r.neuf) etape('stage-confirme');
     };
     charger();

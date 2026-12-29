@@ -10,21 +10,21 @@
 <meta property="og:description" content="Publiez gratuitement une offre de stage ou d'emploi en comptabilité, finance ou audit au Maroc, ou votre recherche. Sans compte, en deux minutes.">
 <meta property="og:url" content="https://tafir.fr/stages/publier.html">
 <meta property="og:site_name" content="Tafir">
-<meta property="og:image" content="https://tafir.fr/og-stages.jpg">
+<meta property="og:image" content="https://tafir.fr/og-stages.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-32.png">
-<link rel="stylesheet" href="/css/pages-publiques.css?v=1">
-<link rel="stylesheet" href="/css/stages.css?v=1">
+<link rel="stylesheet" href="/css/fonts.css?v=1">
+<link rel="stylesheet" href="/css/stages.css?v=2">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<header><div class="in"><a class="brand" href="/">Ta<span>fir</span></a><a class="cta" href="/stages">Voir les annonces</a></div></header>
+<header class="haut"><a class="logo" href="/">Ta<span>fir</span></a><nav aria-label="Stages et emplois"><a href="/comptabilite/">Guides</a><a class="g" href="/stages">Les annonces</a></nav></header>
 <main>
-<article>
+<div class="large pub"><div>
+<div id="st-saisie"><h1>Publiez votre annonce</h1>
+<p class="sous">Gratuit, sans compte, en deux minutes.</p>
 <form id="st-publier" novalidate>
-<h1>Publier une annonce</h1>
-<p class="maj">Gratuit, sans compte, en deux minutes.</p>
 <fieldset class="st-choix"><legend>Vous êtes</legend>
 <label><input type="radio" name="sens" value="demande" checked>Je cherche</label><label><input type="radio" name="sens" value="offre">Je recrute</label></fieldset>
 <fieldset class="st-choix"><legend>Pour</legend>
@@ -45,19 +45,18 @@
 <label class="st-case"><input type="checkbox" id="p-ok"><span><span id="p-ok-txt"></span> <a href="/legal.html#stages">En savoir plus</a></span></label>
 <button class="b" type="submit">Publier mon annonce</button>
 <p class="st-msg" id="p-etat" role="status"></p>
-</form>
+</form></div>
 <div id="st-merci" hidden>
 <h1>Regardez vos e-mails</h1>
-<p>Nous avons envoyé un lien à <strong id="p-mail"></strong>. Cliquez dessus pour confirmer votre annonce.</p>
+<p class="sous">Nous avons envoyé un lien à <strong id="p-mail"></strong>. Cliquez dessus pour confirmer votre annonce.</p>
 <p>Rien reçu après quelques minutes ? Vérifiez le dossier des indésirables.</p>
-<p><a href="/stages">Voir les annonces en ligne</a></p>
-</div>
-</article>
+<p><a class="b c" href="/stages">Voir les annonces en ligne</a></p>
+</div></div>
+<aside class="apercu boite colle" id="st-apercu"><h2>Votre annonce, telle qu'elle sera vue</h2>
+<div class="ecr"><b id="v-titre"></b><span class="qui" id="v-nom"></span><span class="faits" id="v-faits"></span></div>
+<p>Elle reste en ligne 45 jours. Vous pourrez la fermer ou la supprimer quand vous voulez.</p></aside></div>
 </main>
-<footer>
-<p><a href="/stages">Stages et emplois</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/comptables.html">Espace comptable</a><a href="/legal.html#stages">Confidentialité</a></p>
-<p>© 2026 Tafir. Ne payez jamais pour obtenir un stage ou un emploi.</p>
-</footer>
-<script src="/js/stages.js?v=1"></script>
+<footer class="pied"><nav aria-label="Pied de page"><a href="/stages">Stages et emplois</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/comptables.html">Espace comptable</a><a href="/legal.html#stages">Confidentialité</a></nav><p>Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>
+<script src="/js/stages.js?v=2"></script>
 </body>
 </html>
