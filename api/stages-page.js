@@ -14,16 +14,16 @@ function dateFr(d) { return d ? new Date(d).toLocaleDateString('fr-FR', { day: '
 function niveau(a) { return a.niveau ? 'Bac+' + a.niveau + (a.sens === 'offre' ? ' minimum' : '') : (a.sens === 'offre' ? 'Tous niveaux' : ''); }
 function genre(a) { return (a.sens === 'offre' ? 'Offre' : 'Recherche') + (a.type === 'stage' ? ' de stage' : ' d\'emploi'); }
 
-const RACCOURCIS = '<a href="/stages">Les annonces</a><a href="/comptabilite/">Guides</a><a class="g" href="/stages/publier.html">Publier</a>';
+const RACCOURCIS = function (e) { return '<a href="/stages/candidats"' + (e === 'demande' ? ' aria-current="page"' : '') + '>Candidats</a><a href="/stages/entreprises"' + (e === 'offre' ? ' aria-current="page"' : '') + '>Entreprises</a>'; };
 function page(o) {
   return '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(o.titre) + '</title>\n<meta name="description" content="' + esc(o.desc) + '">\n' +
     (o.noindex ? '<meta name="robots" content="noindex">\n' : '<link rel="canonical" href="' + esc(o.url) + '">\n') +
     '<meta name="theme-color" content="#ffffff">\n<meta property="og:type" content="website">\n<meta property="og:locale" content="fr_FR">\n<meta property="og:site_name" content="Tafir">\n<meta property="og:title" content="' + esc(o.titre) + '">\n<meta property="og:description" content="' + esc(o.desc) + '">\n<meta property="og:url" content="' + esc(o.url) + '">\n<meta property="og:image" content="' + SITE + '/og-stages.jpg?v=2">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n' +
-    '<link rel="icon" href="/favicon-32.png">\n<link rel="stylesheet" href="/css/fonts.css?v=1">\n<link rel="stylesheet" href="/css/stages.css?v=3">\n' +
+    '<link rel="icon" href="/favicon-32.png">\n<link rel="stylesheet" href="/css/fonts.css?v=1">\n<link rel="stylesheet" href="/css/stages.css?v=4">\n' +
     (o.ld ? '<script type="application/ld+json">' + json(o.ld) + '</script>\n' : '') +
     '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>\n<script defer src="/_vercel/insights/script.js"></script>\n</head>\n<body>\n' +
-    '<header class="haut"><a class="logo" href="/">Ta<span>fir</span></a><nav aria-label="Stages et emplois">' + RACCOURCIS + '</nav></header>\n<main>\n' + o.corps + '\n</main>\n' +
-    '<footer class="pied"><nav aria-label="Pied de page"><a href="/stages">Stages et emplois</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/modeles/">Modèles Excel</a><a href="/comptables.html">Espace comptable</a><a href="/legal.html#stages">Confidentialité</a></nav><p>Tafir met en relation et ne recrute pas. Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>\n<script src="/js/stages.js?v=3"></script>\n</body>\n</html>';
+    '<header class="haut"><a class="logo" href="/">Ta<span>fir</span></a><nav aria-label="Stages et emplois">' + RACCOURCIS(o.espace) + '</nav></header>\n<main>\n' + o.corps + '\n</main>\n' +
+    '<footer class="pied"><nav aria-label="Pied de page"><a href="/stages">Toutes les annonces</a><a href="/stages/candidats">Espace candidats</a><a href="/stages/entreprises">Espace entreprises</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/modeles/">Modèles Excel</a><a href="/comptables.html">Espace comptable</a><a href="/legal.html#stages">Confidentialité</a></nav><p>Tafir met en relation et ne recrute pas. Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>\n<script src="/js/stages.js?v=4"></script>\n</body>\n</html>';
 }
 
 // Lettrage public : une même lettre relie une offre et une recherche qui se répondent (métier, ville, niveau, type).
@@ -64,17 +64,29 @@ function ecriture(a, lettre, exemple) {
 const CLE = '<p class="cle"><span class="ltr" aria-hidden="true">A</span>Même lettre : l\'offre et la recherche se correspondent.</p>';
 const EX_O = { sens: 'offre', type: 'stage', titre: 'Exemple : stagiaire en audit', nom: 'Un cabinet', ville: 'Casablanca', metier: 'Audit', niveau: 3, duree: '4 mois', details: { mode: 'Sur place', competences: ['Excel', 'Audit légal', 'Contrôle interne'] } };
 const EX_D = { sens: 'demande', type: 'stage', titre: 'Exemple : étudiante en audit', nom: 'Une candidate', ville: 'Casablanca', metier: 'Audit', niveau: 5, duree: '4 mois', details: { competences: ['Excel', 'Audit légal', 'IFRS'] } };
-const QUESTIONS = [
-  ['Est-ce vraiment gratuit ?', 'Oui, pour les candidats comme pour les cabinets et les entreprises. Personne ne doit vous demander d\'argent pour un stage ou un emploi.'],
-  ['Faut-il créer un compte ?', 'Non. Vous confirmez votre annonce par e-mail, et le même lien vous sert ensuite à la gérer.'],
-  ['Qui voit mon adresse e-mail ?', 'Elle n\'est jamais affichée sur le site. Quand vous écrivez à l\'auteur d\'une annonce, il reçoit votre adresse pour pouvoir vous répondre.'],
-  ['Comment les correspondances sont-elles trouvées ?', 'Tafir compare le type de contrat, la ville, le niveau, le métier, les dates et les compétences en commun. Plus votre annonce est détaillée, meilleur est le classement.'],
-  ['Combien de temps mon annonce reste-t-elle en ligne ?', '45 jours. Vous pouvez la prolonger, la fermer ou la supprimer à tout moment depuis votre lien.'],
-  ['Où envoyer mon CV ?', 'Écrivez d\'abord au recruteur depuis l\'annonce. S\'il vous répond, envoyez votre CV en répondant à son e-mail. Tafir ne garde aucun CV.']
-];
-const SUITE = '<div class="large suite">\n<h2>Comment ça marche</h2>\n<ol class="etapes">\n<li><b>Vous publiez</b>Quelques minutes, sans créer de compte.</li>\n<li><b>Vous confirmez</b>Un clic dans l\'e-mail reçu. Les offres sont relues avant d\'être en ligne.</li>\n<li><b>Tafir rapproche</b>Métier, ville, niveau, dates et compétences. Vous êtes prévenu par e-mail.</li>\n<li><b>Vous vous écrivez</b>Votre adresse e-mail n\'est jamais affichée.</li>\n</ol>\n' +
-  '<div class="deux"><section><h2>Questions fréquentes</h2>' + QUESTIONS.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</section>\n' +
-  '<div><section><h2>Préparer sa candidature</h2>\n<ul class="conseils">\n<li>Révisez <a href="/comptabilite/plan-comptable-marocain-classes.html">les classes du plan comptable</a>, <a href="/comptabilite/etats-de-synthese-bilan-cpc-maroc.html">le bilan et le CPC</a>, et <a href="/comptabilite/rapprochement-bancaire-maroc.html">le rapprochement bancaire</a>.</li>\n<li>Refaites sur Excel <a href="/modeles/tableau-amortissement-excel-maroc.html">un tableau d\'amortissement</a> et <a href="/modeles/suivi-tva-mensuel-excel-maroc.html">un suivi de TVA</a>.</li>\n<li>Écrivez court : votre formation, vos dates, et pourquoi ce cabinet.</li>\n</ul></section>\n<aside class="garde"><h2>Restez prudent</h2><p>Ne payez jamais pour obtenir un stage ou un emploi. N\'envoyez ni pièce d\'identité ni coordonnées bancaires avant d\'avoir rencontré l\'employeur.</p></aside></div></div>\n</div>\n<section class="appel"><div class="large"><h2>Votre annonce peut être en ligne aujourd\'hui</h2><div class="duo"><a class="b lime" href="/stages/publier.html?type=demande">Je cherche</a><a class="b creux" href="/stages/publier.html?type=offre">Je recrute</a></div></div></section>';
+const Q = {
+  gratuit: ['Est-ce vraiment gratuit ?', 'Oui, pour les candidats comme pour les entreprises. Personne ne doit vous demander d\'argent pour un stage ou un emploi.'],
+  compte: ['Faut-il créer un compte ?', 'Non. Vous confirmez votre annonce par e-mail, et le même lien vous sert ensuite à la gérer. Si vous le perdez, demandez-le à nouveau dans « Mon espace ».'],
+  email: ['Qui voit mon adresse e-mail ?', 'Elle n\'est jamais affichée sur le site. Quand vous écrivez à l\'auteur d\'une annonce, il reçoit votre adresse pour pouvoir vous répondre.'],
+  match: ['Comment les correspondances sont-elles trouvées ?', 'Tafir compare le type de contrat, la ville, le niveau, le métier, les dates et les compétences en commun. Plus votre annonce est détaillée, meilleur est le classement.'],
+  duree: ['Combien de temps mon annonce reste-t-elle en ligne ?', '45 jours. Vous pouvez la prolonger, la fermer ou la supprimer à tout moment depuis votre lien.'],
+  cv: ['Où envoyer mon CV ?', 'Écrivez d\'abord au recruteur depuis l\'annonce. S\'il vous répond, envoyez votre CV en répondant à son e-mail. Tafir ne garde aucun CV.'],
+  nom: ['Mon nom complet est-il visible ?', 'Non, seul votre prénom apparaît sur votre annonce.'],
+  relue: ['Pourquoi mon offre est-elle relue ?', 'Pour écarter les fausses offres et protéger les candidats. Vous recevez un e-mail dès qu\'elle est en ligne.'],
+  lien: ['Mon offre sera-t-elle partagée ailleurs ?', 'Elle peut être partagée sur la page LinkedIn de Tafir. Vous pouvez aussi la partager vous-même avec son lien.']
+};
+function questions(l) { return '<section><h2>Questions fréquentes</h2>' + l.map(function (k) { return '<details><summary>' + esc(Q[k][0]) + '</summary><p>' + esc(Q[k][1]) + '</p></details>'; }).join('') + '</section>'; }
+function etapes(l) { return '<h2>Comment ça marche</h2>\n<ol class="etapes">' + l.map(function (x) { return '<li><b>' + x[0] + '</b>' + x[1] + '</li>'; }).join('') + '</ol>'; }
+const CONSEILS = '<section><h2>Préparer sa candidature</h2>\n<ul class="conseils">\n<li>Révisez <a href="/comptabilite/plan-comptable-marocain-classes.html">les classes du plan comptable</a>, <a href="/comptabilite/etats-de-synthese-bilan-cpc-maroc.html">le bilan et le CPC</a>, et <a href="/comptabilite/rapprochement-bancaire-maroc.html">le rapprochement bancaire</a>.</li>\n<li>Refaites sur Excel <a href="/modeles/tableau-amortissement-excel-maroc.html">un tableau d\'amortissement</a> et <a href="/modeles/suivi-tva-mensuel-excel-maroc.html">un suivi de TVA</a>.</li>\n<li>Écrivez court : votre formation, vos dates, et pourquoi ce cabinet.</li>\n<li>Demandez la convention tôt à votre établissement, avec vos dates exactes.</li>\n</ul></section>';
+const GARDE = '<aside class="garde"><h2>Restez prudent</h2><p>Ne payez jamais pour obtenir un stage ou un emploi. N\'envoyez ni pièce d\'identité ni coordonnées bancaires avant d\'avoir rencontré l\'employeur.</p></aside>';
+const REDIGER = '<section><h2>Une offre qui attire les bons profils</h2>\n<ul class="conseils">\n<li>Un titre précis : le métier et la durée, par exemple « stagiaire en audit, 4 mois ».</li>\n<li>Des missions concrètes : ce que la personne fera dès la première semaine.</li>\n<li>La rémunération, même approximative. Son absence fait hésiter les candidats.</li>\n<li>Trois à cinq compétences utiles, pas une liste complète.</li>\n<li>La date de début, pour que les étudiants vérifient leur convention.</li>\n</ul></section>';
+const SUITES = {
+  demande: '<div class="large suite">' + etapes([['Vous publiez', 'Votre recherche, avec votre prénom seulement.'], ['Vous confirmez', 'Un clic dans l\'e-mail reçu, et elle est en ligne.'], ['Vous êtes prévenu', 'Un e-mail quand une nouvelle offre correspond.'], ['Vous écrivez', 'Directement au recruteur, depuis son annonce.']]) + '<div class="deux">' + questions(['gratuit', 'nom', 'email', 'cv', 'match', 'compte']) + '<div>' + CONSEILS + GARDE + '</div></div></div>',
+  offre: '<div class="large suite">' + etapes([['Vous publiez', 'Votre offre, sans créer de compte.'], ['Nous la relisons', 'Après votre confirmation par e-mail.'], ['Vous voyez les profils', 'Ceux qui correspondent, avec ce qu\'ils ont en commun avec l\'offre.'], ['Vous échangez', 'Les candidats vous écrivent et vous répondez par e-mail.']]) + '<div class="deux">' + questions(['gratuit', 'relue', 'email', 'match', 'duree', 'lien', 'compte']) + '<div>' + REDIGER + '<aside class="garde"><h2>Vous tenez aussi la facturation ?</h2><p>Tafir sert d\'abord à faire des devis et des factures au Maroc. <a href="/comptables.html">Voir l\'espace comptable</a></p></aside></div></div></div>',
+  tout: '<div class="large suite">' + etapes([['Vous publiez', 'Quelques minutes, sans créer de compte.'], ['Vous confirmez', 'Un clic dans l\'e-mail reçu. Les offres sont relues avant d\'être en ligne.'], ['Tafir rapproche', 'Métier, ville, niveau, dates et compétences. Vous êtes prévenu par e-mail.'], ['Vous vous écrivez', 'Votre adresse e-mail n\'est jamais affichée.']]) + '<div class="deux">' + questions(['gratuit', 'compte', 'email', 'match', 'duree']) + '<div>' + GARDE + '</div></div></div>'
+};
+// « Mon espace » : recevoir à nouveau le lien de ses annonces.
+function monEspace(offre) { return '<section class="espace" id="mon-espace"><h2>' + (offre ? 'Mes offres et mes profils' : 'Ma recherche et mes offres') + '</h2><p>Déjà une annonce ? Recevez par e-mail le lien pour ' + (offre ? 'voir les profils qui correspondent et gérer vos offres.' : 'voir les offres qui correspondent et gérer votre recherche.') + '</p><form id="st-retrouver" novalidate><label for="r-email">Votre e-mail</label><input id="r-email" type="email" maxlength="160" autocomplete="email"><button class="b" type="submit">Recevoir mon lien</button><p class="st-msg" id="r-etat" role="status"></p></form></section>'; }
 
 // La paire de l'ouverture : deux annonces reliées par leur lettre. Une vraie paire si elle existe, sinon un exemple annoncé comme tel.
 function paire(l, lt) {
@@ -85,23 +97,44 @@ function paire(l, lt) {
   };
   return '<div class="paire' + (o ? ' vraie' : '') + '">' + fiche(o || EX_O, 'Offre') + '<span class="sceau" aria-hidden="true">' + (o ? lt[o.slug] : 'A') + '</span>' + fiche(d || EX_D, 'Recherche') + '</div>';
 }
+const VIDE = { offre: '<div class="vide"><p>Aucune offre pour l\'instant. Un cabinet qui publie maintenant est le premier que les candidats voient.</p><a class="b c" href="/stages/publier.html?type=offre">Publier une offre</a></div>', demande: '<div class="vide"><p>Aucune recherche pour l\'instant. Publiez la vôtre : vous serez prévenu dès qu\'une offre correspond.</p><a class="b c" href="/stages/publier.html?type=demande">Publier ma recherche</a></div>' };
+const BIENTOT = '<p>Les annonces ne s\'affichent pas pour le moment. Revenez dans quelques minutes.</p>';
+function rail(l, sens) {
+  return l.length ? '<div class="rail" role="group" aria-label="Métier">' + METIERS.map(function (m) { const n = l.filter(function (a) { return a.metier === m; }).length; return '<button type="button" data-m="' + esc(m) + '" aria-pressed="false"' + (n ? '' : ' disabled') + '>' + tuile(m) + '<span>' + m + '</span><small>' + n + '</small></button>'; }).join('') + '</div>'
+    : '<div class="rail" role="group" aria-label="Les métiers">' + METIERS.map(function (m) { return '<a href="/stages/publier.html?type=' + sens + '&amp;metier=' + encodeURIComponent(m) + '">' + tuile(m) + '<span>' + m + '</span></a>'; }).join('') + '</div>';
+}
+function barre(l) {
+  const villes = Array.from(new Set(l.map(function (a) { return a.ville; }))).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
+  return '<form class="barre" id="st-cherche" role="search"><label><span>Mot-clé</span><input id="f-q" type="search" placeholder="Audit, Excel, PFE…" autocomplete="off"></label><label><span>Ville</span><select id="f-ville"><option value="">Toutes les villes</option>' + villes.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('') + '</select></label><button class="b lime" type="submit">' + ico('chercher') + 'Chercher</button></form>';
+}
+function outils(n) { return '<div class="outils"><div class="seg" role="group" aria-label="Stage ou emploi"><button type="button" data-t="" aria-pressed="true">Tout</button><button type="button" data-t="stage" aria-pressed="false">Stages</button><button type="button" data-t="emploi" aria-pressed="false">Emplois</button></div><p id="st-nb" role="status">' + n + (n > 1 ? ' annonces' : ' annonce') + '</p><button type="button" id="f-zero" hidden>Effacer les filtres</button></div>\n'; }
+
 function pageListe(l, ferme) {
   const offres = l.filter(function (a) { return a.sens === 'offre'; }), dem = l.filter(function (a) { return a.sens === 'demande'; });
-  const villes = Array.from(new Set(l.map(function (a) { return a.ville; }))).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
   const lt = lettrer(l), lignes = function (x) { return x.map(function (a) { return ecriture(a, lt[a.slug]); }).join('\n'); };
-  const vide = { offre: '<div class="vide"><p>Aucune offre pour l\'instant. Un cabinet qui publie maintenant est le premier que les candidats voient.</p><a class="b c" href="/stages/publier.html?type=offre">Publier une offre</a></div>', demande: '<div class="vide"><p>Aucune recherche pour l\'instant. Publiez la vôtre : vous serez prévenu dès qu\'une offre correspond.</p><a class="b c" href="/stages/publier.html?type=demande">Publier ma recherche</a></div>' };
-  const rail = l.length ? '<div class="rail" role="group" aria-label="Métier">' + METIERS.map(function (m) { const n = l.filter(function (a) { return a.metier === m; }).length; return '<button type="button" data-m="' + esc(m) + '" aria-pressed="false"' + (n ? '' : ' disabled') + '>' + tuile(m) + '<span>' + m + '</span><small>' + n + '</small></button>'; }).join('') + '</div>'
-    : '<div class="rail" role="group" aria-label="Les métiers">' + METIERS.map(function (m) { return '<a href="/stages/publier.html?metier=' + encodeURIComponent(m) + '">' + tuile(m) + '<span>' + m + '</span></a>'; }).join('') + '</div>';
   let tableau;
-  if (ferme) tableau = '<p>Les annonces ne s\'affichent pas pour le moment. Revenez dans quelques minutes.</p>';
-  else if (!l.length) tableau = '<div class="t"><section class="cote"><h2>Offres</h2>' + ecriture(EX_O, 'A', true) + vide.offre + '</section><section class="cote"><h2>Recherches</h2>' + ecriture(EX_D, 'A', true) + vide.demande + '</section></div>' + CLE;
-  else tableau = '<div class="outils"><div class="seg" role="group" aria-label="Stage ou emploi"><button type="button" data-t="" aria-pressed="true">Tout</button><button type="button" data-t="stage" aria-pressed="false">Stages</button><button type="button" data-t="emploi" aria-pressed="false">Emplois</button></div><p id="st-nb" role="status">' + l.length + (l.length > 1 ? ' annonces' : ' annonce') + '</p><button type="button" id="f-zero" hidden>Effacer les filtres</button></div>\n' +
+  if (ferme) tableau = BIENTOT;
+  else if (!l.length) tableau = '<div class="t"><section class="cote"><h2>Offres</h2>' + ecriture(EX_O, 'A', true) + VIDE.offre + '</section><section class="cote"><h2>Recherches</h2>' + ecriture(EX_D, 'A', true) + VIDE.demande + '</section></div>' + CLE;
+  else tableau = barre(l) + outils(l.length) +
     '<div class="onglets"><button type="button" data-vue="offre" aria-pressed="' + (offres.length > 0) + '">Offres <span data-n="offre">' + offres.length + '</span></button><button type="button" data-vue="demande" aria-pressed="' + (!offres.length) + '">Recherches <span data-n="demande">' + dem.length + '</span></button></div>\n' +
-    '<div class="t onglet" id="st-liste" data-vue="' + (offres.length ? 'offre' : 'demande') + '"><section class="cote"><h2>Offres <span data-n="offre">' + offres.length + '</span></h2>' + (lignes(offres) || vide.offre) + '</section><section class="cote"><h2>Recherches <span data-n="demande">' + dem.length + '</span></h2>' + (lignes(dem) || vide.demande) + '</section></div>' + (Object.keys(lt).length ? CLE : '');
-  const cherche = l.length ? '<form class="barre" id="st-cherche" role="search"><label><span>Mot-clé</span><input id="f-q" type="search" placeholder="Audit, Excel, PFE…" autocomplete="off"></label><label><span>Ville</span><select id="f-ville"><option value="">Toutes les villes</option>' + villes.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('') + '</select></label><button class="b lime" type="submit">' + ico('chercher') + 'Chercher</button></form><p class="ou">Ou publiez : <a href="/stages/publier.html?type=demande">je cherche</a> <a href="/stages/publier.html?type=offre">je recrute</a></p>'
-    : '<div class="duo"><a class="b lime" href="/stages/publier.html?type=demande">Je cherche</a><a class="b creux" href="/stages/publier.html?type=offre">Je recrute</a></div>';
-  const corps = '<div class="scene"><div class="large tete"><div><h1>Stages et emplois en comptabilité, finance et audit au Maroc</h1><p>Les cabinets publient d\'un côté, les candidats de l\'autre. Tafir relie ceux qui se correspondent. C\'est gratuit.</p>' + cherche + '</div>' + paire(l, lt) + '</div></div>\n<div class="large metiers"><h2>' + (l.length ? 'Choisissez un métier' : 'Les métiers') + '</h2>' + rail + '</div>\n<div class="fond-t" id="annonces"><div class="large">' + tableau + '</div></div>\n' + SUITE;
+    '<div class="t onglet" id="st-liste" data-vue="' + (offres.length ? 'offre' : 'demande') + '"><section class="cote"><h2>Offres <span data-n="offre">' + offres.length + '</span></h2>' + (lignes(offres) || VIDE.offre) + '</section><section class="cote"><h2>Recherches <span data-n="demande">' + dem.length + '</span></h2>' + (lignes(dem) || VIDE.demande) + '</section></div>' + (Object.keys(lt).length ? CLE : '');
+  const nb = function (n, un, des) { return n ? '<em>' + n + ' ' + (n > 1 ? des : un) + ' en ligne</em>' : ''; };
+  const portes = '<div class="portes"><a class="porte cand" href="/stages/candidats">' + ico('niveau') + '<b>Je suis candidat</b><span>Voir les offres, publier ma recherche, être prévenu par e-mail.</span>' + nb(offres.length, 'offre', 'offres') + '</a><a class="porte entr" href="/stages/entreprises">' + ico('mode') + '<b>Je suis une entreprise</b><span>Publier une offre, voir les profils, recevoir des candidatures.</span>' + nb(dem.length, 'profil', 'profils') + '</a></div>';
+  const corps = '<div class="scene"><div class="large tete"><div><h1>Stages et emplois en comptabilité, finance et audit au Maroc</h1><p>Les entreprises publient d\'un côté, les candidats de l\'autre. Tafir relie ceux qui se correspondent. C\'est gratuit.</p></div>' + paire(l, lt) + portes + '</div></div>\n<div class="large metiers"><h2>' + (l.length ? 'Choisissez un métier' : 'Les métiers') + '</h2>' + rail(l, 'demande') + '</div>\n<div class="fond-t" id="annonces"><div class="large">' + tableau + '</div></div>\n' + SUITES.tout;
   return page({ titre: 'Stages et emplois en comptabilité, finance et audit au Maroc', desc: 'Offres de stage et d\'emploi en comptabilité, finance, audit et contrôle de gestion au Maroc. Publiez gratuitement votre offre ou votre recherche, sans compte.', url: SITE + '/stages', corps: corps, ld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Stages et emplois en comptabilité, finance et audit au Maroc', url: SITE + '/stages', inLanguage: 'fr', isPartOf: { '@type': 'WebSite', name: 'Tafir', url: SITE } } });
+}
+// Espace candidats : les offres. Espace entreprises : les profils.
+function pageEspace(toutes, moi, ferme) {
+  const entreprise = moi === 'offre', autre = entreprise ? 'demande' : 'offre', l = toutes.filter(function (a) { return a.sens === autre; });
+  const url = SITE + (entreprise ? '/stages/entreprises' : '/stages/candidats');
+  const t = entreprise
+    ? { h: 'Trouvez votre stagiaire ou votre comptable', p: 'Publiez votre offre gratuitement et voyez les profils qui correspondent : comptabilité, finance, audit et métiers liés.', b: 'Publier une offre', liste: 'Les profils disponibles', metiers: 'Quel profil cherchez-vous ?', vide: 'Aucun profil en ligne pour l\'instant. Publiez votre offre : vous recevrez un e-mail dès qu\'un candidat correspond.', titre: 'Recruter un stagiaire ou un comptable au Maroc', desc: 'Entreprises et cabinets : publiez gratuitement votre offre de stage ou d\'emploi en comptabilité, finance ou audit au Maroc, et voyez les profils disponibles.' }
+    : { h: 'Trouvez votre stage ou votre emploi', p: 'Parcourez les offres en comptabilité, finance et audit au Maroc. Publiez votre recherche pour être prévenu quand une offre correspond.', b: 'Publier ma recherche', liste: 'Les offres en ligne', metiers: 'Dans quel métier ?', vide: 'Aucune offre en ligne pour l\'instant. Publiez votre recherche : vous recevrez un e-mail dès qu\'une offre correspond.', titre: 'Trouver un stage ou un emploi en comptabilité au Maroc', desc: 'Candidats : trouvez un stage ou un emploi en comptabilité, finance ou audit au Maroc. Publiez votre recherche gratuitement et soyez prévenu par e-mail.' };
+  const lien = '/stages/publier.html?type=' + moi;
+  const liste = ferme ? BIENTOT : l.length ? barre(l) + outils(l.length) + '<div class="lot" id="st-liste">' + l.map(function (a) { return ecriture(a); }).join('\n') + '</div>'
+    : '<div class="lot seule">' + ecriture(entreprise ? EX_D : EX_O, '', true) + '<div class="vide"><p>' + t.vide + '</p><a class="b" href="' + lien + '">' + t.b + '</a></div></div>';
+  const corps = '<div class="scene ' + (entreprise ? 'entr' : 'cand') + '"><div class="large tete"><div><p class="nature">' + (entreprise ? 'Espace entreprises' : 'Espace candidats') + '</p><h1>' + t.h + '</h1><p>' + t.p + '</p><div class="duo"><a class="b lime" href="' + lien + '">' + t.b + '</a><a class="b creux" href="#annonces">' + (entreprise ? 'Voir les profils' : 'Voir les offres') + '</a></div></div>' + monEspace(entreprise) + '</div></div>\n<div class="large metiers"><h2>' + t.metiers + '</h2>' + rail(l, moi) + '</div>\n<div class="fond-t" id="annonces"><div class="large"><h2>' + t.liste + '</h2>' + liste + '</div></div>\n' + SUITES[moi] + '<section class="appel"><div class="large"><h2>' + (entreprise ? 'Votre offre, vue par les bons profils' : 'Laissez les offres venir à vous') + '</h2><a class="b lime" href="' + lien + '">' + t.b + '</a></div></section>';
+  return page({ titre: t.titre, desc: t.desc, url: url, corps: corps, espace: moi, ld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.titre, url: url, inLanguage: 'fr', isPartOf: { '@type': 'WebSite', name: 'Tafir', url: SITE } } });
 }
 // Un guide utile pour préparer l'entretien, selon le métier.
 const PREPARER = {
@@ -120,7 +153,7 @@ function pageAnnonce(a, toutes) {
   const bloc = function (t, x) { return x ? '<section><h2>' + t + '</h2><p class="texte">' + esc(x) + '</p></section>' : ''; };
   const proches = (toutes || []).filter(function (x) { return x.slug !== a.slug && x.sens === a.sens && (x.metier === a.metier || x.ville === a.ville); }).sort(function (x, y) { return (y.metier === a.metier) - (x.metier === a.metier); }).slice(0, 3);
   const guides = PREPARER[a.metier];
-  const corps = '<div class="scene fine"><div class="large"><a class="retour" href="/stages">Toutes les annonces</a>\n<div class="enseigne">' + tuile(a.metier) + '<div><p class="nature">' + genre(a) + ', ' + esc(a.metier.toLowerCase()) + '</p>\n<h1>' + esc(a.titre) + '</h1>\n<p class="chez"><b>' + esc(a.nom) + '</b>, publiée le ' + dateFr(a.publiee_le) + '</p></div></div><a class="b lime vers" href="#contact">' + (offre ? 'Répondre à cette offre' : 'Écrire à ' + esc(a.nom)) + '</a></div></div>\n' +
+  const corps = '<div class="scene fine"><div class="large"><a class="retour" href="' + (offre ? '/stages/candidats">Toutes les offres' : '/stages/entreprises">Tous les profils') + '</a>\n<div class="enseigne">' + tuile(a.metier) + '<div><p class="nature">' + genre(a) + ', ' + esc(a.metier.toLowerCase()) + '</p>\n<h1>' + esc(a.titre) + '</h1>\n<p class="chez"><b>' + esc(a.nom) + '</b>, publiée le ' + dateFr(a.publiee_le) + '</p></div></div><a class="b lime vers" href="#contact">' + (offre ? 'Répondre à cette offre' : 'Écrire à ' + esc(a.nom)) + '</a></div></div>\n' +
     '<div class="large"><div class="fiche"><article>\n<dl class="grille">' + faits.map(function (f) { return '<div>' + ico(f[0]) + '<dt>' + f[1] + '</dt><dd>' + esc(f[2]) + '</dd></div>'; }).join('') + '</dl>\n' +
     (d.competences ? '<section><h2>' + (offre ? 'Compétences utiles' : 'Compétences') + '</h2><p class="puces g">' + puces(d.competences) + '</p></section>' : '') +
     bloc('Formation', d.formation) + bloc(offre ? 'Les missions' : 'Présentation', a.description) + bloc('Le profil recherché', d.profil) + bloc('À propos de ' + esc(a.nom), d.apropos) +
@@ -132,9 +165,10 @@ function pageAnnonce(a, toutes) {
   if (ld && d.competences) ld.skills = d.competences.join(', ');
   if (ld && d.places) ld.totalJobOpenings = d.places;
   if (ld && a.ville === 'Télétravail') { ld.jobLocationType = 'TELECOMMUTE'; ld.applicantLocationRequirements = { '@type': 'Country', name: 'Maroc' }; }
-  return page({ titre: genre(a) + ' : ' + a.titre + ', ' + a.ville, desc: [a.nom, a.metier, niveau(a), a.duree].filter(Boolean).join(', ') + '. ' + a.description.replace(/\s+/g, ' ').slice(0, 110), url: url, corps: corps, ld: ld, noindex: !offre });
+  return page({ titre: genre(a) + ' : ' + a.titre + ', ' + a.ville, desc: [a.nom, a.metier, niveau(a), a.duree].filter(Boolean).join(', ') + '. ' + a.description.replace(/\s+/g, ' ').slice(0, 110), url: url, corps: corps, ld: ld, espace: offre ? 'demande' : 'offre', noindex: !offre });
 }
 
+const ESPACES = { candidats: 'demande', entreprises: 'offre' };
 module.exports = async function handler(req, res) {
   const q = req.query || {};
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -142,7 +176,7 @@ module.exports = async function handler(req, res) {
     if (q.plan) {
       const l = (await rpc('stages_liste')).filter(function (a) { return a.sens === 'offre'; });
       res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.setHeader('Cache-Control', 'public, s-maxage=3600');
-      return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>' + SITE + '/stages</loc></url>\n' + l.map(function (a) { return '<url><loc>' + SITE + '/stages/a/' + esc(a.slug) + '</loc><lastmod>' + a.publiee_le.slice(0, 10) + '</lastmod></url>'; }).join('\n') + '\n</urlset>');
+      return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>' + SITE + '/stages</loc></url>\n<url><loc>' + SITE + '/stages/candidats</loc></url>\n<url><loc>' + SITE + '/stages/entreprises</loc></url>\n' + l.map(function (a) { return '<url><loc>' + SITE + '/stages/a/' + esc(a.slug) + '</loc><lastmod>' + a.publiee_le.slice(0, 10) + '</lastmod></url>'; }).join('\n') + '\n</urlset>');
     }
     if (q.slug) {
       const deux = await Promise.all([rpc('stages_detail', { p_slug: String(q.slug).slice(0, 120) }), rpc('stages_liste').catch(function () { return []; })]), a = deux[0];
@@ -151,11 +185,12 @@ module.exports = async function handler(req, res) {
       return res.status(200).send(pageAnnonce(a, deux[1]));
     }
     res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-    return res.status(200).send(pageListe(await rpc('stages_liste'), false));
+    const toutes = await rpc('stages_liste');
+    return res.status(200).send(ESPACES[q.espace] ? pageEspace(toutes, ESPACES[q.espace], false) : pageListe(toutes, false));
   } catch (e) {
     console.error('stages-page', e.message);
     res.setHeader('Cache-Control', 'no-store');
     if (q.plan) { res.setHeader('Content-Type', 'application/xml; charset=utf-8'); return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + SITE + '/stages</loc></url></urlset>'); }
-    return res.status(q.slug ? 503 : 200).send(pageListe([], true));
+    return res.status(q.slug ? 503 : 200).send(ESPACES[q.espace] ? pageEspace([], ESPACES[q.espace], true) : pageListe([], true));
   }
 };

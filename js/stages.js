@@ -72,11 +72,23 @@
     dire(z, 'Message envoyé. La réponse arrivera dans votre boîte e-mail.'); $('c-msg').value = ''; etape('stage-contact');
   });
 
+  function ici(s) { ['offre', 'demande'].forEach(function (k) { var n = $('n-' + k); if (n) { if (k === s) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); } }); }
+  var fr = $('st-retrouver');
+  if (fr) fr.addEventListener('submit', async function (e) {
+    e.preventDefault(); var b = fr.querySelector('button'), z = $('r-etat'); b.disabled = true; dire(z, 'Envoi en cours…');
+    var r = await api({ action: 'retrouver', email: $('r-email').value }); b.disabled = false;
+    if (r.erreur) return dire(z, r.erreur, true);
+    dire(z, 'Si une annonce existe avec cette adresse, le lien vient de partir. Regardez aussi les indésirables.');
+  });
+
   var fp = $('st-publier');
   if (fp) {
     var sens = function () { return fp.querySelector('input[name=sens]:checked').value; };
     var adapter = function () {
       var o = sens() === 'offre';
+      $('h-espace').textContent = o ? 'Espace entreprises' : 'Espace candidats'; $('h-titre').textContent = o ? 'Publiez votre offre' : 'Publiez votre recherche';
+      $('h-sous').textContent = o ? 'Gratuit et sans compte. Plus elle est détaillée, plus les profils proposés sont justes.' : 'Gratuit et sans compte. Seul votre prénom sera visible.';
+      $('m-suite').textContent = o ? 'Voir les profils disponibles' : 'Voir les offres en ligne'; $('m-suite').href = o ? '/stages/entreprises' : '/stages/candidats'; ici(sens());
       $('l-titre').textContent = o ? 'Titre de l\'offre' : 'Ce que vous cherchez';
       $('p-titre').placeholder = o ? 'Exemple : stagiaire en audit, 4 mois' : 'Exemple : étudiante en audit cherche un stage PFE';
       $('l-nom').textContent = o ? 'Nom du cabinet ou de l\'entreprise' : 'Votre prénom';
@@ -125,7 +137,7 @@
       var r = await api({ action: 'ouvrir', jeton: jeton });
       if (r.erreur) return seul('Annonce introuvable', r.erreur);
       var a = r.annonce, z = el('p', '', 'st-msg'), offre = a.sens === 'offre', enligne = a.statut === 'publiee';
-      var sc = el('div', null, 'scene fine'), sl = el('div', null, 'large'); sl.append(el('h1', a.titre), el('p', STATUT[a.statut], 'etat')); sc.append(sl);
+      var sc = el('div', null, 'scene fine'), sl = el('div', null, 'large'); ici(a.sens); sl.append(el('p', offre ? 'Espace entreprises' : 'Espace candidats', 'nature'), el('h1', a.titre), el('p', STATUT[a.statut], 'etat')); sc.append(sl);
       if (enligne) {
         var ch = el('dl', null, 'chiffres'); [[Math.max(0, Math.ceil((new Date(a.expire_le) - Date.now()) / 864e5)), 'jours restants'], [r.matchs.length, r.matchs.length > 1 ? 'correspondances' : 'correspondance'], [r.contacts || 0, r.contacts > 1 ? 'messages reçus' : 'message reçu']].forEach(function (x) { var d = el('div'); d.append(el('dt', x[1]), el('dd', String(x[0]))); ch.append(d); }); sl.append(ch);
         if (r.contacts) sl.append(el('p', 'Les messages sont dans votre boîte e-mail.', 'note'));

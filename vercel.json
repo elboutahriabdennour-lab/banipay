@@ -60,6 +60,14 @@
       "destination": "/api/stages-page"
     },
     {
+      "source": "/stages/candidats",
+      "destination": "/api/stages-page?espace=candidats"
+    },
+    {
+      "source": "/stages/entreprises",
+      "destination": "/api/stages-page?espace=entreprises"
+    },
+    {
       "source": "/stages/a/:slug",
       "destination": "/api/stages-page?slug=:slug"
     },

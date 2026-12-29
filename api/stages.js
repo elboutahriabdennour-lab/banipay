@@ -80,6 +80,16 @@ const ACTIONS = {
     delete r.annonce.id;
     return [200, r];
   },
+  async retrouver(b, ip) {
+    const email = String(b.email || '').trim();
+    if (!emailOk(email)) return [400, 'Vérifiez votre adresse e-mail.'];
+    const l = (await rpc('stage_retrouver', { p_secret: secret(), p_ip: ip, p_email: email })) || [];
+    if (l.length) {
+      const ok = await envoyer(email, l.length > 1 ? 'Vos annonces sur Tafir' : 'Votre annonce sur Tafir', ['Bonjour,', l.length > 1 ? 'Voici les liens pour gérer vos annonces.' : 'Voici le lien pour gérer « ' + l[0].titre + ' ».'].concat(l.length > 1 ? l.map(function (a) { return a.titre + '\n' + lienGerer(a.jeton); }) : [], ['Gardez ces liens pour vous : ils permettent de modifier ou de supprimer.']), l.length > 1 ? null : ['Ouvrir mon annonce', lienGerer(l[0].jeton)]);
+      if (!ok) return [502, 'L\'e-mail n\'a pas pu être envoyé. Réessayez dans un instant.'];
+    }
+    return [200, { ok: true }]; // même réponse que l'adresse soit connue ou non
+  },
   async modifier(b) {
     const a = ['fermer', 'prolonger', 'supprimer'].indexOf(b.choix) >= 0 ? b.choix : null;
     if (!a) return [400, 'Demande incorrecte.'];
