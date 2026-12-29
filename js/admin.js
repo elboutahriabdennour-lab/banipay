@@ -7,11 +7,11 @@
 
   function e(s) { return escapeHTML(String(s == null ? '' : s)); }
   function nb(n) { return Number(n || 0).toLocaleString('fr-FR'); }
-  function appel(fn) {
+  function appel(fn, corps) {
     return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + sb.token, 'Content-Type': 'application/json' },
-      body: '{}'
+      body: JSON.stringify(corps || {})
     });
   }
 
@@ -46,6 +46,44 @@
     return h;
   }
 
+  // ── Stages et emplois : activation, relecture des offres, texte LinkedIn prêt à copier ──
+  async function stagesApi(corps) {
+    try {
+      var r = await fetch('/api/stages', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sb.token }, body: JSON.stringify(corps) });
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(d.erreur || 'Action impossible');
+      showToast('✅ C’est fait', 'success');
+    } catch (x) { showToast('❌ ' + x.message, 'error'); }
+    renderStages();
+  }
+  function postLinkedIn(a) {
+    return (a.type === 'stage' ? 'Offre de stage' : 'Offre d’emploi') + ' : ' + a.titre + '\n\nEntreprise : ' + a.nom + '\nVille : ' + a.ville + '\nMétier : ' + a.metier + (a.niveau ? '\nNiveau : Bac+' + a.niveau + ' minimum' : '') + (a.duree ? '\nDurée ou contrat : ' + a.duree : '') + '\n\nPour répondre, le lien est en premier commentaire. 👇\n\n#Comptabilité #Maroc #' + (a.type === 'stage' ? 'Stage' : 'Emploi');
+  }
+  async function renderStages() {
+    var z = document.getElementById('ad-stages'); if (!z) return;
+    var d = null;
+    try { var r = await appel('stage_admin_liste'); if (r.ok) d = await r.json(); } catch (x) {}
+    if (!d) { z.innerHTML = '<div class="cx-bloc"><h3>Stages et emplois</h3><div class="cx-note">Pas encore installé : lancez le SQL 071 dans Supabase, puis revenez ici.</div></div>'; return; }
+    var h = '<div class="cx-bloc"><h3>Stages et emplois</h3>';
+    if (!d.actif) h += '<div class="cx-note">Dernière étape : activez la plateforme. À refaire seulement si vous changez la clé Resend.</div><button class="ad-maj" data-st="activer">Activer la plateforme</button>';
+    h += '<div class="ad-ligne"><span>Offres en ligne</span><b>' + nb(d.offres) + '</b></div><div class="ad-ligne"><span>Recherches en ligne</span><b>' + nb(d.demandes) + '</b></div><div class="ad-ligne"><span>Prises de contact</span><b>' + nb(d.contacts) + '</b></div>';
+    d.annonces.forEach(function (a, i) {
+      h += '<div style="border-top:1px solid #DDE3DA;padding:12px 0;margin-top:8px"><b>' + e(a.titre) + '</b><div class="cx-note">' + (a.sens === 'offre' ? 'Offre' : 'Recherche') + ', ' + e(a.type) + ', ' + e(a.nom) + ', ' + e(a.ville) + ', ' + e(a.email) + '<br>' + nb(a.matchs) + ' correspondance(s), ' + nb(a.contacts) + ' contact(s)</div>' +
+        (a.statut === 'a_valider' ? '<div style="white-space:pre-line;font-size:13px;margin:8px 0">' + e(a.description) + '</div><button class="ad-maj" data-st="publier" data-i="' + i + '">Publier</button> <button class="ad-maj" data-st="refuser" data-i="' + i + '">Refuser</button>'
+          : (a.sens === 'offre' ? '<button class="ad-maj" data-st="post" data-i="' + i + '">Copier le post LinkedIn</button> <button class="ad-maj" data-st="lien" data-i="' + i + '">Copier le lien</button> ' : '') + '<button class="ad-maj" data-st="refuser" data-i="' + i + '">Retirer</button>') + '</div>';
+    });
+    z.innerHTML = h + '</div>';
+    z.querySelectorAll('[data-st]').forEach(function (b) {
+      b.onclick = function () {
+        var a = d.annonces[b.dataset.i], q = b.dataset.st;
+        if (q === 'activer') return stagesApi({ action: 'activer' });
+        if (q === 'post' || q === 'lien') { navigator.clipboard.writeText(q === 'post' ? postLinkedIn(a) : 'https://tafir.fr/stages/a/' + a.slug).then(function () { showToast('✅ Copié', 'success'); }); return; }
+        if (q === 'refuser' && !confirm('Retirer cette annonce ? Son auteur sera prévenu par e-mail.')) return;
+        stagesApi({ action: 'moderer', id: a.id, choix: q });
+      };
+    });
+  }
+
   window.renderAdmin = async function () {
     var box = document.getElementById('ad-contenu'); if (!box) return;
     if (!window._estAdmin) { box.innerHTML = '<div class="cx-bloc"><div class="cx-vide">Cet écran est réservé à l’administrateur.</div></div>'; return; }
@@ -77,7 +115,8 @@
          liste(i, [['odoo', 'Odoo'], ['sage', 'Sage'], ['sap', 'SAP'], ['d365', 'Dynamics 365'], ['autre', 'Autre']]) +
          '<div class="cx-note" style="margin-top:8px">Seulement les personnes ayant demandé à être prévenues.</div></div>';
     h += '<button class="ad-maj" onclick="renderAdmin()">Actualiser</button>';
-    box.innerHTML = h;
+    box.innerHTML = '<div id="ad-stages"></div>' + h;
+    renderStages();
   };
 
   if (typeof enregistrerModule === 'function') {

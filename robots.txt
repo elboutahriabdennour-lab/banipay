@@ -65,3 +65,4 @@ Disallow: /api/
 
 Sitemap: https://tafir.fr/sitemap.xml
 # Résumé du site pour les assistants IA : https://tafir.fr/llms.txt
+Sitemap: https://tafir.fr/sitemap-stages.xml

@@ -39,12 +39,33 @@
       "source": "/index.html",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/stages-comptabilite-maroc.html",
+      "destination": "/stages",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/comptables",
       "destination": "/comptables.html"
+    },
+    {
+      "source": "/stages",
+      "destination": "/api/stages-page"
+    },
+    {
+      "source": "/stages/",
+      "destination": "/api/stages-page"
+    },
+    {
+      "source": "/stages/a/:slug",
+      "destination": "/api/stages-page?slug=:slug"
+    },
+    {
+      "source": "/sitemap-stages.xml",
+      "destination": "/api/stages-page?plan=1"
     }
   ]
 }

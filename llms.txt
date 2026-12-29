@@ -57,4 +57,4 @@ Site : https://tafir.fr
 - [Calculateur de seuil de rentabilité (point mort)](https://tafir.fr/outils/seuil-de-rentabilite-calculateur.html): Calculez votre seuil de rentabilité : le chiffre d'affaires minimum pour couvrir vos charges fixes. Gratuit, sans inscription.
 
 ## Stages
-- [Stages en comptabilité au Maroc : publier ou trouver une offre](https://tafir.fr/stages-comptabilite-maroc.html): Cabinets comptables au Maroc : faites passer votre offre de stage gratuitement. Étudiants en comptabilité : les offres, et comment bien préparer sa candidature.
+- [Stages et emplois en comptabilité, finance et audit au Maroc](https://tafir.fr/stages): plateforme gratuite, sans compte, qui rapproche offres et candidats.

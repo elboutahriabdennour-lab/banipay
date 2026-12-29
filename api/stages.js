@@ -1,0 +1,126 @@
+// Tafir — api/stages.js : actions de la plateforme « Stages et emplois » (publier, gérer, contacter, modérer).
+// Les adresses e-mail ne sortent jamais d'ici : elles servent uniquement à envoyer les messages (Resend).
+// Le secret partagé avec la base est dérivé de RESEND_API_KEY ; seule son empreinte est enregistrée en base (bouton « Activer » de l'administration).
+const crypto = require('crypto');
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://samojsvlfcrhdpspngsp.supabase.co';
+// Clé publique « anon » : déjà visible dans le site, ce n'est pas un secret.
+const SUPABASE_ANON = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhbW9qc3ZsZmNyaGRwc3BuZ3NwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyODEwNTgsImV4cCI6MjA5Nzg1NzA1OH0.ulmUmEysD4BYZDFAtWADteuw6UUKwFCkD9ebLxoZS9w';
+const SITE = 'https://tafir.fr';
+const EXPEDITEUR = 'Tafir Stages et emplois <stages@tafir.fr>', CONTACT = 'contact@tafir.fr';
+const METIERS = ['Comptabilité', 'Audit', 'Finance', 'Contrôle de gestion', 'Fiscalité', 'Paie et social', 'Trésorerie', 'Droit des affaires', 'Assistanat de gestion'];
+const VILLES = ['Agadir', 'Al Hoceïma', 'Béni Mellal', 'Berrechid', 'Casablanca', 'El Jadida', 'Essaouira', 'Fès', 'Kénitra', 'Khouribga', 'Laâyoune', 'Larache', 'Marrakech', 'Meknès', 'Mohammedia', 'Nador', 'Oujda', 'Rabat', 'Safi', 'Salé', 'Settat', 'Tanger', 'Témara', 'Tétouan', 'Tout le Maroc', 'Télétravail'];
+// « casablanca » ou « Fes » deviennent « Casablanca » et « Fès », pour des filtres propres.
+function sansAccent(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function ville(t) { const x = ligne(t, 50); return VILLES.find(function (v) { return sansAccent(v) === sansAccent(x); }) || x.charAt(0).toUpperCase() + x.slice(1); }
+
+function secret() { return crypto.createHmac('sha256', process.env.RESEND_API_KEY).update('tafir-stages-v1').digest('hex'); }
+function empreinte(s) { return crypto.createHash('sha256').update(s).digest('hex'); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function ligne(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max); }
+function bloc(s, max) { return String(s == null ? '' : s).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f<>]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max); }
+function emailOk(e) { return typeof e === 'string' && e.length <= 160 && /^[^\s@<>",;]+@[^\s@<>",;]+\.[A-Za-z]{2,}$/.test(e); }
+// Une annonce publique ne doit contenir ni adresse, ni téléphone, ni lien : on passe par le bouton « Contacter ».
+function coordonnees(t) { return /[^\s@]+@[^\s@]+\.[a-z]{2,}|https?:\/\/|www\.|wa\.me|(?:\+|00)?\d(?:[\s.\-]?\d){8,}/i.test(t); }
+
+async function rpc(nom, args, jeton) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + nom, { method: 'POST', headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + (jeton || SUPABASE_ANON), 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
+  const d = await r.json().catch(function () { return null; });
+  if (!r.ok) { const e = new Error((d && d.message) || 'base'); e.statut = r.status; throw e; }
+  return d;
+}
+async function envoyer(a, sujet, lignes, bouton, reponse) {
+  const texte = lignes.join('\n\n') + (bouton ? '\n\n' + bouton[0] + ' : ' + bouton[1] : '') + '\n\nTafir, stages et emplois en comptabilité, finance et audit';
+  const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#14241F;max-width:560px">' +
+    lignes.map(function (l) { return '<p style="margin:0 0 14px;white-space:pre-line">' + esc(l) + '</p>'; }).join('') +
+    (bouton ? '<p style="margin:18px 0"><a href="' + esc(bouton[1]) + '" style="background:#1B5E4B;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;display:inline-block;font-weight:bold">' + esc(bouton[0]) + '</a></p>' : '') +
+    '<p style="margin:22px 0 0;font-size:12px;color:#5B6B64">Tafir, stages et emplois en comptabilité, finance et audit. Si ce message ne vous concerne pas, ignorez-le.</p></div>';
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: EXPEDITEUR, to: [a], reply_to: reponse || CONTACT, subject: ligne(sujet, 150), text: texte, html: html }) });
+  return r.ok;
+}
+function lienGerer(j) { return SITE + '/stages/gerer.html#' + j; }
+async function alerter(id) {
+  try {
+    const l = (await rpc('stage_alertes', { p_secret: secret(), p_id: id })) || [];
+    for (const p of l) await envoyer(p.email, 'Une nouvelle annonce correspond à la vôtre', ['Bonjour,', 'Une annonce qui correspond à « ' + p.titre + ' » vient d\'être publiée.', 'Vous pouvez la voir et prendre contact depuis votre espace. Si vous avez déjà trouvé, fermez votre annonce au même endroit : vous ne recevrez plus d\'alerte.'], ['Voir les annonces qui correspondent', lienGerer(p.jeton)]);
+  } catch (e) { console.error('stages alertes', e.message); }
+}
+
+const ACTIONS = {
+  async publier(b, ip) {
+    const sens = b.sens === 'offre' ? 'offre' : b.sens === 'demande' ? 'demande' : null, type = b.type === 'emploi' ? 'emploi' : b.type === 'stage' ? 'stage' : null;
+    const p = { sens: sens, type: type, titre: ligne(b.titre, 90), nom: ligne(b.nom, 80), ville: ville(b.ville), metier: METIERS.indexOf(b.metier) >= 0 ? b.metier : null, niveau: [0, 2, 3, 5].indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: /^\d{4}-\d{2}-\d{2}$/.test(b.debut || '') ? b.debut : '', description: bloc(b.description, 1500), email: String(b.email || '').trim() };
+    if (!sens || !type || !p.metier || p.titre.length < 5 || p.nom.length < 2 || p.ville.length < 2) return [400, 'Complétez tous les champs demandés.'];
+    if (p.description.length < 30) return [400, 'Décrivez votre annonce en une ou deux phrases (30 caractères minimum).'];
+    if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
+    if (b.accord !== true) return [400, 'Cochez la case d\'accord pour publier.'];
+    if (coordonnees([p.titre, p.nom, p.duree, p.description].join(' '))) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
+    const r = await rpc('stage_creer', { p_secret: secret(), p_ip: ip, p: p });
+    const ok = await envoyer(r.email, 'Confirmez votre annonce', ['Bonjour,', 'Vous avez préparé cette annonce sur Tafir : « ' + r.titre + ' ».', 'Cliquez sur le bouton pour la confirmer. Gardez cet e-mail : le même lien permet de voir les annonces qui correspondent, de prolonger ou de supprimer la vôtre.', 'Si vous n\'êtes pas à l\'origine de cette annonce, ne faites rien. Elle ne sera pas publiée.'], ['Confirmer mon annonce', lienGerer(r.jeton)]);
+    return ok ? [200, { ok: true }] : [502, 'L\'e-mail de confirmation n\'a pas pu être envoyé. Réessayez dans un instant.'];
+  },
+  async ouvrir(b) {
+    const r = await rpc('stage_ouvrir', { p_secret: secret(), p_jeton: String(b.jeton || '') });
+    if (!r) return [404, 'Ce lien n\'est plus valable.'];
+    if (r.neuf && r.annonce.sens === 'offre') await envoyer(CONTACT, 'Offre à relire : ' + r.annonce.titre, ['Une nouvelle offre attend votre validation.', r.annonce.nom + ', ' + r.annonce.ville], ['Ouvrir l\'administration', SITE + '/app.html']).catch(function () {});
+    if (r.neuf && r.annonce.sens === 'demande') await alerter(r.annonce.id);
+    delete r.annonce.id;
+    return [200, r];
+  },
+  async modifier(b) {
+    const a = ['fermer', 'prolonger', 'supprimer'].indexOf(b.choix) >= 0 ? b.choix : null;
+    if (!a) return [400, 'Demande incorrecte.'];
+    const r = await rpc('stage_modifier', { p_secret: secret(), p_jeton: String(b.jeton || ''), p_action: a });
+    return r ? [200, { statut: r }] : [404, 'Ce lien n\'est plus valable.'];
+  },
+  async contacter(b, ip) {
+    const nom = ligne(b.nom, 80), email = String(b.email || '').trim(), message = bloc(b.message, 1200);
+    if (nom.length < 2 || message.length < 20) return [400, 'Écrivez votre nom et un message d\'au moins 20 caractères.'];
+    if (!emailOk(email)) return [400, 'Vérifiez votre adresse e-mail.'];
+    if (b.accord !== true) return [400, 'Cochez la case d\'accord pour envoyer.'];
+    const r = await rpc('stage_contacter', { p_secret: secret(), p_ip: ip, p_slug: String(b.slug || ''), p_nom: nom, p_email: email, p_message: message });
+    if (!r) return [404, 'Cette annonce n\'est plus en ligne.'];
+    const ok = await envoyer(r.email, 'Réponse à votre annonce « ' + r.titre + ' »', ['Bonjour,', nom + ' répond à votre annonce « ' + r.titre + ' » :', message, 'Répondez directement à cet e-mail : votre réponse ira à ' + email + '.', 'Prudence : ne versez jamais d\'argent pour un stage ou un emploi.'], ['Gérer mon annonce', lienGerer(r.jeton)], email);
+    return ok ? [200, { ok: true }] : [502, 'Le message n\'a pas pu être envoyé. Réessayez dans un instant.'];
+  },
+  async activer(b, ip, jeton) {
+    if (!jeton) return [401, 'Connexion requise.'];
+    await rpc('stage_definir_secret', { p_hash: empreinte(secret()) }, jeton);
+    return [200, { ok: true }];
+  },
+  async moderer(b, ip, jeton) {
+    if (!jeton) return [401, 'Connexion requise.'];
+    const a = b.choix === 'publier' ? 'publier' : b.choix === 'refuser' ? 'refuser' : null;
+    if (!a) return [400, 'Demande incorrecte.'];
+    const r = await rpc('stage_admin_moderer', { p_id: b.id, p_action: a }, jeton);
+    if (!r) return [404, 'Annonce introuvable ou déjà traitée.'];
+    if (a === 'publier') {
+      await envoyer(r.email, 'Votre offre est en ligne', ['Bonjour,', 'Votre offre « ' + r.titre + ' » est publiée pour 45 jours.', 'Depuis votre espace, vous pouvez la partager, voir les profils qui correspondent et la fermer quand la place est prise.'], ['Ouvrir mon espace', lienGerer(r.jeton)]).catch(function () {});
+      await alerter(r.id);
+    } else {
+      await envoyer(r.email, 'Votre annonce n\'a pas été publiée', ['Bonjour,', 'Votre annonce « ' + r.titre + ' » n\'est pas en ligne, car elle ne correspond pas à nos règles de publication.', 'Répondez à cet e-mail si vous pensez qu\'il s\'agit d\'une erreur.']).catch(function () {});
+    }
+    return [200, { ok: true }];
+  }
+};
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ erreur: 'Méthode non autorisée.' }); }
+  if (!process.env.RESEND_API_KEY) return res.status(503).json({ erreur: 'Le service n\'est pas encore ouvert.' });
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
+  if (!b || typeof b !== 'object' || !Object.prototype.hasOwnProperty.call(ACTIONS, b.action)) return res.status(400).json({ erreur: 'Demande incorrecte.' });
+  if (b.site) return res.status(200).json({ ok: true }); // champ piège invisible : rempli seulement par des robots
+  const ip = empreinte(secret() + String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0]).slice(0, 24);
+  const jeton = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  try {
+    const r = await ACTIONS[b.action](b, ip, jeton);
+    return res.status(r[0]).json(typeof r[1] === 'string' ? { erreur: r[1] } : r[1]);
+  } catch (e) {
+    if (/trop/.test(e.message)) return res.status(429).json({ erreur: 'Vous avez déjà envoyé plusieurs demandes, ou la limite du jour est atteinte. Réessayez demain.' });
+    if (/acces_refuse|permission denied|JWT/i.test(e.message) && jeton) return res.status(403).json({ erreur: 'Réservé à l\'administrateur.' });
+    if (e.statut === 404 || /acces_refuse/.test(e.message)) return res.status(503).json({ erreur: 'Le service n\'est pas encore ouvert. Revenez bientôt.' });
+    console.error('stages', b.action, e.message);
+    return res.status(500).json({ erreur: 'Un problème est survenu. Réessayez dans un instant.' });
+  }
+};
