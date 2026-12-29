@@ -51,6 +51,15 @@ async function envoyer(a, sujet, lignes, bouton, reponse) {
   return r.ok;
 }
 function lienGerer(j) { return SITE + '/stages/gerer.html#' + j; }
+function lienAlertes(j) { return SITE + '/stages/alertes.html#' + j; }
+function inscription(sens, b, source) { return { sens: sens, email: String(b.email || '').trim(), nom: ligne(b.nom, 80), tel: ligne(b.tel, 30), ville: b.ville ? ville(b.ville) : '', metier: METIERS.indexOf(b.metier) >= 0 ? b.metier : '', infos: b.infos === true, source: source }; }
+// Personnes inscrites aux alertes (base de contacts).
+async function prevenirAbonnes(id, a) {
+  try {
+    const l = (await rpc('stage_abonnes', { p_secret: secret(), p_id: id })) || [];
+    for (const p of l) await envoyer(p.email, (a.sens === 'offre' ? 'Nouvelle offre : ' : 'Nouveau profil : ') + a.titre, ['Bonjour,', a.sens === 'offre' ? 'Une offre vient de paraître dans votre recherche.' : 'Un candidat vient de publier sa recherche.', a.titre + '\n' + [a.nom, a.ville, a.metier].filter(Boolean).join(', '), 'Vous recevez ce message car vous avez demandé ces alertes. Pour les arrêter : ' + lienAlertes(p.jeton)], ['Voir l\'annonce', SITE + '/stages/a/' + a.slug]);
+  } catch (e) { console.error('stages abonnes', e.message); }
+}
 async function alerter(id) {
   try {
     const l = (await rpc('stage_alertes', { p_secret: secret(), p_id: id })) || [];
@@ -70,15 +79,32 @@ const ACTIONS = {
     if ([p.titre, p.nom, p.duree, p.description, p.details.remuneration, p.details.profil, p.details.apropos, p.details.formation].some(function (t) { return t && coordonnees(t); })) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
     const r = await rpc('stage_creer', { p_secret: secret(), p_ip: ip, p: p });
     const ok = await envoyer(r.email, 'Confirmez votre annonce', ['Bonjour,', 'Vous avez préparé cette annonce sur Tafir : « ' + r.titre + ' ».', 'Cliquez sur le bouton pour la confirmer. Gardez cet e-mail : le même lien permet de voir les annonces qui correspondent, de prolonger ou de supprimer la vôtre.', 'Si vous n\'êtes pas à l\'origine de cette annonce, ne faites rien. Elle ne sera pas publiée.'], ['Confirmer mon annonce', lienGerer(r.jeton)]);
+    if (b.infos === true) await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: inscription(sens === 'offre' ? 'entreprise' : 'candidat', b, 'annonce') }).catch(function (e) { console.error('stages base', e.message); });
     return ok ? [200, { ok: true }] : [502, 'L\'e-mail de confirmation n\'a pas pu être envoyé. Réessayez dans un instant.'];
   },
   async ouvrir(b) {
     const r = await rpc('stage_ouvrir', { p_secret: secret(), p_jeton: String(b.jeton || '') });
     if (!r) return [404, 'Ce lien n\'est plus valable.'];
     if (r.neuf && r.annonce.sens === 'offre') await envoyer(CONTACT, 'Offre à relire : ' + r.annonce.titre, ['Une nouvelle offre attend votre validation.', r.annonce.nom + ', ' + r.annonce.ville], ['Ouvrir l\'administration', SITE + '/app.html']).catch(function () {});
-    if (r.neuf && r.annonce.sens === 'demande') await alerter(r.annonce.id);
+    if (r.neuf) await rpc('stage_base_annonce', { p_secret: secret(), p_jeton: String(b.jeton) }).catch(function () {});
+    if (r.neuf && r.annonce.sens === 'demande') { await alerter(r.annonce.id); await prevenirAbonnes(r.annonce.id, r.annonce); }
     delete r.annonce.id;
     return [200, r];
+  },
+  async inscrire(b, ip) {
+    const sens = b.sens === 'entreprise' ? 'entreprise' : b.sens === 'candidat' ? 'candidat' : null, p = inscription(sens, b, 'alerte');
+    if (!sens || p.nom.length < 2) return [400, sens === 'entreprise' ? 'Indiquez le nom de votre structure.' : 'Indiquez votre prénom.'];
+    if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
+    if (b.accord !== true) return [400, 'Cochez la première case pour recevoir les alertes.'];
+    const r = await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: p });
+    const ok = r.deja ? await envoyer(p.email, 'Vos alertes sont déjà actives', ['Bonjour,', 'Cette adresse reçoit déjà les alertes de Tafir Emploi.', 'Le bouton permet de les voir ou de les arrêter.'], ['Gérer mes alertes', lienAlertes(r.jeton)])
+      : await envoyer(p.email, 'Activez vos alertes', ['Bonjour,', 'Vous avez demandé à recevoir les alertes de Tafir Emploi : ' + (p.metier || 'tous les métiers') + ', ' + (p.ville || 'toutes les villes') + '.', 'Cliquez sur le bouton pour les activer. Le même lien permet de les arrêter et d\'effacer vos informations.', 'Si vous n\'avez rien demandé, ne faites rien.'], ['Activer mes alertes', lienAlertes(r.jeton)]);
+    return ok ? [200, { ok: true }] : [502, 'L\'e-mail n\'a pas pu être envoyé. Réessayez dans un instant.'];
+  },
+  async inscription(b) {
+    const c = ['voir', 'infos_oui', 'infos_non', 'effacer'].indexOf(b.choix) >= 0 ? b.choix : 'voir';
+    const r = await rpc('stage_inscription', { p_secret: secret(), p_jeton: String(b.jeton || ''), p_choix: c });
+    return r ? [200, r] : [404, 'Ce lien n\'est plus valable.'];
   },
   async retrouver(b, ip) {
     const email = String(b.email || '').trim();
@@ -120,6 +146,8 @@ const ACTIONS = {
     if (a === 'publier') {
       await envoyer(r.email, 'Votre offre est en ligne', ['Bonjour,', 'Votre offre « ' + r.titre + ' » est publiée pour 45 jours.', 'Depuis votre espace, vous pouvez la partager, voir les profils qui correspondent et la fermer quand la place est prise.'], ['Ouvrir mon espace', lienGerer(r.jeton)]).catch(function () {});
       await alerter(r.id);
+      const d = await rpc('stages_detail', { p_slug: r.slug }).catch(function () { return null; });
+      if (d) await prevenirAbonnes(r.id, d);
     } else {
       await envoyer(r.email, 'Votre annonce n\'a pas été publiée', ['Bonjour,', 'Votre annonce « ' + r.titre + ' » n\'est pas en ligne, car elle ne correspond pas à nos règles de publication.', 'Répondez à cet e-mail si vous pensez qu\'il s\'agit d\'une erreur.']).catch(function () {});
     }

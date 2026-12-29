@@ -56,6 +56,12 @@
     } catch (x) { showToast('❌ ' + x.message, 'error'); }
     renderStages();
   }
+  function telechargerBase(l) {
+    if (!l.length) { showToast('Aucun contact pour l’instant', 'info'); return; }
+    var c = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var t = [['Type', 'Nom', 'E-mail', 'Téléphone', 'Ville', 'Métier', 'Accepte les nouveautés', 'Origine', 'Accord confirmé le', 'Lien de désinscription']].concat(l.map(function (x) { return [x.sens, x.nom, x.email, x.tel, x.ville, x.metier, x.infos ? 'oui' : 'non', x.source, (x.confirme_le || '').slice(0, 10), 'https://tafir.fr/stages/alertes.html#' + x.jeton]; })).map(function (r) { return r.map(c).join(';'); }).join('\r\n');
+    var u = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a'); a.href = u; a.download = 'contacts-tafir-emploi.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+  }
   function detailsTexte(a) {
     var d = a.details || {};
     return [['Rémunération', d.remuneration], ['Lieu de travail', d.mode], ['Expérience', d.experience], ['Postes', d.places], ['Compétences', (d.competences || []).join(', ')], ['Langues', (d.langues || []).join(', ')]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' : ' + x[1]; }).join('\n');
@@ -77,10 +83,15 @@
         (a.statut === 'a_valider' ? '<div style="white-space:pre-line;font-size:13px;margin:8px 0">' + e([a.description, detailsTexte(a), (a.details || {}).profil && 'Profil : ' + a.details.profil, (a.details || {}).apropos && 'À propos : ' + a.details.apropos].filter(Boolean).join('\n\n')) + '</div><button class="ad-maj" data-st="publier" data-i="' + i + '">Publier</button> <button class="ad-maj" data-st="refuser" data-i="' + i + '">Refuser</button>'
           : (a.sens === 'offre' ? '<button class="ad-maj" data-st="post" data-i="' + i + '">Copier le post LinkedIn</button> <button class="ad-maj" data-st="lien" data-i="' + i + '">Copier le lien</button> ' : '') + '<button class="ad-maj" data-st="refuser" data-i="' + i + '">Retirer</button>') + '</div>';
     });
+    var base = null;
+    try { var rb = await appel('stage_base_liste'); if (rb.ok) base = await rb.json(); } catch (x) {}
+    var nbs = function (s) { return nb((base || []).filter(function (c) { return c.sens === s; }).length); };
+    h += '</div><div class="cx-bloc"><h3>Base de contacts</h3>' + (base ? '<div class="ad-ligne"><span>Entreprises et cabinets</span><b>' + nbs('entreprise') + '</b></div><div class="ad-ligne"><span>Candidats</span><b>' + nbs('candidat') + '</b></div><div class="ad-ligne"><span>Acceptent vos nouveautés</span><b>' + nb(base.filter(function (c) { return c.infos; }).length) + '</b></div><div class="cx-note">Seules les personnes qui ont donné leur accord et confirmé leur e-mail sont ici. Pour une campagne, écrivez uniquement à celles qui acceptent les nouveautés, et téléchargez la liste à nouveau avant chaque envoi : certaines se désinscrivent.</div><button class="ad-maj" data-st="csv-infos">Télécharger la liste pour une campagne</button> <button class="ad-maj" data-st="csv">Télécharger toute la base</button>' : '<div class="cx-note">Lancez le SQL 074 dans Supabase, puis revenez ici.</div>');
     z.innerHTML = h + '</div>';
     z.querySelectorAll('[data-st]').forEach(function (b) {
       b.onclick = function () {
         var a = d.annonces[b.dataset.i], q = b.dataset.st;
+        if (q === 'csv' || q === 'csv-infos') return telechargerBase(base.filter(function (c) { return q === 'csv' || c.infos; }));
         if (q === 'activer') return stagesApi({ action: 'activer' });
         if (q === 'post' || q === 'lien') { navigator.clipboard.writeText(q === 'post' ? postLinkedIn(a) : 'https://tafir.fr/stages/a/' + a.slug).then(function () { showToast('✅ Copié', 'success'); }); return; }
         if (q === 'refuser' && !confirm('Retirer cette annonce ? Son auteur sera prévenu par e-mail.')) return;

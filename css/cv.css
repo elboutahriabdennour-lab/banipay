@@ -1,0 +1,22 @@
+/* Atelier de CV */
+.atelier{padding-top:44px;padding-bottom:10px;scroll-margin-top:10px}.atelier>div>p{max-width:62ch}
+.cv-metiers{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:22px}
+.cv-metiers button{display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 4px;border:0;border-radius:18px;background:none;font:650 16px/1.2 'Gabarito','Inter',sans-serif;color:var(--encre);cursor:pointer}.cv-metiers button:hover{background:var(--papier)}.cv-metiers .tuile{width:78px;height:78px;transition:transform .35s}.cv-metiers .tuile .i{width:34px;height:34px;transition:transform .35s}.cv-metiers button:hover .tuile{transform:rotate(45deg)}.cv-metiers button:hover .i{transform:rotate(-45deg)}
+.cv-liste{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px}
+.cv-liste button{flex:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 18px 4px 8px;border:2px solid var(--ligne);border-radius:16px;background:#fff;font:700 17px/1.2 'Gabarito','Inter',sans-serif;color:var(--encre);cursor:pointer}.cv-liste .tuile{width:40px;height:40px}.cv-liste .tuile .i{width:18px;height:18px}.cv-liste [aria-pressed=true]{border-color:var(--cobalt);background:var(--clair)}.cv-liste .plus{padding:4px 18px;border-style:dashed;border-color:#AEB8DE;color:var(--cobalt)}
+.cv-grille{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:44px;align-items:start;margin-top:14px}
+.cv-vues{display:none}.cv-saisie details{border:0;border-radius:18px;background:var(--papier);margin-bottom:12px;padding:0 20px}.cv-saisie details:first-of-type{border:0}.cv-saisie summary{font:750 21px/1.2 'Gabarito','Inter',sans-serif;padding:18px 0}.cv-saisie details>div{padding-bottom:22px}.cv-saisie label{margin-top:14px}
+.cv-saisie .st-aide{margin:6px 0}
+.cv-bloc{background:#fff;border-radius:14px;padding:4px 18px 18px;margin-bottom:12px}.cv-bloc .actions,.cv-ligne{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.petit-b{min-height:42px;padding:0 14px;border:1px solid #AEB8DE;border-radius:10px;background:#fff;font:600 15px 'Inter',sans-serif;color:var(--encre);cursor:pointer}.petit-b:hover{border-color:var(--cobalt);background:var(--clair)}.petit-b.r{color:var(--rouge)}
+.idees{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.idees button{text-align:left;padding:9px 13px;border:0;border-radius:10px;background:#FFE9B8;font:500 14.5px/1.4 'Inter',sans-serif;color:var(--encre);cursor:pointer}.idees button::before{content:"+ ";font-weight:800}.idees button:hover{background:#FFDB8A}.idees.large-i{flex-direction:row;flex-wrap:wrap}
+.cv-rendu{position:sticky;top:16px}.cv-page{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--ligne);margin-bottom:14px}.cv-page text{font-kerning:none;font-variant-ligatures:none;white-space:pre}
+.cv-style{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:14px}.cv-style .seg{background:var(--clair)}
+.pastilles{display:flex;gap:7px}.pastilles button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #AEB8DE;cursor:pointer;padding:0}.pastilles [aria-pressed=true]{box-shadow:0 0 0 3px var(--encre)}
+.cv-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.cv-actions .b{padding:0 14px}
+.cv-suite{background:var(--menthe);border-radius:20px;padding:22px 24px;margin-top:20px}.cv-suite h3{font:750 22px/1.2 'Gabarito','Inter',sans-serif;margin:0 0 6px}.cv-suite p{margin:0 0 14px}
+.cv-bas{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.cv-photo{display:flex;align-items:center;gap:14px;margin-top:14px}.cv-photo img{width:72px;height:72px;border-radius:12px;object-fit:cover}
+@media(max-width:899px){.cv-metiers{grid-template-columns:repeat(3,minmax(0,1fr))}.cv-grille{grid-template-columns:minmax(0,1fr);gap:16px}.cv-rendu{position:static}
+.cv-vues{display:flex;position:sticky;top:8px;z-index:5;box-shadow:0 0 0 6px #fff}.cv-vues button{flex:1}.cv-grille[data-vue=saisie] .cv-rendu,.cv-grille[data-vue=rendu] .cv-saisie{display:none}}
+@media(max-width:639px){.cv-metiers .tuile{width:66px;height:66px}.cv-saisie details{padding:0 14px}.cv-bloc{padding:2px 12px 14px}}

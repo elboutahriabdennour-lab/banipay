@@ -44,6 +44,31 @@
       "source": "/stages-comptabilite-maroc.html",
       "destination": "/stages",
       "permanent": true
+    },
+    {
+      "source": "/cv",
+      "destination": "/stages/cv.html",
+      "permanent": false
+    },
+    {
+      "source": "/emploi",
+      "destination": "/stages",
+      "permanent": false
+    },
+    {
+      "source": "/emplois",
+      "destination": "/stages",
+      "permanent": false
+    },
+    {
+      "source": "/candidats",
+      "destination": "/stages/candidats",
+      "permanent": false
+    },
+    {
+      "source": "/entreprises",
+      "destination": "/stages/entreprises",
+      "permanent": false
     }
   ],
   "rewrites": [

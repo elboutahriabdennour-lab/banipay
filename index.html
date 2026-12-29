@@ -27,7 +27,7 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
 <meta name="twitter:title" content="Tafir : devis et factures pour les entreprises marocaines">
 <meta name="twitter:image" content="https://tafir.fr/og-image.jpg">
 <link rel="stylesheet" href="/css/fonts.css?v=1">
-<link rel="stylesheet" href="css/accueil.css?v=1">
+<link rel="stylesheet" href="css/accueil.css?v=2">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -140,6 +140,7 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
+<nav class="deux-tafir" aria-label="Les deux parties de Tafir"><div><a href="/" aria-current="true">Factures et comptabilité</a><a class="neuf" href="/stages">Stages et emplois</a></div></nav>
 
 <header class="entete">
   <div class="in">
@@ -193,6 +194,15 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
     <div class="pt"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><div><b>Vos données séparées</b><span>Chaque entreprise ne voit que ses documents.</span></div></div>
     <div class="pt"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><div><b>Accès comptable inclus</b><span>Il consulte et exporte, sans ressaisie.</span></div></div>
   </div>
+</section>
+
+<section class="emploi" id="emploi">
+  <div class="in"><div class="txt">
+    <h2>Stages et emplois en comptabilité</h2>
+    <p>L'autre partie de Tafir : des offres et des profils en comptabilité, finance et audit au Maroc, et un outil gratuit pour créer son CV.</p>
+    <div class="liens-e"><a href="/stages/candidats">Je cherche</a><a href="/stages/entreprises">Je recrute</a><a href="/stages/cv.html">Créer mon CV</a></div>
+  </div></div>
+  <img src="/stages/mosaique.svg?v=1" alt="" width="500" height="500" loading="lazy">
 </section>
 
 <section class="section" id="etapes">
@@ -309,6 +319,7 @@ if(/(^|[#&])(access_token|error_code)=/.test(location.hash))location.replace('/a
       <a href="app.html">Se connecter</a>
       <a href="faq.html">Questions fréquentes</a>
       <a href="/stages">Stages et emplois</a>
+      <a href="/stages/cv.html">Créer un CV</a>
       <a href="ressources/">Guides de facturation</a>
       <a href="actualites/facturation-electronique-maroc.html">Facture électronique</a>
       <a href="ressources/mentions-obligatoires-facture-maroc.html">Mentions d'une facture</a>
