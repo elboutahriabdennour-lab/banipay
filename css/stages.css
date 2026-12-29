@@ -225,3 +225,7 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:1}h2{font-weight:750;letter
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:350px){.haut{padding-left:12px;padding-right:12px}.haut nav{gap:9px;font-size:13px}.haut .logo{font-size:18px}.logo i{margin-left:4px;padding:1px 6px 2px}}
+
+.signaler{margin:28px 0 0;font-size:15px}.signaler a{display:inline-flex;align-items:center;min-height:44px;color:var(--rouge)}
+.scene:not(.entr):not(.cv) .nature{color:#FFC857!important}
+.pont{background:var(--clair);border-radius:20px;padding:24px 26px}.pont p{margin:0 0 14px}

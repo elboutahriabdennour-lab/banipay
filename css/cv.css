@@ -33,5 +33,6 @@
 .cv-offres{background:#FFE08A;border-radius:20px;padding:22px 24px;margin-top:20px}.cv-offres h3{font:750 22px/1.2 'Gabarito','Inter',sans-serif;margin:0 0 6px}.cv-offres>p{margin:0 0 12px}.cv-offres .ecr{background:#fff;border:0;border-radius:14px;padding:16px;margin-top:10px}.cv-offres .st-aide{color:var(--encre)}
 .cv-import{background:var(--clair);border-radius:20px;padding:22px 24px;margin:20px 0 26px}.cv-import h3{font:750 22px/1.2 'Gabarito','Inter',sans-serif;margin:0 0 6px}.cv-import>p{margin:0 0 14px}.cv-import .st-msg{margin:10px 0 0;min-height:0}
 .cv-avis{background:#FFE9B8;border-radius:14px;padding:14px 18px;margin-bottom:12px}.cv-avis p{margin:0 0 10px}
+.cv-guides{border:2px solid var(--ligne);border-radius:20px;padding:20px 24px;margin-top:20px}.cv-guides h3{font:750 22px/1.2 'Gabarito','Inter',sans-serif;margin:0 0 8px}.cv-guides ul{margin:0}
 /* Quand un CV existe déjà, l'atelier passe en premier */
 .a-des-cv .scene .mos,.a-des-cv .scene .duo,.a-des-cv .scene .nature,.a-des-cv .scene .tete p{display:none}.a-des-cv .scene .tete{min-height:0;padding-top:20px;padding-bottom:22px}.a-des-cv .scene .tete>div:first-child{max-width:none}.a-des-cv .scene h1{font-size:clamp(25px,3vw,34px)}.a-des-cv .atelier{padding-top:24px}

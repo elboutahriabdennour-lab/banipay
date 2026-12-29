@@ -10,7 +10,7 @@ async function ouvrirNotesFacture(factureId) {
   const zone = document.getElementById('notes-facture-zone');
   if (!zone) return;
   zone.style.display = 'block';
-  zone.innerHTML = '<div style="text-align:center;padding:16px;color:#8E9C95;font-size:12px">⏳ Chargement...</div>';
+  zone.innerHTML = '<div style="text-align:center;padding:16px;color:#66746D;font-size:12px">⏳ Chargement...</div>';
   await chargerNotesFacture();
 }
 async function chargerNotesFacture() {
@@ -42,7 +42,7 @@ function renderNotesFacture() {
       '<div style="font-size:12px;font-weight:700;margin-bottom:10px">💬 Notes' + (notes.length ? ' (' + notes.length + ')' : '') + '</div>' +
       '<div style="max-height:240px;overflow-y:auto;margin-bottom:10px">' +
         (!notes.length
-          ? '<div style="text-align:center;padding:16px;color:#8E9C95;font-size:12px">Aucune note pour l\'instant</div>'
+          ? '<div style="text-align:center;padding:16px;color:#66746D;font-size:12px">Aucune note pour l\'instant</div>'
           : notes.map(function(n) {
               const estMoi = n.auteur_id === monId;
               const nomAffiche = estMoi ? 'Vous' : (n.auteur_nom || (n.auteur_role === 'comptable' ? 'Comptable' : 'Entreprise'));

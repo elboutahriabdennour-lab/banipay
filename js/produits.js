@@ -355,7 +355,7 @@ function afficherPickerClientsZelto() {
   const clientsBP = (STATE.clients || []).filter(c => c.reference_id);
   picker.style.display = 'block';
   if (!clientsBP.length) {
-    picker.innerHTML = '<div style="font-size:12px;color:#8E9C95;padding:10px;text-align:center">Aucun client avec compte Tafir lié. Importez-le via son lien de profil dans la fiche client.</div>';
+    picker.innerHTML = '<div style="font-size:12px;color:#66746D;padding:10px;text-align:center">Aucun client avec compte Tafir lié. Importez-le via son lien de profil dans la fiche client.</div>';
     return;
   }
   picker.innerHTML = clientsBP.map(c =>

@@ -72,10 +72,10 @@
     if (!l.length) { z.innerHTML = ''; return; }
     z.innerHTML = '<div class="form-section"><label class="f-lbl">Marchandises rendues (remises en stock)</label>'
       + l.map(function (x, i) {
-        return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div style="flex:1;font-size:12px">' + escapeHTML(x.desc || '') + ' <span style="color:#8E9C95">(vendu : ' + escapeHTML(x.qte) + ')</span></div>'
+        return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div style="flex:1;font-size:12px">' + escapeHTML(x.desc || '') + ' <span style="color:#66746D">(vendu : ' + escapeHTML(x.qte) + ')</span></div>'
           + '<input type="number" min="0" max="' + escapeHTML(x.qte) + '" step="any" value="0" data-retour="' + i + '" class="f-inp" style="width:80px"></div>';
       }).join('')
-      + '<div style="font-size:11px;color:#8E9C95">Laissez 0 si la marchandise n\'est pas revenue.</div></div>';
+      + '<div style="font-size:11px;color:#66746D">Laissez 0 si la marchandise n\'est pas revenue.</div></div>';
   };
   document.addEventListener('change', function (ev) {
     var id = ev.target && ev.target.id;

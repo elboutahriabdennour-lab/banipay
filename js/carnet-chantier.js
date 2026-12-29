@@ -40,7 +40,7 @@ async function chargerPhotosChantier() {
     zone.innerHTML = '<div class="empty"><div class="empty-ico">🏗️</div><div class="empty-title">Choisissez un chantier</div><div>Sélectionnez un chantier ci-dessus pour voir ou ajouter des photos</div></div>';
     return;
   }
-  zone.innerHTML = '<div style="text-align:center;padding:20px;color:#8E9C95">⏳ Chargement...</div>';
+  zone.innerHTML = '<div style="text-align:center;padding:20px;color:#66746D">⏳ Chargement...</div>';
   try {
     STATE.photosChantierActuel = (await sb.get('photos_chantier', 'user_id=eq.' + (STATE.entrepriseId || sb.user.id) + '&chantier=eq.' + encodeURIComponent(STATE._chantierSelectionne) + '&order=date_prise.desc')) || [];
   } catch(e) {

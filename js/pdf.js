@@ -234,13 +234,13 @@ tbody td{border-bottom:1px solid #EAE4DA}
 .refs-box{margin:4px 24px;background:#E7F2EC;border-radius:6px;padding:5px 10px;font-size:9px;color:#134436;display:flex;gap:16px}
 .sig-zone{display:flex;gap:8px;padding:5px 24px;margin-bottom:5px}
 .sig-item{flex:1;border:1px dashed #BFCBBF;border-radius:6px;padding:10px;min-height:60px}
-.sig-lbl{font-size:8px;font-weight:600;color:#8E9C95;text-transform:uppercase;margin-bottom:2px}
+.sig-lbl{font-size:8px;font-weight:600;color:#66746D;text-transform:uppercase;margin-bottom:2px}
 .footer{display:flex;justify-content:space-between;align-items:center;padding:6px 24px;margin-top:auto;border-top:1px solid #DDE3DA}
 .footer-brand{font-family:${police.css};font-size:9px;font-weight:700;color:#1B5E4B}
 .footer-brand span{color:#1B5E4B}
-.footer-center{font-size:7px;color:#8E9C95;text-align:center;flex:1;padding:0 8px;line-height:1.5}
+.footer-center{font-size:7px;color:#66746D;text-align:center;flex:1;padding:0 8px;line-height:1.5}
 .footer-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.footer-page{font-size:8px;color:#8E9C95}
+.footer-page{font-size:8px;color:#66746D}
 ${m.entete==='couleur'?`.header{background:${colorHeader}}.h-company,.h-ref{color:${surAccent}}.h-meta{color:${surAccent};opacity:.75}.h-doc-label{background:rgba(255,255,255,0.22);color:${surAccent}}.stripe{background:rgba(0,0,0,0.18)}`:''}
 ${m.entete==='clair'?`.header{background:#fff;padding-bottom:12px}.h-company{color:#14241F}.h-ref{color:#14241F}.h-meta{color:#5B6B64}.stripe{height:4px}`:''}
 .h-logo-d{margin-left:auto}
@@ -364,7 +364,7 @@ ${m.montrerSignature?`<div class="sig-zone">
       ${badge_tva?'<span style="background:#7C5CA6;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px">T</span>':''}
     </div>`:''}
     ${qrUrl?`<img src="${qrUrl}" style="width:40px;height:40px;display:block;margin-bottom:2px">`:''}
-    ${docUrl?`<div style="font-size:7px;color:#8E9C95;max-width:80px;word-break:break-all">${docUrl.replace('https://','')}</div>`:''}
+    ${docUrl?`<div style="font-size:7px;color:#66746D;max-width:80px;word-break:break-all">${docUrl.replace('https://','')}</div>`:''}
     <div class="footer-page">Page 1/1</div>
   </div>
 </div>

@@ -207,7 +207,7 @@ async function ouvrirHistoriqueStock(produitId) {
       '<div><div style="font-size:14px;font-weight:700;color:#fff">' + escapeHTML(p.nom) + '</div>' +
       '<div style="font-size:11px;color:rgba(255,255,255,0.5)">Stock actuel : ' + (p.stock !== null && p.stock !== undefined ? p.stock : '—') + ' ' + (p.unite||'u') + (p.cout_moyen ? ' · Coût moyen : ' + fmt(p.cout_moyen) + ' MAD' : '') + '</div></div>' +
     '</div>' +
-    '<div id="historique-stock-list" style="padding:16px 20px"><div style="text-align:center;color:#8E9C95;padding:30px">⏳ Chargement...</div></div>';
+    '<div id="historique-stock-list" style="padding:16px 20px"><div style="text-align:center;color:#66746D;padding:30px">⏳ Chargement...</div></div>';
 
   document.body.appendChild(overlay);
   overlay.querySelector('.close-hist-stock').onclick = function() { overlay.remove(); };
@@ -228,7 +228,7 @@ async function ouvrirHistoriqueStock(produitId) {
         '<div style="flex:1">' +
           '<div style="font-size:13px;font-weight:600;color:' + (typeColors[m.type]||'#14241F') + '">' + (typeLabels[m.type]||m.type) + ' — ' + m.quantite + ' ' + (p.unite||'u') + (m.cout_unitaire ? ' · ' + fmt(m.cout_unitaire) + ' MAD/u' : '') + '</div>' +
           (m.motif ? '<div style="font-size:12px;color:#5B6B64;margin-top:2px">' + escapeHTML(m.motif) + (m.reference ? ' · ' + escapeHTML(m.reference) : '') + '</div>' : '') +
-          '<div style="font-size:11px;color:#8E9C95;margin-top:3px">' + formatDateTime(m.created_at) + '</div>' +
+          '<div style="font-size:11px;color:#66746D;margin-top:3px">' + formatDateTime(m.created_at) + '</div>' +
         '</div>' +
       '</div>';
     }).join('');
@@ -275,7 +275,7 @@ function renderRapportStock() {
       '<div style="font-size:20px;font-weight:800;color:#134436;margin-top:4px">' + fmt(valeurTotale) + ' MAD</div>' +
       '<div style="font-size:10px;color:#134436">Valeur totale du stock (modifiable dans Paramètres)</div>' +
     '</div>' +
-    '<div style="display:grid;grid-template-columns:1fr 60px 70px 80px;padding:8px 4px;font-size:9px;font-weight:700;text-transform:uppercase;color:#8E9C95;border-bottom:1px solid #DDE3DA">' +
+    '<div style="display:grid;grid-template-columns:1fr 60px 70px 80px;padding:8px 4px;font-size:9px;font-weight:700;text-transform:uppercase;color:#66746D;border-bottom:1px solid #DDE3DA">' +
       '<div>Article</div><div style="text-align:right">Stock</div><div style="text-align:right">Coût moy.</div><div style="text-align:right">Valeur</div>' +
     '</div>' +
     produits.map(function(p) {

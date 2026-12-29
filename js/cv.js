@@ -436,6 +436,7 @@
     var ac = el('div', null, 'cv-actions'); [['Télécharger en PDF', '', 'pdf'], ['Télécharger en Word', 'c', 'word'], ['Partager le PDF', 'c', 'partage']].forEach(function (x) { var y = bouton(x[0], 'b ' + x[1], function () { sortir(y, x[2]); }); ac.append(y); }); ac.append(bouton('Copier pour un autre métier', 'b c', function () { nouveau(cv); }));
     // Un clic sur le CV ouvre la rubrique à modifier.
     rendu.onclick = function (e) { var k = e.target.dataset && e.target.dataset.r; if (!k) return; ecran.volet = 'contenu'; ecran.vue = 'saisie'; refaire(k); var d = app.querySelector('details[data-r="' + k + '"]'); if (d) { d.scrollIntoView({ block: 'center' }); var i = d.querySelector('input:not([hidden]),textarea'); if (i) i.focus({ preventScroll: true }); } };
+    var gd = TM.GUIDES[cv.metier], zg = el('section', null, 'cv-guides'); if (gd) { var ug = el('ul', null, 'conseils'); gd.forEach(function (x) { var li = el('li'), a = el('a', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; li.append(a); ug.append(li); }); zg.append(el('h3', 'Préparer l\'entretien'), ug); }
     var su = el('div', null, 'cv-suite'); su.append(el('h3', 'Faites-vous trouver'), el('p', 'Publiez une recherche avec les informations de ce CV. Seul votre prénom sera visible.'), bouton('Publier ma recherche', 'b', function () {
       var f = cv.form.find(function (x) { return x.diplome; });
       try { sessionStorage.setItem('tafir_cv_annonce', JSON.stringify({ titre: cv.titre, nom: cv.prenom, ville: cv.ville.slice(0, 50), metier: metierDe(cv), desc: cv.profil, niveau: cv.form.reduce(function (m, x) { var t = TM.norme(x.diplome); return Math.max(m, /doctorat|phd/.test(t) ? 8 : /master|ingenieur|dscg|dess|encg|grande ecole|bac ?\+? ?5/.test(t) ? 5 : /maitrise|bac ?\+? ?4/.test(t) ? 4 : /licence|bachelor|dcg|bac ?\+? ?3/.test(t) ? 3 : /\bdts\b|\bbts\b|\bdut\b|deug|technicien specialise|bac ?\+? ?2/.test(t) ? 2 : /\bbac/.test(t) ? 1 : 0); }, 0), formation: f ? [f.diplome, f.ecole].filter(Boolean).join(', ').slice(0, 90) : '', email: cv.email, competences: cv.comp.map(function (x) { return x.n.trim().slice(0, 40); }).filter(Boolean).slice(0, 8) })); } catch (x) {}
@@ -448,7 +449,7 @@
       zo.append(el('p', l.length + (l.length > 1 ? ' offres correspondent' : ' offre correspond') + ' à votre CV « ' + metierDe(cv).toLowerCase() + ' ».')); l.slice(0, 4).forEach(function (x) { var e = window.TafirEcrire(x.a, '/stages/a/' + x.a.slug); e.querySelector('.corps').append(el('span', 'En commun : ' + x.r, 'raison')); zo.append(e); });
       if (l.length > 4) { var t = el('a', 'Voir toutes les offres', 'b c'); t.href = '/stages/candidats'; zo.append(t); }
     }); }; offres();
-    Rz.append(ac, info, rendu, zo, su, ba);
+    Rz.append(ac, info, rendu, zo, su); if (gd) Rz.append(zg); Rz.append(ba);
 
     var Gr = el('div', null, 'cv-grille'), vu = el('div', null, 'cv-vues seg'); Gr.dataset.vue = ecran.vue || 'saisie';
     [['saisie', 'Remplir'], ['rendu', 'Voir et télécharger']].forEach(function (x) { var y = bouton(x[1], '', function () { Gr.dataset.vue = ecran.vue = x[0]; vu.querySelectorAll('button').forEach(function (k) { k.setAttribute('aria-pressed', k === y); }); app.scrollIntoView(); }); y.setAttribute('aria-pressed', Gr.dataset.vue === x[0]); vu.append(y); });

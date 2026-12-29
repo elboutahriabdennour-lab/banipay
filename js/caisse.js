@@ -30,11 +30,11 @@
 
   function dessiner() {
     var zone = el('caisse-panier'); if (!zone) return;
-    if (!panier.length) zone.innerHTML = '<div style="text-align:center;color:#8E9C95;font-size:13px;padding:22px 0">Scannez ou touchez un article pour commencer.</div>';
+    if (!panier.length) zone.innerHTML = '<div style="text-align:center;color:#66746D;font-size:13px;padding:22px 0">Scannez ou touchez un article pour commencer.</div>';
     else zone.innerHTML = panier.map(function (l, i) {
       return '<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #EAE4DA">'
         + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + e(l.nom) + '</div>'
-        + '<div style="font-size:11px;color:#8E9C95">' + fmt(l.pu_ttc) + ' MAD TTC</div></div>'
+        + '<div style="font-size:11px;color:#66746D">' + fmt(l.pu_ttc) + ' MAD TTC</div></div>'
         + '<button type="button" data-cq="-1" data-i="' + i + '" style="width:34px;height:34px;border-radius:8px;border:1px solid #DDE3DA;background:#fff;font-size:18px;cursor:pointer">−</button>'
         + '<div style="min-width:30px;text-align:center;font-weight:700">' + e(l.qte) + '</div>'
         + '<button type="button" data-cq="1" data-i="' + i + '" style="width:34px;height:34px;border-radius:8px;border:1px solid #DDE3DA;background:#fff;font-size:18px;cursor:pointer">+</button>'
@@ -63,7 +63,7 @@
       return '<button type="button" data-pid="' + e(p.id) + '" style="text-align:left;padding:10px;border:1px solid #DDE3DA;border-radius:10px;background:#fff;cursor:pointer;font-family:inherit">'
         + '<div style="font-size:12px;font-weight:700;color:#14241F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + e(p.nom) + '</div>'
         + '<div style="font-size:11px;color:#1B5E4B;font-weight:600">' + fmt(ttcDe(p).ttc) + ' MAD</div></button>';
-    }).join('') : '<div style="grid-column:1/-1;text-align:center;color:#8E9C95;font-size:12px;padding:14px">Aucun article. Ajoutez-en dans « Produits ».</div>';
+    }).join('') : '<div style="grid-column:1/-1;text-align:center;color:#66746D;font-size:12px;padding:14px">Aucun article. Ajoutez-en dans « Produits ».</div>';
     z.querySelectorAll('[data-pid]').forEach(function (b) {
       b.onclick = function () { ajouter((STATE.produits || []).filter(function (p) { return String(p.id) === b.getAttribute('data-pid'); })[0]); };
     });
@@ -100,7 +100,7 @@
     var ov = document.createElement('div'); ov.id = 'caisse-enc';
     ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(15,31,26,.7);display:flex;align-items:flex-end;justify-content:center';
     ov.innerHTML = '<div style="background:#fff;width:100%;max-width:440px;border-radius:18px 18px 0 0;padding:18px">'
-      + '<div style="font-size:12px;color:#8E9C95">À encaisser</div><div style="font-size:30px;font-weight:800;color:#14241F;margin-bottom:12px">' + fmt(t.ttc) + ' MAD</div>'
+      + '<div style="font-size:12px;color:#66746D">À encaisser</div><div style="font-size:30px;font-weight:800;color:#14241F;margin-bottom:12px">' + fmt(t.ttc) + ' MAD</div>'
       + '<div style="display:flex;gap:8px;margin-bottom:12px">'
       + ['especes:Espèces', 'carte:Carte', 'autre:Autre'].map(function (x) { var a = x.split(':'); return '<button type="button" data-mode="' + a[0] + '" style="flex:1;padding:11px;border-radius:10px;border:1.5px solid #DDE3DA;background:#fff;font-weight:700;cursor:pointer;font-family:inherit">' + a[1] + '</button>'; }).join('') + '</div>'
       + '<div id="caisse-bloc-especes"><label style="font-size:12px;font-weight:600">Montant reçu (MAD)</label>'
@@ -109,7 +109,7 @@
       + '<input id="caisse-client" list="caisse-clients-liste" maxlength="120" autocomplete="off" placeholder="Client (facultatif)" style="width:100%;padding:11px;border:1.5px solid #DDE3DA;border-radius:10px;font-size:14px;margin-bottom:10px;box-sizing:border-box;font-family:inherit">'
       + '<datalist id="caisse-clients-liste">' + (STATE.clients || []).slice(0, 300).map(function (c) { return '<option value="' + e(c.nom) + '">'; }).join('') + '</datalist>'
       + '<button type="button" id="caisse-valider" style="width:100%;padding:14px;border:none;border-radius:12px;background:#1B5E4B;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">✓ Valider la vente</button>'
-      + '<button type="button" id="caisse-annuler" style="width:100%;padding:12px;border:none;background:none;color:#8E9C95;font-size:13px;cursor:pointer;font-family:inherit">Annuler</button></div>';
+      + '<button type="button" id="caisse-annuler" style="width:100%;padding:12px;border:none;background:none;color:#66746D;font-size:13px;cursor:pointer;font-family:inherit">Annuler</button></div>';
     document.body.appendChild(ov);
     function maj() {
       ov.querySelectorAll('[data-mode]').forEach(function (b) { var on = b.getAttribute('data-mode') === paiement; b.style.borderColor = on ? '#1B5E4B' : '#DDE3DA'; b.style.background = on ? '#E7F2EC' : '#fff'; });
@@ -220,11 +220,11 @@
     var z = el('caisse-tickets'); if (!z) return;
     var auj = jourLocal(new Date().toISOString());
     var l = (STATE.ventesCaisse || []).filter(function (v) { return jourLocal(v.created_at) === auj; });
-    if (!l.length) { z.innerHTML = '<div style="font-size:12px;color:#8E9C95">Aucune vente aujourd\'hui.</div>'; return; }
+    if (!l.length) { z.innerHTML = '<div style="font-size:12px;color:#66746D">Aucune vente aujourd\'hui.</div>'; return; }
     z.innerHTML = l.map(function (v) {
       var h = new Date(v.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
       return '<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #DDE3DA;border-radius:10px;padding:9px 10px;margin-bottom:6px">'
-        + '<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700">' + e(v.numero) + ' <span style="font-weight:400;color:#8E9C95">· ' + e(h) + '</span></div>'
+        + '<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700">' + e(v.numero) + ' <span style="font-weight:400;color:#66746D">· ' + e(h) + '</span></div>'
         + (v.client_nom ? '<div style="font-size:11px;color:#6B7A72">' + e(v.client_nom) + '</div>' : '') + '</div>'
         + '<div style="font-size:13px;font-weight:800">' + fmt(v.total_ttc) + '</div>'
         + (v.facture_ref ? '<span style="font-size:11px;color:#1B5E4B;font-weight:700">🧾 ' + e(v.facture_ref) + '</span>'

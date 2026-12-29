@@ -65,6 +65,7 @@
     $('st-cherche').addEventListener('submit', function (e) { e.preventDefault(); filtrer(); $('annonces').scrollIntoView(); });
     $('f-zero').onclick = function () { choix = { type: '', metier: '' }; $('f-q').value = ''; $('f-ville').value = ''; if ($('f-contrat')) $('f-contrat').value = ''; presser('.seg button', 't', ''); presser('.rail button', 'm', '-'); filtrer(); };
     if (param.get('q')) $('f-q').value = param.get('q');
+    var pm = param.get('metier'); if (pm && Array.from(document.querySelectorAll('.rail button')).some(function (b) { return b.dataset.m === pm; })) { choix.metier = pm; presser('.rail button', 'm', pm); }
     filtrer();
   }
 
@@ -151,6 +152,8 @@
     var garder = function () { try { sessionStorage.setItem(CLE, JSON.stringify({ v: champs().map(function (x) { return /radio|checkbox/.test(x.type) ? x.checked : x.value; }), plus: Array.from(fp.querySelectorAll('input[data-libre]:checked')).map(function (x) { return x.value; }) })); } catch (e) {} };
     var oublier = function () { try { sessionStorage.removeItem(CLE); } catch (e) {} };
     try { var bt = JSON.parse(sessionStorage.getItem(CLE) || 'null'), br = bt && bt.v, lc = champs(); if (br && br.length === lc.length && !new URLSearchParams(location.search).get('cv')) { lc.forEach(function (x, i) { if (/radio|checkbox/.test(x.type)) x.checked = br[i]; else x.value = br[i]; }); (bt.plus || []).forEach(ajouterComp); if ($('p-titre').value || $('p-desc').value) $('p-brouillon').hidden = false; } } catch (e) {}
+    // Arrivée depuis l'application Tafir : informations déjà connues, utilisées une seule fois.
+    try { var ap = JSON.parse(localStorage.getItem('tafir_vers_emploi') || 'null'); localStorage.removeItem('tafir_vers_emploi'); if (ap && t === 'offre' && Date.now() - ap.quand < 18e5) ['nom', 'ville', 'email'].forEach(function (k) { if (ap[k] && !$('p-' + k).value) $('p-' + k).value = String(ap[k]).slice(0, k === 'email' ? 160 : k === 'nom' ? 80 : 50); }); } catch (e) {}
     $('p-vider').onclick = function () { oublier(); location.reload(); };
     var signaler = function (i, m) { var x = $(i), p = el('p', m, 'err'); x.classList.add('manque'); x.setAttribute('aria-invalid', 'true'); p.id = 'e-' + i; x.setAttribute('aria-describedby', p.id); (i === 'p-ok' ? x.closest('label') : x).after(p); };
     var verifier = function () {
@@ -197,7 +200,7 @@
       var nm = verifier(), b = fp.querySelector('button[type=submit]'), z = $('p-etat'); if (nm) return dire(z, nm > 1 ? 'Il manque ' + nm + ' informations, signalées en rouge.' : 'Il manque une information, signalée en rouge.', true); b.disabled = true; dire(z, 'Envoi en cours…');
       var r = await api({ action: 'publier', sens: sens(), type: fp.querySelector('input[name=type]:checked').value, titre: $('p-titre').value, nom: $('p-nom').value, ville: $('p-ville').value, metier: $('p-metier').value, niveau: $('p-niveau').value, duree: enStage() ? $('p-duree-s').value : $('z-duree').hidden ? '' : $('p-duree').value, debut: $('p-debut').value, description: $('p-desc').value, details: details(), infos: $('p-infos').checked, email: $('p-email').value, accord: $('p-ok').checked, site: $('p-site').value });
       if (r.erreur) { b.disabled = false; return dire(z, r.erreur, true); }
-      oublier(); etape('stage-publie'); $('p-mail').textContent = $('p-email').value.trim(); $('st-saisie').hidden = true; $('st-merci').hidden = false; window.scrollTo(0, 0);
+      oublier(); etape('stage-publie'); $('p-mail').textContent = $('p-email').value.trim(); $('st-saisie').hidden = true; $('m-factures').hidden = !(sens() === 'offre' || $('p-contrat').value === 'Freelance ou mission' && !enStage()); $('m-cv').hidden = sens() === 'offre'; $('st-merci').hidden = false; window.scrollTo(0, 0);
     });
   }
 
@@ -232,6 +235,8 @@
         var pb = el('div', null, 'bloc'), pz = el('div', null, 'st-partage'); pz.dataset.url = location.origin + '/stages/a/' + a.slug; pz.dataset.titre = (offre ? 'Offre : ' : 'Recherche : ') + a.titre + ', ' + a.ville; partage(pz);
         pb.append(el('h2', 'Partagez-la pour avoir plus de réponses'), pz); c.append(pb);
       } else c.append(ecrire(a));
+      var pont = el('div', null, 'bloc pont'), pl = el('a', offre ? 'Voir Tafir pour les factures' : 'Créer ou adapter mon CV', 'b c'); pl.href = offre ? '/' : '/stages/cv.html';
+      pont.append(el('h2', offre ? 'Et pour vos devis et vos factures ?' : 'Votre CV est-il prêt ?'), el('p', offre ? 'L\'autre partie de Tafir sert à facturer, et votre comptable voit tout. Gratuit pour commencer.' : 'Un CV par métier, en PDF ou en Word, avec les offres qui lui correspondent.'), pl); c.append(pont);
       var gb = el('div', null, 'bloc'); gb.append(el('h2', 'Gérer l\'annonce')); c.append(gb);
       var bs = el('div', null, 'duo'), faire = function (choix, txt, cl, conf) { var b = el('button', txt, 'b ' + cl); b.type = 'button'; b.onclick = async function () { if (conf && !confirm(conf)) return; b.disabled = true; var x = await api({ action: 'modifier', jeton: jeton, choix: choix }); if (x.erreur) { b.disabled = false; return dire(z, x.erreur, true); } if (x.statut === 'supprimee') return seul('Annonce supprimée', 'Vos informations ont été effacées.'); charger(); }; bs.append(b); };
       if (enligne) faire('fermer', offre ? 'La place est prise' : 'J\'ai trouvé', 'c');

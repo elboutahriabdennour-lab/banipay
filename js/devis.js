@@ -215,7 +215,7 @@ function renderDetailDevis() {
   const lignesDevis = typeof d.lignes === 'string' ? JSON.parse(d.lignes || '[]') : (d.lignes || []);
   if (lignesEl) lignesEl.innerHTML = lignesDevis.map(l=>`
     <div class="d-ligne">
-      <div><div style="font-size:13px;font-weight:500">${l.desc}</div><div style="font-size:11px;color:#8E9C95">${l.qte} ${l.unite||'u'} × ${fmt(l.pu)} ${dv}</div></div>
+      <div><div style="font-size:13px;font-weight:500">${l.desc}</div><div style="font-size:11px;color:#66746D">${l.qte} ${l.unite||'u'} × ${fmt(l.pu)} ${dv}</div></div>
       <div style="font-size:13px;font-weight:600">${fmt(l.qte*l.pu)} ${dv}</div>
     </div>`).join('');
   const totEl = el('dv-totals');
@@ -227,7 +227,7 @@ function renderDetailDevis() {
   if (!actEl) return;
   const actions = [];
 
-  const statutColors = { envoye:'#B8860B', accepte:'#6E8F4E', refuse:'#8E2E24', expire:'#8E9C95', en_attente:'#B8860B' };
+  const statutColors = { envoye:'#B8860B', accepte:'#6E8F4E', refuse:'#8E2E24', expire:'#66746D', en_attente:'#B8860B' };
   const statutLabels = { envoye:'📤 Envoyé', accepte:'✅ Accepté', refuse:'❌ Refusé', expire:'⏰ Expiré', en_attente:'⏳ En attente (client)' };
   actions.push(`<div style="background:${statutColors[d.statut]||'#5B6B64'}20;border-left:3px solid ${statutColors[d.statut]||'#5B6B64'};border-radius:0 8px 8px 0;padding:8px 12px;font-size:12px;font-weight:600;color:${statutColors[d.statut]||'#5B6B64'};margin-bottom:4px">${statutLabels[d.statut]||d.statut}</div>`);
 
@@ -454,7 +454,7 @@ function afficherFournisseursHistoriqueBC(filtreTexte) {
   if (!list) return;
   list.innerHTML = (filtres.length ? filtres.map(function(n) {
     return '<div class="card" onclick="choisirFournisseurBC(' + valeurPourOnclick(n) + ',null)"><div class="card-ico" style="background:#EDE6F0">🏢</div><div class="card-body"><div class="card-name">' + escapeHTML(n) + '</div><div class="card-ref">Déjà utilisé</div></div></div>';
-  }).join('') : '<div style="text-align:center;padding:16px;color:#8E9C95;font-size:12px">Aucun fournisseur dans l\'historique</div>');
+  }).join('') : '<div style="text-align:center;padding:16px;color:#66746D;font-size:12px">Aucun fournisseur dans l\'historique</div>');
 }
 
 let _timeoutRechercheFournisseurBC = null;
@@ -472,7 +472,7 @@ function rechercherFournisseurBC() {
       const list = el('fournisseur-bc-picker-list');
       if (!list) return;
       if (resultats.length) {
-        list.innerHTML += '<div style="font-size:10px;font-weight:700;color:#8E9C95;text-transform:uppercase;padding:8px 4px 4px">Sur Tafir</div>' +
+        list.innerHTML += '<div style="font-size:10px;font-weight:700;color:#66746D;text-transform:uppercase;padding:8px 4px 4px">Sur Tafir</div>' +
           resultats.map(function(p) {
             return '<div class="card" onclick="choisirFournisseurBC(' + valeurPourOnclick(p.raison||'') + ',' + valeurPourOnclick(p.id) + ')"><div class="card-ico" style="background:#E7F2EC">📲</div><div class="card-body"><div class="card-name">' + escapeHTML(p.raison||'') + '</div><div class="card-ref">' + escapeHTML(p.secteur||'') + (p.ville?' · '+escapeHTML(p.ville):'') + '</div></div></div>';
           }).join('');
@@ -813,7 +813,7 @@ function renderBCRecus() {
         const dejaConverti = bc.facture_generee_id ? true : false;
         return '<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;border:1px solid #DDE3DA">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
-            '<div><div style="font-size:13px;font-weight:700">' + (bc.ref||'') + '</div><div style="font-size:11px;color:#8E9C95">' + (bc.date_commande||'') + ' · ' + (statutLabel[bc.statut]||bc.statut) + '</div></div>' +
+            '<div><div style="font-size:13px;font-weight:700">' + (bc.ref||'') + '</div><div style="font-size:11px;color:#66746D">' + (bc.date_commande||'') + ' · ' + (statutLabel[bc.statut]||bc.statut) + '</div></div>' +
             '<div style="font-size:13px;font-weight:800">' + fmt(ht*1.2) + ' MAD</div>' +
           '</div>' +
           (bc.note ? '<div style="font-size:11px;color:#5B6B64;margin-top:6px;background:#F5F6F1;padding:6px 8px;border-radius:6px">' + escapeHTML(bc.note) + '</div>' : '') +
@@ -896,7 +896,7 @@ function renderBonsCommandeListe() {
     return;
   }
   const statutLabel = { brouillon: 'Brouillon', envoye: 'Envoyé', confirme: '✅ Confirmé', refuse: '❌ Refusé' };
-  const statutColor = { brouillon: '#8E9C95', envoye: '#B8860B', confirme: '#6E8F4E', refuse: '#B23A2E' };
+  const statutColor = { brouillon: '#66746D', envoye: '#B8860B', confirme: '#6E8F4E', refuse: '#B23A2E' };
   list.innerHTML = bcs.map(function(bc) {
     const ht = (typeof bc.lignes === 'string' ? JSON.parse(bc.lignes || '[]') : (bc.lignes || [])).reduce(function(s, l) { return s + (l.qte||1)*(l.pu||0); }, 0);
     const enSelection = typeof estEnSelection === 'function' && estEnSelection('bc');
@@ -904,7 +904,7 @@ function renderBonsCommandeListe() {
       (typeof checkboxSelection === 'function' ? checkboxSelection('bc', bc.id) : '') +
       '<div class="card-ico" style="background:#EDE6F0">📋</div>' +
       '<div class="card-body"><div class="card-name">' + escapeHTML(bc.fournisseur||'') + '</div><div class="card-ref">' + (bc.ref||'') + ' · ' + (bc.date_commande||'') + '</div>' +
-        '<span style="font-size:9px;font-weight:600;color:' + (statutColor[bc.statut]||'#8E9C95') + '">' + (statutLabel[bc.statut]||bc.statut) + '</span>' +
+        '<span style="font-size:9px;font-weight:600;color:' + (statutColor[bc.statut]||'#66746D') + '">' + (statutLabel[bc.statut]||bc.statut) + '</span>' +
       '</div>' +
       '<div class="card-end"><div class="card-amount">' + fmt(ht*1.2) + ' MAD</div>' +
         (!enSelection ? '<div style="display:flex;gap:4px;margin-top:6px">' +
@@ -1239,7 +1239,7 @@ function renderAvoirList() {
           <div style="font-size:13px;font-weight:700;color:#8E2E24">↩️ ${escapeHTML(a.ref||'')}</div>
           <div style="font-size:12px;color:#14241F;margin-top:2px">${escapeHTML(a.client||'')}</div>
           <div style="font-size:11px;color:#5B6B64;margin-top:2px">${escapeHTML(a.motif||'')} · ${a.date_emission||''}</div>
-          ${a.facture_origine_ref?`<div style="font-size:10px;color:#8E9C95">Facture: ${a.facture_origine_ref}</div>`:''}
+          ${a.facture_origine_ref?`<div style="font-size:10px;color:#66746D">Facture: ${a.facture_origine_ref}</div>`:''}
         </div>
         <div style="text-align:right">
           <div style="font-size:14px;font-weight:700;color:#8E2E24">-${fmt(a.ttc||0)} MAD</div>
@@ -1333,7 +1333,7 @@ async function traiterActionDocument(docId, type, action, signatureData, token) 
             <div style="font-size:13px;color:#5B6B64;margin-top:4px">Client : <strong>${escapeHTML(d.client)}</strong></div>
           </div>
           <p style="color:#5B6B64;font-size:13px">Aucune action supplémentaire n'est nécessaire.</p>
-          <div style="margin-top:24px;font-size:11px;color:#8E9C95">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>
+          <div style="margin-top:24px;font-size:11px;color:#66746D">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>
         </div>
       `;
       return;
@@ -1390,8 +1390,8 @@ async function traiterActionDocument(docId, type, action, signatureData, token) 
         </div>
         <p style="color:#5B6B64;font-size:13px">${messageFinal}</p>
         ${(action === 'accepter' && !isFacture && sb.user?.id) ? '<button id="btn-convertir-bc-manuel" style="width:100%;padding:12px;background:#7C5CA6;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px">📋 Convertir en bon de commande</button>' : ''}
-        <div style="margin-top:24px;font-size:11px;color:#8E9C95">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>
-        <div style="margin-top:16px;font-size:11px;color:#8E9C95">Redirection dans <span id="compte-redirect">4</span>s...</div>
+        <div style="margin-top:24px;font-size:11px;color:#66746D">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>
+        <div style="margin-top:16px;font-size:11px;color:#66746D">Redirection dans <span id="compte-redirect">4</span>s...</div>
       </div>
     `;
     const btnBCManuel = document.getElementById('btn-convertir-bc-manuel');

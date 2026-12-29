@@ -185,7 +185,7 @@ function renderFiltresActifsStats() {
     chips.map(function(c) {
       return '<span style="background:#E7F2EC;color:#1B5E4B;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px">' + escapeHTML(c.label) + '<span onclick="' + c.fn + '()" style="cursor:pointer;font-weight:800">✕</span></span>';
     }).join('') +
-    '<span onclick="effacerFiltresStats()" style="font-size:11px;color:#8E9C95;text-decoration:underline;cursor:pointer">Tout effacer</span>' +
+    '<span onclick="effacerFiltresStats()" style="font-size:11px;color:#66746D;text-decoration:underline;cursor:pointer">Tout effacer</span>' +
   '</div>';
 }
 function changerPeriodeStats(periode, btn) {
@@ -240,7 +240,7 @@ async function renderAnalyseAvancee() {
   if (!zone) return;
 
   if (type === 'stock') {
-    zone.innerHTML = '<div style="text-align:center;padding:20px;color:#8E9C95;font-size:12px">Chargement...</div>';
+    zone.innerHTML = '<div style="text-align:center;padding:20px;color:#66746D;font-size:12px">Chargement...</div>';
     try {
       const mouvements = (await sb.get('mouvements_stock', 'user_id=eq.' + (STATE.entrepriseId || sb.user.id) + '&order=created_at.desc&limit=200')) || [];
       _renderAnalyseStock(mouvements, zone);
@@ -276,7 +276,7 @@ async function renderAnalyseAvancee() {
 
   zone.innerHTML =
     '<div style="background:#fff;border-radius:14px;padding:16px;border:1px solid #DDE3DA;margin-bottom:14px;text-align:center">' +
-      '<div style="font-size:11px;color:#8E9C95">Total — ' + filtres.length + ' élément(s)</div>' +
+      '<div style="font-size:11px;color:#66746D">Total — ' + filtres.length + ' élément(s)</div>' +
       '<div style="font-size:24px;font-weight:800;color:#1B5E4B">' + fmt(total) + ' MAD</div>' +
     '</div>' +
     '<div style="background:#fff;border-radius:14px;padding:14px;border:1px solid #DDE3DA;margin-bottom:14px">' +
@@ -287,10 +287,10 @@ async function renderAnalyseAvancee() {
             const h = Math.max(4, Math.round(parMois[m] / maxMois * 100));
             return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">' +
               '<div style="width:100%;background:#1B5E4B;border-radius:4px 4px 0 0;height:' + h + 'px" title="' + fmt(parMois[m]) + ' MAD"></div>' +
-              '<div style="font-size:8px;color:#8E9C95">' + m.slice(5) + '</div>' +
+              '<div style="font-size:8px;color:#66746D">' + m.slice(5) + '</div>' +
             '</div>';
           }).join('') + '</div>'
-        : '<div style="text-align:center;color:#8E9C95;font-size:12px;padding:20px">Aucune donnée sur cette période</div>') +
+        : '<div style="text-align:center;color:#66746D;font-size:12px;padding:20px">Aucune donnée sur cette période</div>') +
     '</div>' +
     '<div style="background:#fff;border-radius:14px;padding:14px;border:1px solid #DDE3DA">' +
       '<div style="font-size:13px;font-weight:700;margin-bottom:14px">🏆 Répartition par ' + libelleNom + '</div>' +
@@ -302,7 +302,7 @@ async function renderAnalyseAvancee() {
               '<div style="height:5px;background:#F5F6F1;border-radius:3px"><div style="height:100%;background:#6E8F4E;border-radius:3px;width:' + Math.round(montant / maxNom * 100) + '%"></div></div>' +
             '</div>';
           }).join('')
-        : '<div style="text-align:center;color:#8E9C95;font-size:12px">Aucune donnée</div>') +
+        : '<div style="text-align:center;color:#66746D;font-size:12px">Aucune donnée</div>') +
     '</div>';
 }
 
@@ -435,7 +435,7 @@ function _renderOngletEnsemble() {
           <path d="${path}" fill="none" stroke="#1B5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="${pathP}" fill="none" stroke="#6E8F4E" stroke-width="1.5" stroke-dasharray="4,3" stroke-linecap="round"/>
           ${pts.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6" fill="#1B5E4B" stroke="#fff" stroke-width="1.3"/>`).join('')}
-          ${pts.filter((_,i)=>i%2===0||i===pts.length-1).map(p=>`<text x="${p.x.toFixed(1)}" y="${H}" text-anchor="middle" font-size="8" fill="#8E9C95">${p.m.label}</text>`).join('')}
+          ${pts.filter((_,i)=>i%2===0||i===pts.length-1).map(p=>`<text x="${p.x.toFixed(1)}" y="${H}" text-anchor="middle" font-size="8" fill="#66746D">${p.m.label}</text>`).join('')}
         </svg>
         <div style="display:flex;gap:16px;margin-top:6px;font-size:10px">
           <span style="color:#1B5E4B">— CA facturé</span>
@@ -514,9 +514,9 @@ function _renderOngletDetail() {
             <div style="height:5px;background:#F5F6F1;border-radius:3px">
               <div style="height:100%;background:${couleursAccent[i]};border-radius:3px;width:${Math.round(c.ca/maxClient*100)}%"></div>
             </div>
-            <div style="font-size:10px;color:#8E9C95;margin-top:2px">${c.count} facture(s) · toucher pour filtrer</div>
+            <div style="font-size:10px;color:#66746D;margin-top:2px">${c.count} facture(s) · toucher pour filtrer</div>
           </div>
-        `).join('') : '<div style="text-align:center;padding:14px;color:#8E9C95;font-size:12px">Aucune donnée</div>'}
+        `).join('') : '<div style="text-align:center;padding:14px;color:#66746D;font-size:12px">Aucune donnée</div>'}
       </div>`;
   }
 
@@ -544,7 +544,7 @@ function _renderOngletDetail() {
             '<span style="font-size:12px;font-weight:700;color:#0F1F1A">' + fmt(p.montant) + ' MAD</span>' +
           '</div>' +
           '<div style="height:5px;background:#F5F6F1;border-radius:3px"><div style="height:100%;background:' + couleursAccent[i] + ';border-radius:3px;width:' + Math.round(p.montant/maxProduit*100) + '%"></div></div>' +
-          '<div style="font-size:10px;color:#8E9C95;margin-top:2px">' + p.qte + ' unité(s) vendue(s)</div>' +
+          '<div style="font-size:10px;color:#66746D;margin-top:2px">' + p.qte + ' unité(s) vendue(s)</div>' +
         '</div>';
       }).join('') + '</div>' : '';
   }
@@ -574,7 +574,7 @@ function _renderOngletDetail() {
             '<span style="font-size:12px;font-weight:700;color:#B23A2E">' + fmt(fo.montant) + ' MAD</span>' +
           '</div>' +
           '<div style="height:5px;background:#F5F6F1;border-radius:3px"><div style="height:100%;background:#B23A2E;border-radius:3px;width:' + Math.round(fo.montant/maxFournisseur*100) + '%"></div></div>' +
-          '<div style="font-size:10px;color:#8E9C95;margin-top:2px">' + fo.count + ' achat(s) · toucher pour filtrer</div>' +
+          '<div style="font-size:10px;color:#66746D;margin-top:2px">' + fo.count + ' achat(s) · toucher pour filtrer</div>' +
         '</div>';
       }).join('') + '</div>' : '';
   }
@@ -666,11 +666,11 @@ function _renderOngletPrevision() {
         return '<div style="padding:12px 14px;' + (i<previsions.length-1?'border-bottom:1px solid #F5F6F1':'') + '">' +
           '<div style="display:flex;justify-content:space-between"><span style="font-size:12px;font-weight:600">' + nomMois + '</span>' +
           '<span style="font-size:13px;font-weight:800;color:' + (pr.net>=0?'#55702E':'#B23A2E') + '">' + fmt(pr.net) + ' MAD</span></div>' +
-          '<div style="font-size:10px;color:#8E9C95">À recevoir : ' + fmt(pr.aRecevoir) + ' · À payer : ' + fmt(pr.aPayer) + '</div>' +
+          '<div style="font-size:10px;color:#66746D">À recevoir : ' + fmt(pr.aRecevoir) + ' · À payer : ' + fmt(pr.aPayer) + '</div>' +
         '</div>';
       }).join('') +
     '</div>' +
-    '<div style="font-size:10px;color:#8E9C95;text-align:center;padding:6px">Estimation basée sur les échéances déjà enregistrées — ne remplace pas une vraie prévision de trésorerie professionnelle.</div>';
+    '<div style="font-size:10px;color:#66746D;text-align:center;padding:6px">Estimation basée sur les échéances déjà enregistrées — ne remplace pas une vraie prévision de trésorerie professionnelle.</div>';
 }
 
 // ============================================================
@@ -781,9 +781,9 @@ function filtrerAnnuaire() {
         <div style="flex:1">
           <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px">${escapeHTML(e.raison||'')}${estProfilComplet(e) ? '<span title="Profil complet" style="font-size:11px;background:#EEF3E4;color:#55702E;padding:1px 6px;border-radius:8px;font-weight:700">✓ Profil complet</span>' : ''}</div>
           <div style="font-size:11px;color:#5B6B64;margin-top:2px">${e._type === 'comptable' ? '🧮 Cabinet comptable' + (e._nomPerso ? ' · ' + escapeHTML(e._nomPerso) : '') : escapeHTML(e.secteur||'') + (e.ville?' · 📍'+escapeHTML(e.ville):'')}</div>
-          ${e.tel?`<div style="font-size:11px;color:#8E9C95">📞 ${escapeHTML(e.tel)}</div>`:''}
+          ${e.tel?`<div style="font-size:11px;color:#66746D">📞 ${escapeHTML(e.tel)}</div>`:''}
         </div>
-        <div style="font-size:18px;color:#8E9C95">›</div>
+        <div style="font-size:18px;color:#66746D">›</div>
       </div>
     </div>
   `).join('');
@@ -800,10 +800,10 @@ function voirProfilComptablePublic(email, raison, tel) {
     '<div style="background:#fff;border-radius:18px;padding:24px;max-width:320px;width:100%;text-align:center">' +
       '<div style="font-size:36px;margin-bottom:10px">🧮</div>' +
       '<div style="font-size:16px;font-weight:700;margin-bottom:4px">' + escapeHTML(raison) + '</div>' +
-      '<div style="font-size:12px;color:#8E9C95;margin-bottom:18px">Cabinet comptable</div>' +
+      '<div style="font-size:12px;color:#66746D;margin-bottom:18px">Cabinet comptable</div>' +
       (tel ? '<a href="https://wa.me/' + tel.replace(/[^0-9]/g,'') + '" target="_blank" style="display:block;padding:12px;background:#25D366;color:#fff;border-radius:10px;text-decoration:none;font-weight:600;font-size:13px;margin-bottom:8px">💬 Contacter par WhatsApp</a>' : '') +
       (email ? '<a href="mailto:' + email + '" style="display:block;padding:12px;background:#F5F6F1;color:#14241F;border-radius:10px;text-decoration:none;font-weight:600;font-size:13px;margin-bottom:8px">✉️ ' + escapeHTML(email) + '</a>' : '') +
-      '<button onclick="this.closest(\'div[style*=fixed]\').remove()" style="width:100%;padding:10px;background:none;border:none;color:#8E9C95;font-size:13px;cursor:pointer;font-family:inherit">Fermer</button>' +
+      '<button onclick="this.closest(\'div[style*=fixed]\').remove()" style="width:100%;padding:10px;background:none;border:none;color:#66746D;font-size:13px;cursor:pointer;font-family:inherit">Fermer</button>' +
     '</div>';
   overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
   document.body.appendChild(overlay);
@@ -823,7 +823,7 @@ function ouvrirActionsEntreprise(idUnique, id, raison, tel, email) {
         (id ? '<button class="btn-annuaire-discuter" style="padding:12px;background:#E7F2EC;color:#1B5E4B;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">💬 Discuter</button>' : '') +
         '<button class="btn-annuaire-devis" style="padding:12px;background:#E7F2EC;color:#134436;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">📝 Demander un devis</button>' +
         '<button class="btn-annuaire-voir-profil" style="padding:12px;background:#F5F6F1;color:#14241F;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">📄 Voir le profil complet</button>' +
-        '<button class="btn-annuaire-fermer" style="padding:11px;background:none;color:#8E9C95;border:none;font-size:13px;cursor:pointer;font-family:inherit">Fermer</button>' +
+        '<button class="btn-annuaire-fermer" style="padding:11px;background:none;color:#66746D;border:none;font-size:13px;cursor:pointer;font-family:inherit">Fermer</button>' +
       '</div>' +
     '</div>';
   overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });

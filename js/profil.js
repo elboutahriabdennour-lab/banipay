@@ -556,7 +556,7 @@ function renderArchive() {
         '<div class="archive-ouvrir" data-id="' + d.id + '" style="display:flex;align-items:center;gap:12px;flex:1;cursor:pointer">' +
           '<div style="width:40px;height:40px;border-radius:10px;background:#E7F2EC;display:flex;align-items:center;justify-content:center;font-size:20px">' + (d.icon||'\u{1F4C4}') + '</div>' +
           '<div style="flex:1"><div style="font-size:13px;font-weight:600">' + escapeHTML(d.nom) + '</div>' +
-          '<div style="font-size:11px;color:#8E9C95">' + d.type + ' · ' + (d.date||'') + '</div></div>' +
+          '<div style="font-size:11px;color:#66746D">' + d.type + ' · ' + (d.date||'') + '</div></div>' +
         '</div>' +
         '<button data-id="' + d.id + '" class="archive-supprimer" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px">\u{1F5D1}\uFE0F</button>' +
       '</div>' +
@@ -710,7 +710,7 @@ function renderReleves() {
         '<div style="flex:1">' +
           '<div style="font-size:13px;font-weight:700">' + (moisLabels[parseInt(r.mois)] || r.mois) + ' ' + r.annee + '</div>' +
           '<div style="font-size:11px;color:#5B6B64">' + escapeHTML(r.banque || '') + '</div>' +
-          '<div style="font-size:10px;color:#8E9C95;margin-top:2px">' + (r.nom_fichier || '') + ' · ' + (r.taille || '') + '</div>' +
+          '<div style="font-size:10px;color:#66746D;margin-top:2px">' + (r.nom_fichier || '') + ' · ' + (r.taille || '') + '</div>' +
         '</div>' +
         '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">' +
           '<span style="font-size:10px;padding:2px 8px;border-radius:6px;font-weight:600;background:' + (r.vu_par_comptable ? '#EEF3E4' : '#F7EFDC') + ';color:' + (r.vu_par_comptable ? '#6E8F4E' : '#B8860B') + '">' + (r.vu_par_comptable ? '✓ Vu' : '⏳ En attente') + '</span>' +

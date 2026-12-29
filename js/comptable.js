@@ -225,7 +225,7 @@ function renderListeEntreprises(filtre) {
   if (!ents.length) {
     list.innerHTML = q
       ? '<div class="empty"><div class="empty-ico">🔍</div><div class="empty-title">Aucune entreprise pour "' + escapeHTML(q) + '"</div></div>'
-      : '<div class="empty"><div class="empty-ico">🏢</div><div class="empty-title">Aucune entreprise</div><div>Invitez vos clients a vous donner acces</div></div>';
+      : '<div class="empty"><div class="empty-ico">🏢</div><div class="empty-title">Aucune entreprise</div><div>Invitez vos clients à vous donner accès</div></div>';
     return;
   }
   const _infoOffre = (typeof texteStatutOffre === 'function' && texteStatutOffre())
@@ -263,15 +263,15 @@ function renderListeEntreprises(filtre) {
       '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">' +
         '<div style="text-align:center;background:#F5F6F1;border-radius:8px;padding:6px">' +
           '<div style="font-size:11px;font-weight:700;color:#14241F">' + total + '</div>' +
-          '<div style="font-size:9px;color:#8E9C95">Documents</div>' +
+          '<div style="font-size:9px;color:#66746D">Documents</div>' +
         '</div>' +
         '<div style="text-align:center;background:#F7EFDC;border-radius:8px;padding:6px">' +
           '<div style="font-size:11px;font-weight:700;color:#B8860B">' + txL + '%</div>' +
-          '<div style="font-size:9px;color:#8E9C95">Lettrage</div>' +
+          '<div style="font-size:9px;color:#66746D">Lettrage</div>' +
         '</div>' +
         '<div style="text-align:center;background:#EDE6F0;border-radius:8px;padding:6px">' +
           '<div style="font-size:11px;font-weight:700;color:#7C5CA6">' + txT + '%</div>' +
-          '<div style="font-size:9px;color:#8E9C95">TVA</div>' +
+          '<div style="font-size:9px;color:#66746D">TVA</div>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -357,7 +357,7 @@ function toggleEntrepriseDropdownCpt(event) {
     const actif = inv.entreprise_id === CPT.currentEntrepriseId;
     return '<div class="item-entreprise-dropdown" data-eid="' + inv.entreprise_id + '" style="display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;border-bottom:1px solid #F5F6F1;background:' + (actif ? '#E7F2EC' : '#fff') + '">' +
       (p.logo ? '<img src="' + p.logo + '" style="width:32px;height:32px;border-radius:8px;object-fit:cover;flex-shrink:0">' : '<div style="width:32px;height:32px;border-radius:8px;background:#EAE4DA;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#5B6B64;flex-shrink:0">' + (nom[0]||'?').toUpperCase() + '</div>') +
-      '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:#14241F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHTML(nom) + '</div><div style="font-size:10px;color:#8E9C95">' + etatLabel(inv._etat) + '</div></div>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:#14241F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHTML(nom) + '</div><div style="font-size:10px;color:#66746D">' + etatLabel(inv._etat) + '</div></div>' +
       (actif ? '<span style="color:#1B5E4B;font-size:14px">✓</span>' : '') +
     '</div>';
   }).join('');
@@ -421,11 +421,11 @@ function renderFicheEntreprise() {
         '</div>' +
         '<div style="background:#F7EFDC;border-radius:12px;padding:12px;text-align:center">' +
           '<div style="font-size:20px;font-weight:800;color:#B8860B">' + nonLettres + '</div>' +
-          '<div style="font-size:10px;color:#B8860B">Non lettrees</div>' +
+          '<div style="font-size:10px;color:#B8860B">Non lettrées</div>' +
         '</div>' +
         '<div style="background:#EDE6F0;border-radius:12px;padding:12px;text-align:center">' +
           '<div style="font-size:20px;font-weight:800;color:#7C5CA6">' + tvaKo + '</div>' +
-          '<div style="font-size:10px;color:#7C5CA6">TVA a verifier</div>' +
+          '<div style="font-size:10px;color:#7C5CA6">TVA à vérifier</div>' +
         '</div>' +
       '</div>' +
       '<div style="margin-bottom:8px">' +
@@ -510,7 +510,7 @@ function creerFiltreMoisCpt(cle, documents, champDate) {
 }
 function creerFiltreCpt() {
   const btns = [
-    { label: '☐ Non lettrees', key: 'lettrage', val: 'false', bg: '#F7EFDC', color: '#B8860B' },
+    { label: '☐ Non lettrées', key: 'lettrage', val: 'false', bg: '#F7EFDC', color: '#B8860B' },
     { label: '☐ TVA non verifiee', key: 'tva', val: 'false', bg: '#EDE6F0', color: '#7C5CA6' },
     { label: '📝 Avec remarque', key: 'remarque', val: 'true', bg: '#F5E4E1', color: '#B23A2E' },
   ];
@@ -558,7 +558,7 @@ function renderCptFactures() {
     f = f.filter(function(fac) { return avecRemarque.includes(String(fac.id)); });
   }
   const statutBg = { payee:'#EEF3E4', attente:'#F7EFDC', retard:'#F5E4E1', brouillon:'#EAE4DA', envoyee:'#E7F2EC', annulee:'#EAE4DA' };
-  const statutColor = { payee:'#6E8F4E', attente:'#B8860B', retard:'#B23A2E', brouillon:'#8E9C95', envoyee:'#1B5E4B', annulee:'#8E9C95' };
+  const statutColor = { payee:'#6E8F4E', attente:'#B8860B', retard:'#B23A2E', brouillon:'#66746D', envoyee:'#1B5E4B', annulee:'#66746D' };
   const statutLabel = { payee:'Payee', attente:'En attente', retard:'En retard', brouillon:'Brouillon', envoyee:'Envoyee', annulee:'Annulee' };
   const caTotal = f.reduce(function(s, fac) { return s + (Number(fac.ttc) || 0); }, 0);
   const caPaye = f.filter(function(fac) { return fac.statut === 'payee'; }).reduce(function(s, fac) { return s + (Number(fac.ttc) || 0); }, 0);
@@ -574,8 +574,8 @@ function renderCptFactures() {
     creerFiltreStatutCpt('statutFacture', ['envoyee','attente','payee','retard','annulee'], { envoyee:'Envoyee', attente:'En attente', payee:'Payee', retard:'En retard', annulee:'Annulee' }, 'renderCptFactures') +
     creerFiltreCpt() +
     '<div style="display:grid;grid-template-columns:1fr 34px 34px 34px 34px;padding:8px 16px;background:#F5F6F1;border-bottom:1px solid #EAE4DA">' +
-      '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#8E9C95">Facture</div>' +
-      '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#8E9C95;text-align:center">Voir</div>' +
+      '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#66746D">Facture</div>' +
+      '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#66746D;text-align:center">Voir</div>' +
       '<div style="font-size:11px;font-weight:800;color:#1B5E4B;text-align:center">🏦</div>' +
       '<div style="font-size:11px;font-weight:800;color:#6E8F4E;text-align:center">L</div>' +
       '<div style="font-size:11px;font-weight:800;color:#7C5CA6;text-align:center">T</div>' +
@@ -602,8 +602,8 @@ function renderCptFactures() {
             '<span style="background:' + (statutBg[fac.statut] || '#EAE4DA') + ';color:' + (statutColor[fac.statut] || '#5B6B64') + ';font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px">' + (statutLabel[fac.statut] || '') + '</span>' +
             (estRapprochee ? '<span style="font-size:9px;color:#1B5E4B;background:#E7F2EC;font-weight:600;padding:2px 6px;border-radius:4px">🏦 Rapprochée</span>' : (aDesLiens ? '<span style="font-size:9px;color:#96751B;background:#E7F2EC;font-weight:600;padding:2px 6px;border-radius:4px">🏦 Partiel</span>' : '')) +
             (remarques.length ? '<span style="font-size:9px;color:#B23A2E;font-weight:600">📝 ' + remarques.length + ' remarque(s)</span>' : '') +
-            '<span style="font-size:10px;font-weight:800;width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:' + (ctrl.lettre ? '#6E8F4E' : '#DDE3DA') + ';color:' + (ctrl.lettre ? '#fff' : '#8E9C95') + '">L</span>' +
-            '<span style="font-size:10px;font-weight:800;width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:' + (ctrl.tva_verifie ? '#7C5CA6' : '#DDE3DA') + ';color:' + (ctrl.tva_verifie ? '#fff' : '#8E9C95') + '">T</span>' +
+            '<span style="font-size:10px;font-weight:800;width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:' + (ctrl.lettre ? '#6E8F4E' : '#DDE3DA') + ';color:' + (ctrl.lettre ? '#fff' : '#66746D') + '">L</span>' +
+            '<span style="font-size:10px;font-weight:800;width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:' + (ctrl.tva_verifie ? '#7C5CA6' : '#DDE3DA') + ';color:' + (ctrl.tva_verifie ? '#fff' : '#66746D') + '">T</span>' +
           '</div>' +
         '</div>' +
         '<div style="display:flex;justify-content:center">' +
@@ -720,8 +720,8 @@ function renderCptAchats() {
     creerFiltreRechercheCpt('rechercheFournisseur', CPT.filtres.rechercheFournisseur, 'Rechercher un fournisseur...', 'renderCptAchats') +
     filtreStatutHtml +
     '<div style="display:grid;grid-template-columns:1fr 34px 34px 34px 34px;padding:8px 16px;background:#F8FAFC;border-bottom:1px solid #F5F6F1">' +
-      '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#8E9C95">Achat</div>' +
-      '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#8E9C95;text-align:center">Voir</div>' +
+      '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#66746D">Achat</div>' +
+      '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#66746D;text-align:center">Voir</div>' +
       '<div style="font-size:11px;font-weight:800;color:#1B5E4B;text-align:center">🏦</div>' +
       '<div style="font-size:11px;font-weight:800;color:#6E8F4E;text-align:center">L</div>' +
       '<div style="font-size:11px;font-weight:800;color:#7C5CA6;text-align:center">T</div>' +
@@ -819,11 +819,11 @@ async function ouvrirAchatComptable(achatId) {
     '</div>' +
     '<div style="margin:14px;background:#fff;border-radius:14px;padding:14px;border:1px solid #DDE3DA">' +
       '<div style="display:flex;justify-content:space-between;margin-bottom:10px">' +
-        '<div><div style="font-size:10px;color:#8E9C95">Date</div><div style="font-size:12px;font-weight:600">' + (a.date_achat || '') + '</div></div>' +
-        '<div><div style="font-size:10px;color:#8E9C95">TTC</div><div style="font-size:18px;font-weight:800">' + fmt(a.ttc || 0) + ' MAD</div></div>' +
+        '<div><div style="font-size:10px;color:#66746D">Date</div><div style="font-size:12px;font-weight:600">' + (a.date_achat || '') + '</div></div>' +
+        '<div><div style="font-size:10px;color:#66746D">TTC</div><div style="font-size:18px;font-weight:800">' + fmt(a.ttc || 0) + ' MAD</div></div>' +
       '</div>' +
       '<div style="display:flex;gap:8px">' +
-        '<div style="flex:1;background:#F5F6F1;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#8E9C95">HT</div><div style="font-size:12px;font-weight:600">' + fmt(a.ht || 0) + '</div></div>' +
+        '<div style="flex:1;background:#F5F6F1;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#66746D">HT</div><div style="font-size:12px;font-weight:600">' + fmt(a.ht || 0) + '</div></div>' +
         '<div style="flex:1;background:#EDE6F0;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#7C5CA6">TVA</div><div style="font-size:12px;font-weight:600;color:#7C5CA6">' + fmt(a.tva || 0) + '</div></div>' +
       '</div>' +
     '</div>' +
@@ -838,7 +838,7 @@ async function ouvrirAchatComptable(achatId) {
         '<button class="btn-tva-achat-ov" data-achatid="' + a.id + '" data-tva="' + (ctrl.tva_verifie ? '1' : '0') + '" style="width:32px;height:32px;border-radius:8px;border:2px solid ' + (ctrl.tva_verifie ? '#7C5CA6' : '#DDE3DA') + ';background:' + (ctrl.tva_verifie ? '#EDE6F0' : '#fff') + ';font-size:16px;cursor:pointer;font-family:inherit">' + (ctrl.tva_verifie ? '☑' : '☐') + '</button>' +
       '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">' +
-        '<div><div style="font-size:12px;font-weight:600">Rapprochement bancaire</div><div style="font-size:10px;color:#8E9C95">' + ((a.transactions_bancaires_liees||[]).length ? (a.transactions_bancaires_liees||[]).length + ' transaction(s) liée(s)' : 'Aucune transaction liée') + '</div></div>' +
+        '<div><div style="font-size:12px;font-weight:600">Rapprochement bancaire</div><div style="font-size:10px;color:#66746D">' + ((a.transactions_bancaires_liees||[]).length ? (a.transactions_bancaires_liees||[]).length + ' transaction(s) liée(s)' : 'Aucune transaction liée') + '</div></div>' +
         '<button class="btn-rapprocher-achat-ov" onclick="ouvrirRapprochementDepuisFacture(\'' + a.id + '\',\'achat\')" style="padding:7px 12px;border-radius:8px;border:none;background:' + ((a.transactions_bancaires_liees||[]).length ? '#1B5E4B' : '#E7F2EC') + ';color:' + ((a.transactions_bancaires_liees||[]).length ? '#fff' : '#1B5E4B') + ';font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">🏦 Rapprocher</button>' +
       '</div>' +
     '</div>' +
@@ -893,7 +893,7 @@ function renderCptDevis() {
   if (!list) return;
   const d = CPT.currentDevis || [];
   if (!d.length) { list.innerHTML = '<div class="empty"><div class="empty-ico">📝</div><div class="empty-title">Aucun devis</div></div>'; return; }
-  const statutColor = { envoye: '#B8860B', accepte: '#6E8F4E', refuse: '#B23A2E', brouillon: '#8E9C95' };
+  const statutColor = { envoye: '#B8860B', accepte: '#6E8F4E', refuse: '#B23A2E', brouillon: '#66746D' };
   const statutLabel = { envoye: 'Envoye', accepte: 'Accepte', refuse: 'Refuse', brouillon: 'Brouillon' };
   list.innerHTML = d.map(function(dv) {
     return '<div style="padding:14px 16px;border-bottom:1px solid #F5F6F1">' +
@@ -954,7 +954,7 @@ function renderCptTVA() {
       const net = d.tva - d.tvaAchats;
       return '<div style="padding:12px 0;border-bottom:1px solid #EAE4DA">' +
         '<div style="display:flex;justify-content:space-between">' +
-          '<div><div style="font-size:12px;font-weight:600">' + m + '</div><div style="font-size:10px;color:#8E9C95">' + d.count + ' facture(s) · ' + d.achatsCount + ' achat(s)</div></div>' +
+          '<div><div style="font-size:12px;font-weight:600">' + m + '</div><div style="font-size:10px;color:#66746D">' + d.count + ' facture(s) · ' + d.achatsCount + ' achat(s)</div></div>' +
           '<div style="text-align:right"><div style="font-size:11px;color:#5B6B64">Collectee: ' + fmt(d.tva) + ' · Deductible: ' + fmt(d.tvaAchats) + '</div><div style="font-size:13px;font-weight:700;color:' + (net >= 0 ? '#7C5CA6' : '#B23A2E') + '">Nette: ' + fmt(net) + ' MAD</div></div>' +
         '</div>' +
       '</div>';
@@ -1048,24 +1048,24 @@ function renderCptDocuments() {
   const bcs = CPT.currentBonsCommande || [];
   const bls = CPT.currentBonsLivraison || [];
   const statutLabelBC = { brouillon: 'Brouillon', envoye: 'Envoye', confirme: '✅ Confirme', refuse: '❌ Refuse' };
-  const statutColorBC = { brouillon: '#8E9C95', envoye: '#B8860B', confirme: '#6E8F4E', refuse: '#B23A2E' };
+  const statutColorBC = { brouillon: '#66746D', envoye: '#B8860B', confirme: '#6E8F4E', refuse: '#B23A2E' };
   list.innerHTML =
-    '<div style="padding:10px 16px;font-size:11px;font-weight:700;color:#8E9C95;text-transform:uppercase">📋 Bons de commande (' + bcs.length + ')</div>' +
+    '<div style="padding:10px 16px;font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase">📋 Bons de commande (' + bcs.length + ')</div>' +
     (bcs.length ? bcs.map(function(bc) {
       const ht = (typeof bc.lignes === 'string' ? JSON.parse(bc.lignes || '[]') : (bc.lignes||[])).reduce(function(s,l){return s+(l.qte||1)*(l.pu||0);},0);
       return '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #F5F6F1">' +
-        '<div><div style="font-size:12px;font-weight:700">' + escapeHTML(bc.fournisseur||'') + '</div><div style="font-size:11px;color:#8E9C95">' + (bc.ref||'') + ' · ' + (bc.date_commande||'') + '</div></div>' +
-        '<div style="text-align:right"><div style="font-size:12px;font-weight:700">' + fmt(ht*1.2) + ' MAD</div><div style="font-size:10px;font-weight:600;color:' + (statutColorBC[bc.statut]||'#8E9C95') + '">' + (statutLabelBC[bc.statut]||bc.statut) + '</div></div>' +
+        '<div><div style="font-size:12px;font-weight:700">' + escapeHTML(bc.fournisseur||'') + '</div><div style="font-size:11px;color:#66746D">' + (bc.ref||'') + ' · ' + (bc.date_commande||'') + '</div></div>' +
+        '<div style="text-align:right"><div style="font-size:12px;font-weight:700">' + fmt(ht*1.2) + ' MAD</div><div style="font-size:10px;font-weight:600;color:' + (statutColorBC[bc.statut]||'#66746D') + '">' + (statutLabelBC[bc.statut]||bc.statut) + '</div></div>' +
       '</div>';
-    }).join('') : '<div style="text-align:center;padding:16px;color:#8E9C95;font-size:12px">Aucun bon de commande</div>') +
-    '<div style="padding:14px 16px 10px;font-size:11px;font-weight:700;color:#8E9C95;text-transform:uppercase">📦 Bons de livraison (' + bls.length + ')</div>' +
+    }).join('') : '<div style="text-align:center;padding:16px;color:#66746D;font-size:12px">Aucun bon de commande</div>') +
+    '<div style="padding:14px 16px 10px;font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase">📦 Bons de livraison (' + bls.length + ')</div>' +
     (bls.length ? bls.map(function(bl) {
       const facture = bl.facture_id ? (CPT.currentFactures || []).find(function(f) { return f.id === bl.facture_id; }) : null;
       return '<div style="padding:12px 16px;border-bottom:1px solid #F5F6F1">' +
         '<div style="font-size:12px;font-weight:700">' + escapeHTML(bl.client||'') + '</div>' +
-        '<div style="font-size:11px;color:#8E9C95">' + (bl.ref||'') + ' · ' + (bl.date_livraison||'') + (facture ? ' · 🔗 ' + escapeHTML(facture.ref) : '') + '</div>' +
+        '<div style="font-size:11px;color:#66746D">' + (bl.ref||'') + ' · ' + (bl.date_livraison||'') + (facture ? ' · 🔗 ' + escapeHTML(facture.ref) : '') + '</div>' +
       '</div>';
-    }).join('') : '<div style="text-align:center;padding:16px;color:#8E9C95;font-size:12px">Aucun bon de livraison</div>');
+    }).join('') : '<div style="text-align:center;padding:16px;color:#66746D;font-size:12px">Aucun bon de livraison</div>');
 }
 
 function renderCptInfos() {
@@ -1143,19 +1143,19 @@ async function renderVueATraiter() {
     '<div style="padding:16px">' +
       '<div style="font-size:14px;font-weight:700;color:#14241F;margin-bottom:12px">📥 A traiter</div>' +
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px">' +
-        '<div style="background:#F7EFDC;border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:#B8860B">' + totalLettrage + '</div><div style="font-size:10px;color:#B8860B">Non lettrees</div></div>' +
-        '<div style="background:#EDE6F0;border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:#7C5CA6">' + totalTVA + '</div><div style="font-size:10px;color:#7C5CA6">TVA a verifier</div></div>' +
+        '<div style="background:#F7EFDC;border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:#B8860B">' + totalLettrage + '</div><div style="font-size:10px;color:#B8860B">Non lettrées</div></div>' +
+        '<div style="background:#EDE6F0;border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:#7C5CA6">' + totalTVA + '</div><div style="font-size:10px;color:#7C5CA6">TVA à vérifier</div></div>' +
         '<div style="background:#F5E4E1;border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:#B23A2E">' + totalRem + '</div><div style="font-size:10px;color:#B23A2E">Remarques</div></div>' +
       '</div>' +
       (items.length ?
-        '<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#8E9C95;margin-bottom:10px">Par entreprise</div>' +
+        '<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">Par entreprise</div>' +
         items.map(function(item) {
           return '<div style="background:#fff;border-radius:12px;padding:14px;border:1px solid ' + item.bg.replace('F', 'E') + ';margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">' +
             '<div><div style="font-size:12px;font-weight:700">' + escapeHTML(item.entreprise) + '</div><div style="font-size:11px;color:' + item.color + ';font-weight:600;margin-top:2px">' + item.label + '</div></div>' +
             '<button data-eid="' + item.eid + '" data-filtre="' + item.type + '" class="btn-voir-ent" style="background:' + item.bg + ';color:' + item.color + ';border:none;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">Voir →</button>' +
           '</div>';
         }).join('') :
-        '<div style="text-align:center;padding:40px;color:#8E9C95"><div style="font-size:40px;margin-bottom:12px">✅</div><div style="font-size:14px;font-weight:600">Tout est a jour !</div></div>'
+        '<div style="text-align:center;padding:40px;color:#66746D"><div style="font-size:40px;margin-bottom:12px">✅</div><div style="font-size:14px;font-weight:600">Tout est a jour !</div></div>'
       ) +
     '</div>';
   if (list.dataset.clickBound !== '1') {
@@ -1196,9 +1196,9 @@ function renderHistorique() {
     (hist.length ? hist.map(function(h) {
       return '<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #F5F6F1;align-items:flex-start">' +
         '<div style="width:6px;height:6px;border-radius:50%;background:#1B5E4B;margin-top:5px;flex-shrink:0"></div>' +
-        '<div><div style="font-size:12px;font-weight:600;color:#14241F">' + escapeHTML(h.action) + '</div><div style="font-size:10px;color:#8E9C95;margin-top:2px">' + h.date + ' · ' + escapeHTML(h.comptable) + '</div></div>' +
+        '<div><div style="font-size:12px;font-weight:600;color:#14241F">' + escapeHTML(h.action) + '</div><div style="font-size:10px;color:#66746D;margin-top:2px">' + h.date + ' · ' + escapeHTML(h.comptable) + '</div></div>' +
       '</div>';
-    }).join('') : '<div style="text-align:center;color:#8E9C95;padding:40px">Aucune action enregistree</div>') +
+    }).join('') : '<div style="text-align:center;color:#66746D;padding:40px">Aucune action enregistree</div>') +
   '</div>';
 }
 
@@ -1278,7 +1278,7 @@ async function ouvrirGestionEntreprises() {
   overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,0.7);display:flex;align-items:flex-end';
   const box = document.createElement('div');
   box.style.cssText = 'background:#fff;border-radius:20px 20px 0 0;padding:24px;width:100%;max-height:85vh;overflow-y:auto';
-  const statutColor = { en_attente:'#B8860B', acceptee:'#6E8F4E', refusee:'#B23A2E', revoquee:'#8E9C95', archivee:'#8E9C95' };
+  const statutColor = { en_attente:'#B8860B', acceptee:'#6E8F4E', refusee:'#B23A2E', revoquee:'#66746D', archivee:'#66746D' };
   const statutLabel = { en_attente:'⏳ En attente', acceptee:'✅ Active', refusee:'❌ Refusee', revoquee:'🚫 Revoquee', archivee:'📦 Archivee' };
   box.innerHTML = '<div style="width:40px;height:4px;background:#DDE3DA;border-radius:2px;margin:0 auto 20px"></div>' +
     '<div style="font-size:17px;font-weight:700;margin-bottom:16px">🏢 Mes entreprises</div>' +
@@ -1287,7 +1287,7 @@ async function ouvrirGestionEntreprises() {
       '<input id="invite-ent-email" style="width:100%;padding:10px;border:1.5px solid #E8D9AE;border-radius:10px;font-size:13px;font-family:inherit;box-sizing:border-box;margin-bottom:8px" type="text" placeholder="Lien Tafir, nom de l entreprise, ou email">' +
       '<button id="btn-send-invite-ent" style="width:100%;padding:11px;background:#1B5E4B;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">📧 Envoyer l invitation</button>' +
     '</div>' +
-    '<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#8E9C95;margin-bottom:10px">Portefeuille (' + invites.length + ')</div>' +
+    '<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">Portefeuille (' + invites.length + ')</div>' +
     invites.map(function(inv) {
       const nomAffiche = nomEntreprise(inv.entreprise_id, inv.entreprise_email);
       return '<div style="background:#fff;border-radius:12px;border:1px solid #EAE4DA;padding:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">' +
@@ -1455,11 +1455,11 @@ function switchCptNav(tab) {
     content.innerHTML =
       '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:16px 16px 8px">' +
         kpiBox(nbEnts, 'Entreprises', '#1B5E4B', '#E7F2EC', 'entreprises') +
-        kpiBox(docsAControler, 'A controler', '#1B5E4B', '#E7F2EC', 'action') +
-        kpiBox(nonLettres, 'Non lettrees', '#B8860B', '#F7EFDC', 'action') +
-        kpiBox(tvaKo, 'TVA a verifier', '#7C5CA6', '#EDE6F0', 'action') +
+        kpiBox(docsAControler, 'À contrôler', '#1B5E4B', '#E7F2EC', 'action') +
+        kpiBox(nonLettres, 'Non lettrées', '#B8860B', '#F7EFDC', 'action') +
+        kpiBox(tvaKo, 'TVA à vérifier', '#7C5CA6', '#EDE6F0', 'action') +
         kpiBox(facturesEnRetard, 'Factures en retard', '#B23A2E', '#F5E4E1', 'action') +
-        kpiBox(nonRapprochees, 'A rapprocher', '#1B5E4B', '#E7F2EC', 'action') +
+        kpiBox(nonRapprochees, 'À rapprocher', '#1B5E4B', '#E7F2EC', 'action') +
       '</div>' +
       (nbEnts === 0 ? _cptEmptyState() : '') +
       (nbEnts > 0 ? '<div style="padding:0 16px 8px;text-align:right"><span onclick="exporterRapportMultiClients()" style="font-size:11px;color:#1B5E4B;text-decoration:underline;cursor:pointer">📊 Exporter le portefeuille (CSV)</span></div>' : '') +
@@ -1467,9 +1467,9 @@ function switchCptNav(tab) {
         '<input id="cpt-recherche-entreprise" class="f-inp" placeholder="🔍 Rechercher une entreprise..." oninput="CPT.rechercheEntreprise=this.value;renderListeEntreprises()" value="' + escapeHTML(CPT.rechercheEntreprise || '') + '">' +
       '</div>' +
       '<div style="padding:0 16px 4px;display:flex;justify-content:space-between;align-items:center">' +
-        '<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#8E9C95">Mes entreprises</div>' +
+        '<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#66746D">Mes entreprises</div>' +
         '<div style="display:flex;gap:6px">' +
-          '<button class="btn-tri-action" style="font-size:10px;padding:4px 8px;border:none;border-radius:8px;background:#E7F2EC;color:#1B5E4B;cursor:pointer;font-family:inherit;font-weight:600">Priorite</button>' +
+          '<button class="btn-tri-action" style="font-size:10px;padding:4px 8px;border:none;border-radius:8px;background:#E7F2EC;color:#1B5E4B;cursor:pointer;font-family:inherit;font-weight:600">Priorité</button>' +
           '<button class="btn-tri-lettrage" style="font-size:10px;padding:4px 8px;border:none;border-radius:8px;background:#EAE4DA;color:#5B6B64;cursor:pointer;font-family:inherit">Lettrage</button>' +
           '<button class="btn-tri-nom" style="font-size:10px;padding:4px 8px;border:none;border-radius:8px;background:#EAE4DA;color:#5B6B64;cursor:pointer;font-family:inherit">Nom</button>' +
         '</div>' +
@@ -1525,7 +1525,7 @@ function kpiBox(val, label, color, bg, filtre) {
 // entreprises n'a plus besoin d'ouvrir chaque dossier pour savoir
 // lesquels ont besoin d'intervention.
 function exporterRapportMultiClients() {
-  const lignes = [['Entreprise', 'Etat', 'Factures', 'Achats', 'Non lettrees', 'TVA a verifier', 'En retard', 'A rapprocher']];
+  const lignes = [['Entreprise', 'Etat', 'Factures', 'Achats', 'Non lettrées', 'TVA à vérifier', 'En retard', 'À rapprocher']];
   (CPT.entreprises || []).forEach(function(inv) {
     const factures = inv._factures || [];
     const achats = inv._achats || [];
@@ -1595,7 +1595,7 @@ function revenirEspaceComptable() {
 async function renderActiviteClients() {
   const list = el('cpt-ent-content');
   if (!list) return;
-  list.innerHTML = '<div style="padding:16px"><div style="font-size:14px;font-weight:700;color:#14241F;margin-bottom:14px">🔴 Activite recente</div><div style="text-align:center;padding:20px;color:#8E9C95">⏳ Chargement...</div></div>';
+  list.innerHTML = '<div style="padding:16px"><div style="font-size:14px;font-weight:700;color:#14241F;margin-bottom:14px">🔴 Activite recente</div><div style="text-align:center;padding:20px;color:#66746D">⏳ Chargement...</div></div>';
   try {
     const ids = (CPT.entreprises || []).map(function(e) { return e.entreprise_id; });
     if (!ids.length) { list.innerHTML = '<div class="empty"><div class="empty-ico">📡</div><div class="empty-title">Aucune entreprise</div></div>'; return; }
@@ -1621,11 +1621,11 @@ async function renderActiviteClients() {
     });
     events.sort(function(a, b) { return new Date(b.date) - new Date(a.date); });
     if (!events.length) { list.innerHTML = '<div class="empty"><div class="empty-ico">📡</div><div class="empty-title">Aucune activite recente</div><div>Rien de nouveau ces 7 derniers jours</div></div>'; return; }
-    const statutColor = { payee: '#6E8F4E', attente: '#B8860B', retard: '#B23A2E', brouillon: '#8E9C95', envoyee: '#1B5E4B', accepte: '#6E8F4E', refuse: '#B23A2E' };
+    const statutColor = { payee: '#6E8F4E', attente: '#B8860B', retard: '#B23A2E', brouillon: '#66746D', envoyee: '#1B5E4B', accepte: '#6E8F4E', refuse: '#B23A2E' };
     const statutLabel = { payee: 'Payee', attente: 'En attente', retard: 'En retard', brouillon: 'Brouillon', envoyee: 'Envoyee', accepte: 'Accepte', refuse: 'Refuse' };
     list.innerHTML = '<div style="padding:16px">' +
       '<div style="font-size:14px;font-weight:700;color:#14241F;margin-bottom:4px">📡 Activite recente</div>' +
-      '<div style="font-size:11px;color:#8E9C95;margin-bottom:14px">7 derniers jours · ' + events.length + ' evenement(s)</div>' +
+      '<div style="font-size:11px;color:#66746D;margin-bottom:14px">7 derniers jours · ' + events.length + ' evenement(s)</div>' +
       events.map(function(ev) {
         const dateStr = new Date(ev.date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
         return '<div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #F5F6F1;align-items:flex-start">' +
@@ -1633,9 +1633,9 @@ async function renderActiviteClients() {
           '<div style="flex:1">' +
             '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
               '<div><div style="font-size:12px;font-weight:700;color:#14241F">' + escapeHTML(ev.label) + '</div><div style="font-size:11px;color:#5B6B64;margin-top:1px">' + escapeHTML(ev.entreprise) + ' · ' + escapeHTML(ev.sous) + '</div></div>' +
-              '<div style="text-align:right;flex-shrink:0"><div style="font-size:12px;font-weight:700;color:#14241F">' + ev.montant + '</div><div style="font-size:9px;color:' + (statutColor[ev.statut] || '#8E9C95') + ';font-weight:600">' + (statutLabel[ev.statut] || ev.statut || '') + '</div></div>' +
+              '<div style="text-align:right;flex-shrink:0"><div style="font-size:12px;font-weight:700;color:#14241F">' + ev.montant + '</div><div style="font-size:9px;color:' + (statutColor[ev.statut] || '#66746D') + ';font-weight:600">' + (statutLabel[ev.statut] || ev.statut || '') + '</div></div>' +
             '</div>' +
-            '<div style="font-size:10px;color:#8E9C95;margin-top:3px">' + dateStr + '</div>' +
+            '<div style="font-size:10px;color:#66746D;margin-top:3px">' + dateStr + '</div>' +
           '</div>' +
         '</div>';
       }).join('') +
@@ -1676,7 +1676,7 @@ async function declarerTVAMois(mois) {
 async function renderCptReleves() {
   const list = el('cpt-ent-content');
   if (!list) return;
-  list.innerHTML = '<div style="padding:20px;text-align:center;color:#8E9C95">Chargement...</div>';
+  list.innerHTML = '<div style="padding:20px;text-align:center;color:#66746D">Chargement...</div>';
   try {
     const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/get_releves_entreprise', {
       method: 'POST',
@@ -1759,11 +1759,11 @@ async function ouvrirFactureComptable(factureId) {
     '</div>' +
     '<div style="margin:14px;background:#fff;border-radius:14px;padding:14px;border:1px solid #DDE3DA">' +
       '<div style="display:flex;justify-content:space-between;margin-bottom:10px">' +
-        '<div><div style="font-size:10px;color:#8E9C95">Date</div><div style="font-size:12px;font-weight:600">' + (fac.date_emission || '') + '</div></div>' +
-        '<div><div style="font-size:10px;color:#8E9C95">TTC</div><div style="font-size:18px;font-weight:800">' + fmt(fac.ttc || 0) + ' MAD</div></div>' +
+        '<div><div style="font-size:10px;color:#66746D">Date</div><div style="font-size:12px;font-weight:600">' + (fac.date_emission || '') + '</div></div>' +
+        '<div><div style="font-size:10px;color:#66746D">TTC</div><div style="font-size:18px;font-weight:800">' + fmt(fac.ttc || 0) + ' MAD</div></div>' +
       '</div>' +
       '<div style="display:flex;gap:8px">' +
-        '<div style="flex:1;background:#F5F6F1;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#8E9C95">HT</div><div style="font-size:12px;font-weight:600">' + fmt(fac.ht || 0) + '</div></div>' +
+        '<div style="flex:1;background:#F5F6F1;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#66746D">HT</div><div style="font-size:12px;font-weight:600">' + fmt(fac.ht || 0) + '</div></div>' +
         '<div style="flex:1;background:#EDE6F0;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#7C5CA6">TVA</div><div style="font-size:12px;font-weight:600;color:#7C5CA6">' + fmt(fac.tva || 0) + '</div></div>' +
       '</div>' +
     '</div>' +
@@ -1778,7 +1778,7 @@ async function ouvrirFactureComptable(factureId) {
         '<button id="btn-tva-ov" class="btn-tva-ov" style="width:32px;height:32px;border-radius:8px;border:2px solid ' + (ctrlFresh.tva_verifie ? '#7C5CA6' : '#DDE3DA') + ';background:' + (ctrlFresh.tva_verifie ? '#EDE6F0' : '#fff') + ';font-size:16px;cursor:pointer;font-family:inherit">' + (ctrlFresh.tva_verifie ? '☑' : '☐') + '</button>' +
       '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">' +
-        '<div><div style="font-size:12px;font-weight:600">Rapprochement bancaire</div><div style="font-size:10px;color:#8E9C95">' + ((fac.transactions_bancaires_liees||[]).length ? (fac.transactions_bancaires_liees||[]).length + ' transaction(s) liée(s)' : 'Aucune transaction liée') + '</div></div>' +
+        '<div><div style="font-size:12px;font-weight:600">Rapprochement bancaire</div><div style="font-size:10px;color:#66746D">' + ((fac.transactions_bancaires_liees||[]).length ? (fac.transactions_bancaires_liees||[]).length + ' transaction(s) liée(s)' : 'Aucune transaction liée') + '</div></div>' +
         '<button class="btn-rapprocher-ov" onclick="ouvrirRapprochementDepuisFacture(\'' + factureId + '\',\'facture\')" style="padding:7px 12px;border-radius:8px;border:none;background:' + ((fac.transactions_bancaires_liees||[]).length ? '#1B5E4B' : '#E7F2EC') + ';color:' + ((fac.transactions_bancaires_liees||[]).length ? '#fff' : '#1B5E4B') + ';font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">🏦 Rapprocher</button>' +
       '</div>' +
     '</div>' +
@@ -1928,7 +1928,7 @@ function renderComptableProfil() {
   if (infos) {
     const rows = [['Nom', nom], ['Cabinet', cabinet], ['Email', email], ['Specialite', meta.specialite || ''], ['Telephone', meta.tel || '']].filter(function(r) { return r[1]; });
     infos.innerHTML = rows.map(function(r) {
-      return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F5F6F1;font-size:12px"><span style="color:#8E9C95">' + r[0] + '</span><span style="font-weight:600">' + escapeHTML(String(r[1])) + '</span></div>';
+      return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F5F6F1;font-size:12px"><span style="color:#66746D">' + r[0] + '</span><span style="font-weight:600">' + escapeHTML(String(r[1])) + '</span></div>';
     }).join('');
   }
   window._cptLien = lien;
@@ -2050,7 +2050,7 @@ async function renderNotificationsComptable() {
               '<div><div style="font-size:13px;font-weight:700">' + escapeHTML(p.raison || inv.entreprise_email || '') + '</div>' +
                 '<div style="font-size:11px;color:#5B6B64">' + [p.secteur, p.ville].filter(Boolean).map(escapeHTML).join(' · ') + '</div>' +
                 (p.tel ? '<div style="font-size:11px;color:#5B6B64">📞 ' + escapeHTML(p.tel) + '</div>' : '') +
-                '<div style="font-size:11px;color:#8E9C95;margin-top:2px">' + escapeHTML(inv.entreprise_email || '') + '</div>' +
+                '<div style="font-size:11px;color:#66746D;margin-top:2px">' + escapeHTML(inv.entreprise_email || '') + '</div>' +
               '</div>' +
             '</div>' +
             '<div style="display:flex;gap:6px">' +
@@ -2060,8 +2060,8 @@ async function renderNotificationsComptable() {
             '</div>' +
           '</div>';
         }).join('') : '') +
-      (notifs.length ? '<div style="font-size:12px;font-weight:700;color:#8E9C95;text-transform:uppercase;margin:14px 0 10px">Autres notifications</div><div id="cpt-autres-notifs"></div>' : '') +
-      (!invitations.length && !notifs.length ? '<div style="text-align:center;padding:40px;color:#8E9C95"><div style="font-size:40px;margin-bottom:12px">✅</div><div style="font-size:14px;font-weight:600">Aucune notification</div></div>' : '') +
+      (notifs.length ? '<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;margin:14px 0 10px">Autres notifications</div><div id="cpt-autres-notifs"></div>' : '') +
+      (!invitations.length && !notifs.length ? '<div style="text-align:center;padding:40px;color:#66746D"><div style="font-size:40px;margin-bottom:12px">✅</div><div style="font-size:14px;font-weight:600">Aucune notification</div></div>' : '') +
     '</div>';
   const zoneAutres = document.getElementById('cpt-autres-notifs');
   if (zoneAutres && typeof htmlListeNotifications === 'function') {
@@ -2181,10 +2181,10 @@ function attacherControlsToViewer(factureId) {
   // de la de-lettrer (comportement inverse), un second clic etait
   // necessaire pour revenir a un comportement normal.
   bar.innerHTML =
-    '<button class="btn-l-ctrl" data-fid="' + factureId + '" data-lettre="' + (ctrl.lettre ? '1' : '0') + '" style="width:44px;height:44px;border-radius:10px;border:none;background:' + (ctrl.lettre ? '#6E8F4E' : '#EAE4DA') + ';color:' + (ctrl.lettre ? '#fff' : '#8E9C95') + ';font-size:18px;font-weight:900;cursor:pointer;font-family:inherit">L</button>' +
-    '<div style="flex:1"><div style="font-size:12px;font-weight:700" id="pdf-ctrl-lettre-txt">' + (ctrl.lettre ? '✓ Lettre' : 'Non lettre') + '</div><div style="font-size:10px;color:#8E9C95">' + (ctrl.lettre_at ? new Date(ctrl.lettre_at).toLocaleDateString('fr-FR') : '') + '</div></div>' +
-    '<button class="btn-t-ctrl" data-fid="' + factureId + '" data-tva="' + (ctrl.tva_verifie ? '1' : '0') + '" style="width:44px;height:44px;border-radius:10px;border:none;background:' + (ctrl.tva_verifie ? '#7C5CA6' : '#EAE4DA') + ';color:' + (ctrl.tva_verifie ? '#fff' : '#8E9C95') + ';font-size:18px;font-weight:900;cursor:pointer;font-family:inherit">T</button>' +
-    '<div style="flex:1"><div style="font-size:12px;font-weight:700" id="pdf-ctrl-tva-txt">' + (ctrl.tva_verifie ? '✓ TVA ok' : 'TVA non verifiee') + '</div><div style="font-size:10px;color:#8E9C95">' + (ctrl.tva_verifie_at ? new Date(ctrl.tva_verifie_at).toLocaleDateString('fr-FR') : '') + '</div></div>' +
+    '<button class="btn-l-ctrl" data-fid="' + factureId + '" data-lettre="' + (ctrl.lettre ? '1' : '0') + '" style="width:44px;height:44px;border-radius:10px;border:none;background:' + (ctrl.lettre ? '#6E8F4E' : '#EAE4DA') + ';color:' + (ctrl.lettre ? '#fff' : '#66746D') + ';font-size:18px;font-weight:900;cursor:pointer;font-family:inherit">L</button>' +
+    '<div style="flex:1"><div style="font-size:12px;font-weight:700" id="pdf-ctrl-lettre-txt">' + (ctrl.lettre ? '✓ Lettre' : 'Non lettre') + '</div><div style="font-size:10px;color:#66746D">' + (ctrl.lettre_at ? new Date(ctrl.lettre_at).toLocaleDateString('fr-FR') : '') + '</div></div>' +
+    '<button class="btn-t-ctrl" data-fid="' + factureId + '" data-tva="' + (ctrl.tva_verifie ? '1' : '0') + '" style="width:44px;height:44px;border-radius:10px;border:none;background:' + (ctrl.tva_verifie ? '#7C5CA6' : '#EAE4DA') + ';color:' + (ctrl.tva_verifie ? '#fff' : '#66746D') + ';font-size:18px;font-weight:900;cursor:pointer;font-family:inherit">T</button>' +
+    '<div style="flex:1"><div style="font-size:12px;font-weight:700" id="pdf-ctrl-tva-txt">' + (ctrl.tva_verifie ? '✓ TVA ok' : 'TVA non verifiee') + '</div><div style="font-size:10px;color:#66746D">' + (ctrl.tva_verifie_at ? new Date(ctrl.tva_verifie_at).toLocaleDateString('fr-FR') : '') + '</div></div>' +
     '<button class="btn-rapprocher-ctrl" onclick="ouvrirRapprochementDepuisFacture(\'' + factureId + '\',\'facture\')" title="Rapprocher avec une transaction bancaire" style="width:44px;height:44px;border-radius:10px;border:none;background:#1B5E4B;color:#fff;font-size:18px;cursor:pointer;font-family:inherit">🏦</button>' +
     '<button class="btn-open-remarques" style="padding:8px 12px;background:#0F1F1A;color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">📝 Remarques</button>';
   viewer.appendChild(bar);

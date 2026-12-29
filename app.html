@@ -227,7 +227,7 @@
 <script src="js/dictee-facture.js?v=1795015873"></script>
 <script src="js/export-ventes.js?v=1"></script>
 <script src="js/anti-doublons.js?v=1"></script>
-<script src="js/menu-lateral.js?v=20261229d"></script>
+<script src="js/menu-lateral.js?v=20261229g"></script>
   <script src="js/nav.js?v=20261225"></script>
   <script src="js/marche.js?v=1789327380"></script>
   <script src="js/contrats.js?v=1789327380"></script>
@@ -246,11 +246,11 @@
   <script src="js/caisse.js?v=1"></script>
   <script src="js/creances.js?v=1"></script>
   <script src="js/liaisons.js?v=1"></script>
-  <script src="js/metiers.js?v=1"></script>
-  <script src="js/admin.js?v=20261229e"></script>
+  <script src="js/metiers.js?v=2"></script>
+  <script src="js/admin.js?v=20261229f"></script>
   <script src="js/a11y.js?v=1"></script>
   <script src="js/profil.js?v=20261225"></script>
-  <script src="js/comptable.js?v=1795015873"></script>
+  <script src="js/comptable.js?v=20261229h"></script>
   <script src="js/messages.js?v=1789327380"></script>
 <script src="js/achats.js?v=1789327380"></script>
 <script src="js/stock.js?v=1789327380"></script>
@@ -396,7 +396,7 @@
       <div><label class="f-lbl">Ville</label><input id="na-ville" class="f-inp" placeholder="Ex: Meknès"></div>
     </div>
   </div>
-  <div class="note" style="margin:0 20px 16px;font-size:11px;color:#8E9C95">Votre nom d'entreprise et vos coordonnées (si visibles dans l'annuaire) seront communiqués aux personnes qui ouvrent votre annonce.</div>
+  <div class="note" style="margin:0 20px 16px;font-size:11px;color:#66746D">Votre nom d'entreprise et vos coordonnées (si visibles dans l'annuaire) seront communiqués aux personnes qui ouvrent votre annonce.</div>
   <div class="send-row" style="grid-template-columns:1fr">
     <button class="s-btn blue" onclick="sauvegarderAnnonce()">📢 Publier l'annonce</button>
   </div>
@@ -467,7 +467,7 @@
   </div>
   <div id="ab-options-avancees" style="display:none">
     <div class="form-section"><label class="f-lbl">Chantier / Projet</label><input id="ab-chantier" class="f-inp" placeholder="Optionnel"></div>
-    <div class="form-section"><label class="f-lbl">Date de fin du contrat (optionnelle)</label><input id="ab-date-fin" class="f-inp" type="date"><div style="font-size:11px;color:#8E9C95;margin-top:4px">Laissez vide pour une récurrence sans limite de durée. Une alerte vous préviendra 30 jours avant l'échéance.</div></div>
+    <div class="form-section"><label class="f-lbl">Date de fin du contrat (optionnelle)</label><input id="ab-date-fin" class="f-inp" type="date"><div style="font-size:11px;color:#66746D;margin-top:4px">Laissez vide pour une récurrence sans limite de durée. Une alerte vous préviendra 30 jours avant l'échéance.</div></div>
   </div>
   <div class="form-section">
     <div class="f-row">
@@ -573,7 +573,7 @@
     <div id="zone-video-partage" style="display:none;background:#000;padding:8px">
       <video id="video-partage-ecran" autoplay playsinline style="width:100%;border-radius:8px;display:block"></video>
     </div>
-    <div id="partage-ecran-statut" style="font-size:11px;color:#8E9C95;text-align:center;padding:4px"></div>
+    <div id="partage-ecran-statut" style="font-size:11px;color:#66746D;text-align:center;padding:4px"></div>
     <div id="chat-ticket-messages" style="flex:1;overflow-y:auto;padding:16px 20px"></div>
     <div style="display:flex;gap:8px;padding:12px 20px;border-top:1px solid #DDE3DA;background:#fff">
       <input id="chat-ticket-input" class="f-inp" placeholder="Votre message..." style="flex:1" onkeypress="if(event.key==='Enter')envoyerMessageTicket()">
@@ -617,7 +617,7 @@
 
       <div class="p-card">
         <div class="p-card-title">💬 Assistant Tafir</div>
-        <div style="font-size:10px;color:#8E9C95;padding:0 16px 10px">Répond aux questions fréquentes — pas une IA, juste des réponses toutes prêtes. Contactez le support ci-dessus pour un vrai humain.</div>
+        <div style="font-size:10px;color:#66746D;padding:0 16px 10px">Répond aux questions fréquentes — pas une IA, juste des réponses toutes prêtes. Contactez le support ci-dessus pour un vrai humain.</div>
         <div id="chatbot-messages" style="padding:10px 16px;max-height:280px;overflow-y:auto"></div>
         <div style="display:flex;gap:8px;padding:10px 16px 16px">
           <input id="chatbot-input" class="f-inp" placeholder="Posez votre question..." style="flex:1" onkeydown="if(event.key==='Enter'){envoyerMessageChatbot();}">
@@ -644,7 +644,7 @@
           <p>Tafir évolue en continu, avec un objectif clair : aider les entreprises marocaines à se préparer à une possible généralisation de la facturation électronique, tout en simplifiant leur gestion de tous les jours.</p>
         </div>
       </div>
-      <div style="font-size:10px;color:#8E9C95;text-align:center;margin-top:16px">⚠️ Texte générique à personnaliser selon votre histoire réelle.</div>
+      <div style="font-size:10px;color:#66746D;text-align:center;margin-top:16px">⚠️ Texte générique à personnaliser selon votre histoire réelle.</div>
     </div>
     <div class="pb"></div>
   </div>
@@ -934,7 +934,7 @@
     " style="font-size:12px;color:#B23A2E;font-weight:600;cursor:pointer"><span id="achat-lbl-options">▼ Options avancées (chantier, échéance, catégorie...)</span></span>
   </div>
   <div id="achat-options-avancees" style="display:none">
-    <div class="form-section"><div class="form-label">Chantier / Projet (optionnel)</div><input class="form-input" id="achat-chantier" placeholder="Ex: Villa Casablanca"><div style="font-size:10px;color:#8E9C95;margin-top:4px">Renseignez le même nom que sur la facture liée pour suivre sa rentabilité</div></div>
+    <div class="form-section"><div class="form-label">Chantier / Projet (optionnel)</div><input class="form-input" id="achat-chantier" placeholder="Ex: Villa Casablanca"><div style="font-size:10px;color:#66746D;margin-top:4px">Renseignez le même nom que sur la facture liée pour suivre sa rentabilité</div></div>
     <div style="padding:0 20px"><div class="form-label">Échéance</div><input class="form-input" id="achat-echeance" type="date"></div>
     <div class="form-section" style="margin-top:14px"><div class="form-label">Catégorie</div><select class="form-input" id="achat-categorie"><option value="materiel">Matériel</option><option value="services">Services</option><option value="fournitures">Fournitures</option><option value="transport">Transport</option><option value="autre">Autre</option></select></div>
     <div class="form-section"><div class="form-label">Note</div><textarea class="form-input" id="achat-note" rows="2" placeholder="Notes..."></textarea></div>
@@ -949,7 +949,7 @@
       <button class="add-ligne" style="flex:1" onclick="openAddLigneAchat()">＋ Ligne manuelle</button>
       <button class="add-ligne" style="flex:1;color:#55702E;border-color:#55702E" onclick="ouvrirCatalogueAchat()">📦 Depuis le catalogue</button>
     </div>
-    <div style="font-size:11px;color:#8E9C95;margin-top:6px">Une ligne liée au catalogue alimente automatiquement le stock à l'enregistrement.</div>
+    <div style="font-size:11px;color:#66746D;margin-top:6px">Une ligne liée au catalogue alimente automatiquement le stock à l'enregistrement.</div>
   </div>
   <div style="margin:0 20px 14px;background:#F5F6F1;border-radius:12px;padding:12px">
     <div style="display:flex;justify-content:space-between;font-size:12px;color:#5B6B64;margin-bottom:4px"><span>HT</span><span id="achat-ht-display">0,00 MAD</span></div>
@@ -957,7 +957,7 @@
     <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>TTC</span><span id="achat-ttc-display">0,00 MAD</span></div>
   </div>
   <div class="form-section"><div class="form-label">Statut</div><select class="form-input" id="achat-statut"><option value="attente">En attente</option><option value="payee">Payée</option></select></div>
-  <div id="achat-pj-bloc" style="margin:0 20px 14px"><div class="form-label">Photo de la facture</div><label style="display:block;background:#F5F6F1;border:2px dashed #DDE3DA;border-radius:10px;padding:16px;text-align:center;cursor:pointer;font-size:13px;color:#5B6B64">📷 Prendre en photo<input type="file" id="achat-pj" accept="image/*" capture="environment" style="display:none" onchange="previewAchatPJ(event)"></label><label style="display:block;margin-top:6px;text-align:center;font-size:11px;color:#8E9C95;text-decoration:underline;cursor:pointer">Choisir depuis la galerie / un PDF<input type="file" id="achat-pj-galerie" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="previewAchatPJ(event)"></label><div style="text-align:center;margin-top:6px" id="verrou-ocr-achats"></div><div id="achat-pj-preview" style="margin-top:8px"></div></div>
+  <div id="achat-pj-bloc" style="margin:0 20px 14px"><div class="form-label">Photo de la facture</div><label style="display:block;background:#F5F6F1;border:2px dashed #DDE3DA;border-radius:10px;padding:16px;text-align:center;cursor:pointer;font-size:13px;color:#5B6B64">📷 Prendre en photo<input type="file" id="achat-pj" accept="image/*" capture="environment" style="display:none" onchange="previewAchatPJ(event)"></label><label style="display:block;margin-top:6px;text-align:center;font-size:11px;color:#66746D;text-decoration:underline;cursor:pointer">Choisir depuis la galerie / un PDF<input type="file" id="achat-pj-galerie" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="previewAchatPJ(event)"></label><div style="text-align:center;margin-top:6px" id="verrou-ocr-achats"></div><div id="achat-pj-preview" style="margin-top:8px"></div></div>
   <input type="hidden" id="achat-fournisseur-id" value=""><input type="hidden" id="achat-fournisseur-banipay" value="0">
   <div style="padding:0 20px 20px"><button class="a-btn" onclick="sauvegarderAchat()" style="background:linear-gradient(135deg,#B23A2E,#8E2E24);color:#fff">💾 Enregistrer</button></div>
   <div class="pb"></div>
@@ -1281,7 +1281,7 @@
     <div id="caisse-tickets"></div>
   </div>
   <div style="position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #DDE3DA;padding:10px 16px;display:flex;align-items:center;gap:12px;z-index:50">
-    <div style="flex:1"><div style="font-size:11px;color:#8E9C95">Total TTC</div><div id="caisse-total" style="font-size:22px;font-weight:800;color:#14241F">0,00 MAD</div></div>
+    <div style="flex:1"><div style="font-size:11px;color:#66746D">Total TTC</div><div id="caisse-total" style="font-size:22px;font-weight:800;color:#14241F">0,00 MAD</div></div>
     <button type="button" id="caisse-encaisser" disabled onclick="CAISSE.encaisser()" style="padding:14px 22px;border:none;border-radius:12px;background:#1B5E4B;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">Encaisser</button>
   </div>
 </div>
@@ -1304,7 +1304,7 @@
       <span onclick="exporterProduitsCSV()" style="font-size:11px;font-weight:600;color:#fff;cursor:pointer;background:rgba(255,255,255,0.15);padding:5px 10px;border-radius:14px">📥 Export CSV</span>
     </div>
   </div>
-  <div style="padding:8px 20px 0"><button onclick="telechargerTemplateProduitsCSV()" style="background:none;border:none;color:#8E9C95;font-size:11px;text-decoration:underline;cursor:pointer;font-family:inherit">Télécharger un modèle CSV vide</button></div>
+  <div style="padding:8px 20px 0"><button onclick="telechargerTemplateProduitsCSV()" style="background:none;border:none;color:#66746D;font-size:11px;text-decoration:underline;cursor:pointer;font-family:inherit">Télécharger un modèle CSV vide</button></div>
   <div style="padding:10px 20px 0"><div style="display:flex;gap:8px"><input class="f-inp" style="flex:1;min-width:0" id="search-produit-inp" placeholder="🔍 Nom, référence ou code-barres..." oninput="renderProduits()"><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px;font-weight:700;color:#1B5E4B" onclick="CB.scannerPourStock()">📷 Scanner<br>stock</button></div></div>
   <div style="padding:8px 20px 0">
     <select class="f-inp" id="produits-tri" onchange="renderProduits()">
@@ -1380,7 +1380,7 @@
       document.getElementById('p-lbl-options').textContent = masque ? '▲ Masquer' : '▼ Options avancées (référence, stock, coût d\\u2019achat...)';
     " style="font-size:12px;color:#7C5CA6;font-weight:600;cursor:pointer"><span id="p-lbl-options">▼ Options avancées (référence, stock, coût d'achat...)</span></span>
   </div>
-    <div class="form-section"><label class="f-lbl">Code-barres</label><div style="display:flex;gap:8px"><input id="p-cb" class="f-inp" style="flex:1;min-width:0" inputmode="text" autocomplete="off" maxlength="64" placeholder="Scannez ou tapez le code"><button type="button" class="f-inp" style="width:auto;cursor:pointer" onclick="CB.scannerDansChamp('p-cb')" aria-label="Scanner">&#128247;</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.genererInterne('p-cb')">Cr&#233;er un code</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.etiquetteDepuisChamp('p-cb','p-nom','p-prix-ttc')">&#127991;&#65039; &#201;tiquette</button></div><div style="font-size:11px;color:#8E9C95;margin-top:4px">Lecteur USB ou Bluetooth : cliquez dans le champ puis scannez.</div></div>
+    <div class="form-section"><label class="f-lbl">Code-barres</label><div style="display:flex;gap:8px"><input id="p-cb" class="f-inp" style="flex:1;min-width:0" inputmode="text" autocomplete="off" maxlength="64" placeholder="Scannez ou tapez le code"><button type="button" class="f-inp" style="width:auto;cursor:pointer" onclick="CB.scannerDansChamp('p-cb')" aria-label="Scanner">&#128247;</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.genererInterne('p-cb')">Cr&#233;er un code</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.etiquetteDepuisChamp('p-cb','p-nom','p-prix-ttc')">&#127991;&#65039; &#201;tiquette</button></div><div style="font-size:11px;color:#66746D;margin-top:4px">Lecteur USB ou Bluetooth : cliquez dans le champ puis scannez.</div></div>
   <div id="p-options-avancees" style="display:none">
     <div class="form-section">
       <div class="f-row">
@@ -1427,7 +1427,7 @@
   </div>
   <!-- QR -->
   <div style="background:#fff;border-radius:12px;margin:16px;padding:16px;border:1px solid #EAE4DA;text-align:center">
-    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#8E9C95;margin-bottom:12px">Lien public</div>
+    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin-bottom:12px">Lien public</div>
     <!-- FIX: cet élément était auparavant absent du HTML alors que renderProfil()
          essayait déjà de le remplir (setEl('pv-lien', ...)) — le lien affiché
          sous le QR ne correspondait donc jamais au vrai lien public encodé
@@ -1460,7 +1460,7 @@
     </div>
 
     <div class="groupe-label">Mon entreprise</div>
-    <button class="p-btn" onclick="renderBrouillons();goScreen('brouillons',null)" style="color:#8E9C95">📝 Brouillons</button>
+    <button class="p-btn" onclick="renderBrouillons();goScreen('brouillons',null)" style="color:#66746D">📝 Brouillons</button>
     <button class="p-btn" onclick="window._retourContrats='profil';renderModelesContrats();goScreen('contrats',null)" style="color:#1B5E4B">📄 Modèles de contrats</button>
 
     <!-- Section Mon Comptable -->
@@ -1483,7 +1483,7 @@
 
     <div class="groupe-label">Aide</div>
     <button class="p-btn" onclick="window._retourSupport='profil';window._retourQuiSommesNous='profil';goScreen('support',null)" style="color:#1B5E4B">🆘 Support</button>
-    <button class="p-btn" onclick="window._retourQuiSommesNous='profil';goScreen('qui-sommes-nous',null)" style="color:#8E9C95">ℹ️ Qui sommes-nous</button>
+    <button class="p-btn" onclick="window._retourQuiSommesNous='profil';goScreen('qui-sommes-nous',null)" style="color:#66746D">ℹ️ Qui sommes-nous</button>
 
     <div class="pb"></div>
     <a class="p-btn" href="legal.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">📄 Mentions légales · CGU · Confidentialité</a>
@@ -1512,11 +1512,11 @@
     <label class="f-lbl">Email</label><input id="pe-email" class="f-inp" type="email" style="margin-bottom:10px">
     <label class="f-lbl">Site web</label><input id="pe-web" class="f-inp" style="margin-bottom:10px">
     <label class="f-lbl">RC</label><input id="pe-rc" class="f-inp" inputmode="numeric" pattern="[0-9]*" placeholder="Numérique, ex: 123456" style="margin-bottom:2px">
-    <div style="font-size:10px;color:#8E9C95;margin-bottom:10px">Numéro du registre de commerce (chiffres uniquement) — l'auto-entrepreneur n'en a pas, laissez vide.</div>
+    <div style="font-size:10px;color:#66746D;margin-bottom:10px">Numéro du registre de commerce (chiffres uniquement) — l'auto-entrepreneur n'en a pas, laissez vide.</div>
     <label class="f-lbl">Identifiant Fiscal (IF)</label><input id="pe-if" class="f-inp" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Ex: 12345678" style="margin-bottom:2px">
-    <div style="font-size:10px;color:#8E9C95;margin-bottom:10px">Attribué par la DGI, chiffres uniquement.</div>
+    <div style="font-size:10px;color:#66746D;margin-bottom:10px">Attribué par la DGI, chiffres uniquement.</div>
     <label class="f-lbl">ICE</label><input id="pe-ice" class="f-inp" inputmode="numeric" pattern="[0-9]{15}" maxlength="15" placeholder="15 chiffres exactement" style="margin-bottom:2px">
-    <div style="font-size:10px;color:#8E9C95;margin-bottom:10px">Exactement 15 chiffres — c'est le format imposé par la DGI, sans exception.</div>
+    <div style="font-size:10px;color:#66746D;margin-bottom:10px">Exactement 15 chiffres — c'est le format imposé par la DGI, sans exception.</div>
     <label class="f-lbl">Patente</label><input id="pe-patente" class="f-inp" style="margin-bottom:10px">
     <label class="f-lbl">CNSS</label><input id="pe-cnss" class="f-inp" style="margin-bottom:10px">
     <label class="f-lbl">Banque</label><input id="pe-banque" class="f-inp" style="margin-bottom:10px">
@@ -1526,13 +1526,13 @@
          sauvegardés par goProfilEdit()/saveProfil() — le formulaire lui-
          même n'existait tout simplement pas, donc rien ne pouvait
          jamais être saisi ni affiché. -->
-    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#8E9C95;margin:14px 0 8px">Informations complémentaires</div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin:14px 0 8px">Informations complémentaires</div>
     <label class="f-lbl">Objectif de chiffre d'affaires mensuel (MAD)</label><input id="pe-objectif" class="f-inp" type="number" style="margin-bottom:10px">
     <label class="f-lbl">Format de numérotation</label><input id="pe-numerotation" class="f-inp" placeholder="Ex: FAC-{annee}-{numero}" style="margin-bottom:10px">
     <label class="f-lbl">Capital social (MAD)</label><input id="pe-capital-social" class="f-inp" type="number" style="margin-bottom:10px">
     <label class="f-lbl">Date de création de l'entreprise</label><input id="pe-date-creation" class="f-inp" type="date" style="margin-bottom:10px">
     <label class="f-lbl">Régime fiscal</label><input id="pe-regime-fiscal" class="f-inp" placeholder="Ex: Réel simplifié" style="margin-bottom:10px">
-    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#8E9C95;margin:14px 0 8px">Profil public (Annuaire Tafir)</div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin:14px 0 8px">Profil public (Annuaire Tafir)</div>
     <label class="f-lbl">Description de l'entreprise</label><textarea id="pe-description" class="f-inp" rows="3" placeholder="Décrivez votre activité..." style="margin-bottom:10px"></textarea>
     <label class="f-lbl">Horaires d'ouverture</label><input id="pe-horaires" class="f-inp" placeholder="Ex: Lun-Ven 9h-18h" style="margin-bottom:10px">
     <label class="f-lbl">Zone d'intervention</label><input id="pe-zone-intervention" class="f-inp" placeholder="Ex: Casablanca et environs" style="margin-bottom:10px">
@@ -1543,7 +1543,7 @@
     <label class="f-lbl">🎨 Couleur d'accent des PDF (factures)</label>
     <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
       <input id="pe-couleur" type="color" value="#1B5E4B" style="width:52px;height:40px;border:1.5px solid #DDE3DA;border-radius:10px;padding:2px;cursor:pointer">
-      <div style="font-size:11px;color:#8E9C95">S'applique aux factures uniquement — devis/avoirs gardent leur code couleur habituel</div>
+      <div style="font-size:11px;color:#66746D">S'applique aux factures uniquement — devis/avoirs gardent leur code couleur habituel</div>
     </div>
     <div style="margin-bottom:12px">
       <div class="f-lbl">Logo entreprise</div>
@@ -1554,7 +1554,7 @@
     </div>
     <div style="margin-bottom:12px">
       <div class="f-lbl">✍️ Ma signature / cachet</div>
-      <div style="font-size:11px;color:#8E9C95;margin-bottom:8px">S'appose automatiquement sur vos documents, à côté de la signature du client une fois le document accepté</div>
+      <div style="font-size:11px;color:#66746D;margin-bottom:8px">S'appose automatiquement sur vos documents, à côté de la signature du client une fois le document accepté</div>
       <canvas id="pe-sig-canvas" style="width:100%;height:120px;background:#F5F6F1;border:1.5px dashed #BFCBBF;border-radius:10px;touch-action:none;display:block;margin-bottom:8px"></canvas>
       <div style="display:flex;gap:8px">
         <button onclick="typeof effacerSignatureEntreprise==='function' && effacerSignatureEntreprise()" class="s-btn gray" style="flex:1">🔄 Effacer</button>
@@ -1625,7 +1625,7 @@
   <!-- NOUVEAU : sélecteur de dates, visible seulement en mode "Personnalisée" -->
   <div id="stats-dates-perso" style="display:none;padding:0 20px 14px;gap:8px;align-items:center">
     <input type="date" id="stats-date-debut" class="f-inp" style="flex:1" onchange="appliquerDatesPersonnalisees()">
-    <span style="font-size:12px;color:#8E9C95">au</span>
+    <span style="font-size:12px;color:#66746D">au</span>
     <input type="date" id="stats-date-fin" class="f-inp" style="flex:1" onchange="appliquerDatesPersonnalisees()">
   </div>
   <!-- FIX (retour utilisateur — style à améliorer, trop chargé) : les
@@ -1664,7 +1664,7 @@
     </div>
     <div style="padding:0 20px 10px;display:flex;gap:8px;align-items:center">
       <input type="number" id="stats-montant-min" class="f-inp" placeholder="Montant min" style="flex:1" onchange="appliquerFiltreMontantStats()">
-      <span style="font-size:12px;color:#8E9C95">à</span>
+      <span style="font-size:12px;color:#66746D">à</span>
       <input type="number" id="stats-montant-max" class="f-inp" placeholder="Montant max" style="flex:1" onchange="appliquerFiltreMontantStats()">
     </div>
   </div>
@@ -1752,7 +1752,7 @@
         <label class="a-lbl">Mot de passe</label>
         <div style="position:relative">
           <input id="login-password" class="a-inp" type="password" placeholder="••••••••" autocomplete="current-password" style="padding-right:44px">
-          <button type="button" onclick="togglePwd('login-password','eye-login')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#8E9C95;padding:0" id="eye-login">👁️</button>
+          <button type="button" aria-label="Afficher ou masquer le mot de passe" onclick="togglePwd('login-password','eye-login')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#66746D;padding:0" id="eye-login">👁️</button>
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin:10px 0">
           <input type="checkbox" id="remember-me" checked style="width:16px;height:16px;cursor:pointer" onchange="toggleRememberMe()">
@@ -1766,13 +1766,13 @@
         <div class="a-link" style="font-size:11px;margin-top:6px"><a href="legal.html#mentions" target="_blank" rel="noopener">Mentions légales</a> · <a href="legal.html#cgu" target="_blank" rel="noopener">CGU</a> · <a href="legal.html#confidentialite" target="_blank" rel="noopener">Confidentialité</a></div>
       </div>
       <div id="aw-signup" style="display:none">
-        <div style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#8E9C95;font-size:13px;margin-bottom:16px" onclick="switchTab('login')">← Retour</div>
+        <div style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#66746D;font-size:13px;margin-bottom:16px" onclick="switchTab('login')">← Retour</div>
         <div class="auth-title">Créer un compte gratuit</div>
         <div id="zone-google-inscription"></div>
 
         <!-- ÉTAPE 1: Choisir le type de compte EN PREMIER -->
         <div style="margin-bottom:16px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#8E9C95;margin-bottom:10px;text-align:center">Je suis...</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin-bottom:10px;text-align:center">Je suis...</div>
           <div style="display:flex;gap:8px">
             <div id="role-entreprise" onclick="selectRole('entreprise')" style="flex:1;border:2px solid #1B5E4B;border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;background:#E7F2EC">
               <div style="font-size:28px;margin-bottom:6px">🏢</div>
@@ -1800,7 +1800,7 @@
         <label class="a-lbl">Mot de passe</label>
         <div style="position:relative">
           <input id="signup-password" class="a-inp" type="password" placeholder="8 caractères minimum" oninput="checkPwdStrength()" autocomplete="new-password" style="padding-right:44px">
-          <button type="button" onclick="togglePwd('signup-password','eye-signup')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#8E9C95;padding:0" id="eye-signup">👁️</button>
+          <button type="button" onclick="togglePwd('signup-password','eye-signup')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#66746D;padding:0" id="eye-signup">👁️</button>
         </div>
         <div class="pwd-bar"><div id="pwd-bar" class="pwd-fill"></div></div>
         <div id="pwd-hint" class="pwd-hint">Avec 1 majuscule et 1 chiffre</div>
@@ -1814,7 +1814,7 @@
                style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true">
         <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0 4px">
           <input type="checkbox" id="signup-cgu" style="width:18px;height:18px;margin-top:2px;flex:none;cursor:pointer">
-          <label for="signup-cgu" style="font-size:12px;color:#5B6B64;line-height:1.5;cursor:pointer">J'accepte les <a href="legal.html#cgu" target="_blank" rel="noopener" style="color:#2F7F82;font-weight:600">conditions d'utilisation</a> et la <a href="legal.html#confidentialite" target="_blank" rel="noopener" style="color:#2F7F82;font-weight:600">politique de confidentialité</a>.</label>
+          <label for="signup-cgu" style="font-size:12px;color:#5B6B64;line-height:1.5;cursor:pointer">J'accepte les <a href="legal.html#cgu" target="_blank" rel="noopener" style="color:#28706F;font-weight:600">conditions d'utilisation</a> et la <a href="legal.html#confidentialite" target="_blank" rel="noopener" style="color:#28706F;font-weight:600">politique de confidentialité</a>.</label>
         </div>
         <button class="a-btn a-btn-blue" onclick="doSignup()" style="margin-top:8px">Créer mon compte</button>
         <div class="a-link">Déjà inscrit ? <a onclick="switchTab('login')">Se connecter</a></div>
@@ -1825,7 +1825,7 @@
           <div class="auth-title" style="margin-bottom:8px">V&#233;rifiez votre email</div>
           <div style="font-size:13px;color:#5B6B64;line-height:1.5">Lien envoy&#233; &#224;</div>
           <div style="font-size:14px;font-weight:600;color:#1B5E4B;margin:8px 0;word-break:break-all" id="confirm-email-display">&#8212;</div>
-          <div style="font-size:12px;color:#8E9C95">Cliquez le lien pour activer votre compte</div>
+          <div style="font-size:12px;color:#66746D">Cliquez le lien pour activer votre compte</div>
         </div>
         <div style="background:#F7EFDC;border-left:3px solid #B8860B;border-radius:8px;padding:12px;font-size:12px;color:#7A5A0E;margin-bottom:16px">
           &#9888; V&#233;rifiez vos <strong>spams</strong> si vous ne trouvez pas l'email.
@@ -1967,7 +1967,7 @@
   <div class="pb"></div>
   <div class="form-section"><label class="f-lbl">D&#233;signation *</label><input id="mp-nom" class="f-inp"></div>
   <div class="form-section"><label class="f-lbl">R&#233;f&#233;rence</label><input id="mp-ref" class="f-inp"></div>
-  <div class="form-section"><label class="f-lbl">Code-barres</label><div style="display:flex;gap:8px"><input id="mp-cb" class="f-inp" style="flex:1;min-width:0" inputmode="text" autocomplete="off" maxlength="64" placeholder="Scannez ou tapez le code"><button type="button" class="f-inp" style="width:auto;cursor:pointer" onclick="CB.scannerDansChamp('mp-cb')" aria-label="Scanner">&#128247;</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.genererInterne('mp-cb')">Cr&#233;er un code</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.etiquetteDepuisChamp('mp-cb','mp-nom','mp-prix-ttc')">&#127991;&#65039; &#201;tiquette</button></div><div style="font-size:11px;color:#8E9C95;margin-top:4px">Lecteur USB ou Bluetooth : cliquez dans le champ puis scannez.</div></div>
+  <div class="form-section"><label class="f-lbl">Code-barres</label><div style="display:flex;gap:8px"><input id="mp-cb" class="f-inp" style="flex:1;min-width:0" inputmode="text" autocomplete="off" maxlength="64" placeholder="Scannez ou tapez le code"><button type="button" class="f-inp" style="width:auto;cursor:pointer" onclick="CB.scannerDansChamp('mp-cb')" aria-label="Scanner">&#128247;</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.genererInterne('mp-cb')">Cr&#233;er un code</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.etiquetteDepuisChamp('mp-cb','mp-nom','mp-prix-ttc')">&#127991;&#65039; &#201;tiquette</button></div><div style="font-size:11px;color:#66746D;margin-top:4px">Lecteur USB ou Bluetooth : cliquez dans le champ puis scannez.</div></div>
   <div class="form-section"><label class="f-lbl">Description</label><input id="mp-desc" class="f-inp"></div>
   <div class="form-section">
     <div class="f-row">
@@ -2053,7 +2053,7 @@
         <input id="param-prefix-dev" class="f-inp" placeholder="DEV" style="margin-bottom:10px">
         <label class="f-lbl">Num&#233;ro de d&#233;part</label>
         <input id="param-num-start" class="f-inp" type="number" placeholder="1" style="margin-bottom:10px">
-        <div style="font-size:12px;color:#8E9C95;margin-bottom:10px">
+        <div style="font-size:12px;color:#66746D;margin-bottom:10px">
           Exemple : <strong id="param-preview">FAC-2026-0001</strong>
         </div>
       </div>
@@ -2119,7 +2119,7 @@
         <textarea id="param-relance-msg-jour" class="f-inp" rows="2" style="margin-bottom:8px"></textarea>
         <label class="f-lbl">Message — après échéance (retard)</label>
         <textarea id="param-relance-msg-retard" class="f-inp" rows="2" style="margin-bottom:8px"></textarea>
-        <div style="font-size:10px;color:#8E9C95;margin-bottom:10px">Variables disponibles : {client}, {ref}, {montant}, {echeance}</div>
+        <div style="font-size:10px;color:#66746D;margin-bottom:10px">Variables disponibles : {client}, {ref}, {montant}, {echeance}</div>
         <button onclick="sauvegarderParametresRelance()" style="width:100%;padding:10px;background:#1B5E4B;color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">💾 Enregistrer</button>
       </div>
     </div>
@@ -2133,7 +2133,7 @@
         </label>
         <label class="f-lbl">Rappeler combien de jours avant l'échéance ?</label>
         <input id="param-relance-achats-jours" class="f-inp" type="number" min="1" max="30" value="3" style="margin-bottom:10px">
-        <div style="font-size:10px;color:#8E9C95;margin-bottom:10px">Contrairement aux relances clients, ce sont de simples rappels pour vous-même — rien n'est envoyé automatiquement à vos fournisseurs.</div>
+        <div style="font-size:10px;color:#66746D;margin-bottom:10px">Contrairement aux relances clients, ce sont de simples rappels pour vous-même — rien n'est envoyé automatiquement à vos fournisseurs.</div>
         <button onclick="sauvegarderParametresRelanceAchats()" style="width:100%;padding:10px;background:#1B5E4B;color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">💾 Enregistrer</button>
       </div>
     </div>
@@ -2146,7 +2146,7 @@
           <option value="fr">Français</option>
           <option value="ar">العربية (Arabe)</option>
         </select>
-        <div style="font-size:10px;color:#8E9C95">⚠️ L'interface reste en français pour l'instant — seul le sens de lecture (droite à gauche) s'adapte. La traduction complète arrive dans une prochaine mise à jour.</div>
+        <div style="font-size:10px;color:#66746D">⚠️ L'interface reste en français pour l'instant — seul le sens de lecture (droite à gauche) s'adapte. La traduction complète arrive dans une prochaine mise à jour.</div>
       </div>
     </div>
     <!-- Affichage -->
@@ -2164,7 +2164,7 @@
           <input type="checkbox" id="param-annuaire-contact-visible" style="width:16px;height:16px">
           Afficher mon téléphone et email dans l'annuaire public Tafir
         </label>
-        <div style="font-size:10px;color:#8E9C95">Si désactivé, seuls votre nom et secteur restent visibles dans l'annuaire.</div>
+        <div style="font-size:10px;color:#66746D">Si désactivé, seuls votre nom et secteur restent visibles dans l'annuaire.</div>
       </div>
     </div>
     <!-- Préparation DGI -->
@@ -2172,7 +2172,7 @@
       <div class="p-card-title">🧬 Préparation à la facturation électronique</div>
       <div style="padding:14px 16px">
         <div id="dgi-readiness-status" style="font-size:12px;color:#5B6B64;margin-bottom:10px">Vérification...</div>
-        <div style="font-size:11px;color:#8E9C95;margin-bottom:10px">Une réforme est annoncée par la DGI (direction générale des impôts), sans date ni seuils officiellement publiés à ce jour. Export de préparation disponible dès maintenant (format UBL 2.1) — à ajuster dès la publication des spécifications définitives.</div>
+        <div style="font-size:11px;color:#66746D;margin-bottom:10px">Une réforme est annoncée par la DGI (direction générale des impôts), sans date ni seuils officiellement publiés à ce jour. Export de préparation disponible dès maintenant (format UBL 2.1) — à ajuster dès la publication des spécifications définitives.</div>
         <button onclick="document.getElementById('pe-raison')?.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('pe-raison')?.focus()" style="width:100%;padding:10px;background:#F7EFDC;color:#B8860B;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Compléter mes informations légales</button>
       </div>
     </div>
@@ -2197,7 +2197,7 @@
           <option value="FIFO">FIFO — Premier entré, premier sorti</option>
           <option value="LIFO">LIFO — Dernier entré, premier sorti</option>
         </select>
-        <div style="font-size:11px;color:#8E9C95;margin-top:6px">Détermine comment le coût de vos articles est calculé automatiquement à chaque entrée/sortie de stock.</div>
+        <div style="font-size:11px;color:#66746D;margin-top:6px">Détermine comment le coût de vos articles est calculé automatiquement à chaque entrée/sortie de stock.</div>
       </div>
     </div>
     <!-- Documents BC/BL -->
@@ -2212,7 +2212,7 @@
     <div class="p-card" style="margin-bottom:14px;display:none">
       <div class="p-card-title">👥 Équipe</div>
       <div style="padding:14px 16px">
-        <div style="font-size:10px;color:#8E9C95;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:10px">⚠️ Fonction en construction : vous pouvez inviter des membres et leur attribuer un rôle, mais les écrans de l'app (factures, achats...) ne leur montrent pas encore vos données — cette partie arrive dans une prochaine mise à jour.</div>
+        <div style="font-size:10px;color:#66746D;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:10px">⚠️ Fonction en construction : vous pouvez inviter des membres et leur attribuer un rôle, mais les écrans de l'app (factures, achats...) ne leur montrent pas encore vos données — cette partie arrive dans une prochaine mise à jour.</div>
         <div id="mes-invitations-equipe"></div>
         <div style="display:flex;gap:8px;margin-bottom:8px">
           <input id="equipe-email" class="f-inp" placeholder="Email du membre" style="flex:1">
@@ -2612,7 +2612,7 @@
     <!-- AJOUT (fonction déjà codée, jamais affichée) : accepterSansSignature()
          existait pour laisser un choix à qui ne souhaite pas signer. -->
     <div style="text-align:center;margin-top:10px">
-      <span onclick="accepterSansSignature()" style="font-size:11px;color:#8E9C95;text-decoration:underline;cursor:pointer">Accepter sans signer</span>
+      <span onclick="accepterSansSignature()" style="font-size:11px;color:#66746D;text-decoration:underline;cursor:pointer">Accepter sans signer</span>
     </div>
   </div>
 </div>
@@ -2628,7 +2628,7 @@
   </div>
     <div style="padding:0 20px 12px;position:relative">
       <input class="form-input" id="search-client-inp" placeholder="🔍 Rechercher un client (ou coller un lien/code)..." oninput="rechercherClientOuLien();document.getElementById('search-client-clear').style.display=this.value?'block':'none'" style="margin-top:12px">
-      <span id="search-client-clear" onclick="document.getElementById('search-client-inp').value='';renderClients();this.style.display='none'" style="display:none;position:absolute;right:32px;top:22px;color:#8E9C95;cursor:pointer;font-size:16px;padding:4px">✕</span>
+      <span id="search-client-clear" onclick="document.getElementById('search-client-inp').value='';renderClients();this.style.display='none'" style="display:none;position:absolute;right:32px;top:22px;color:#66746D;cursor:pointer;font-size:16px;padding:4px">✕</span>
     </div>
     <div style="padding:0 20px 10px">
       <select id="clients-tri" class="form-input" onchange="renderClients()" style="font-size:12px">
@@ -2774,7 +2774,7 @@
     </div>
     <div style="padding:12px 20px 0">
       <div class="sec-label" style="padding:0 0 12px">👥 Registre du personnel</div>
-      <div style="font-size:10px;color:#8E9C95;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:12px">⚠️ Registre simple pour votre suivi — ce n'est pas un système de paie (pas de bulletin conforme, pas de calcul CNSS/AMO/IR).</div>
+      <div style="font-size:10px;color:#66746D;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:12px">⚠️ Registre simple pour votre suivi — ce n'est pas un système de paie (pas de bulletin conforme, pas de calcul CNSS/AMO/IR).</div>
       <div id="employes-resume"></div>
       <input class="f-inp" id="employes-recherche" placeholder="🔍 Rechercher par nom ou poste..." oninput="renderEmployes()" style="margin-bottom:8px">
       <select class="f-inp" id="employes-tri" onchange="renderEmployes()" style="margin-bottom:12px">
@@ -3174,6 +3174,7 @@
       <button class="cpt-tab" id="cpt-nav-historique" onclick="switchCptNav('historique')" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">📋 Historique</button>
       <button class="cpt-tab" id="cpt-nav-activite" onclick="switchCptNav('activite')" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">📡 Activité</button>
       <button class="cpt-tab" id="cpt-nav-notifs" onclick="switchCptNav('notifs')" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">🔔 Notifs</button>
+      <button class="cpt-tab cpt-tab-lien" id="cpt-nav-recruter" onclick="ouvrirRecrutement()" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">👥 Recruter</button>
     </div>
   </div>
   <!-- Contenu dynamique -->
@@ -3260,7 +3261,7 @@
   <!-- Équipe du cabinet (fondation multi-utilisateurs) -->
   <div style="margin:0 20px 16px;background:#fff;border-radius:16px;padding:16px;border:1px solid #DDE3DA">
     <div style="font-size:13px;font-weight:700;color:#14241F;margin-bottom:8px">👥 Équipe du cabinet</div>
-    <div style="font-size:10px;color:#8E9C95;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:10px">⚠️ Fonction en construction : vous pouvez inviter des collaborateurs avec un rôle, mais ils ne voient pas encore le portefeuille d'entreprises du cabinet avec leur propre compte — cette partie arrive dans une prochaine mise à jour.</div>
+    <div style="font-size:10px;color:#66746D;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:10px">⚠️ Fonction en construction : vous pouvez inviter des collaborateurs avec un rôle, mais ils ne voient pas encore le portefeuille d'entreprises du cabinet avec leur propre compte — cette partie arrive dans une prochaine mise à jour.</div>
     <div id="mes-invitations-cabinet"></div>
     <div style="display:flex;gap:8px;margin-bottom:8px">
       <input id="equipe-cabinet-email" class="f-inp" placeholder="Email du collaborateur" style="flex:1">
@@ -3320,6 +3321,7 @@
   <div class="nav-item nav-desk" id="nav-tva" onclick="goScreen('tva',null)"><i class="ic ic-calculator nav-ico"></i><div class="nav-lbl">TVA</div></div>
   <div class="nav-item nav-desk" id="nav-achats" onclick="loadAchats();renderHubAchats();goScreen('hub-achats',null)"><i class="ic ic-shopping-cart nav-ico"></i><div class="nav-lbl">Achats</div></div>
   <div class="nav-item nav-desk" id="nav-fournisseurs" onclick="loadFournisseurs();goScreen('fournisseurs',null)"><i class="ic ic-users nav-ico"></i><div class="nav-lbl">Fournisseurs</div></div>
+  <div class="nav-item nav-desk" id="nav-emploi" onclick="ouvrirRecrutement()"><i class="ic ic-users nav-ico"></i><div class="nav-lbl">Recruter</div></div>
   <div class="nav-item nav-desk" id="nav-abonnements-offres" onclick="window._retourMonForfait='dashboard';goScreen('mon-forfait',null)"><i class="ic ic-banknote nav-ico"></i><div class="nav-lbl">Abonnements</div></div>
   <div class="nav-sep nav-desk">Bientôt disponible</div>
   <div class="nav-item nav-desk" id="nav-releves" onclick="window._retourReleves='dashboard';loadReleves();goScreen('releves',null)"><i class="ic ic-banknote nav-ico"></i><div class="nav-lbl">Relevés</div></div>
@@ -3349,7 +3351,7 @@
 </div>
 <script src="js/brand.js?v=1"></script>
 <script src="js/refonte.js?v=1"></script>
-<script src="js/mode.js?v=3"></script>
+<script src="js/mode.js?v=4"></script>
   <script src="js/bandeau-profil.js?v=20261225"></script>
 <script src="js/icones.js?v=1"></script>
 </body>

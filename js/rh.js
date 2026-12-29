@@ -41,7 +41,7 @@ function renderEmployes() {
   container.innerHTML = !employesAffiches.length
     ? '<div class="empty"><div class="empty-ico">👥</div><div class="empty-title">' + (q ? 'Aucun résultat pour cette recherche' : 'Aucun employé enregistré') + '</div></div>'
     : employesAffiches.map(function(e) {
-        const statutColor = e.statut === 'actif' ? '#6E8F4E' : '#8E9C95';
+        const statutColor = e.statut === 'actif' ? '#6E8F4E' : '#66746D';
         const statutLabel = e.statut === 'actif' ? 'Actif' : 'Inactif';
         return '<div class="card" onclick="ouvrirFicheEmploye(' + e.id + ')">' +
           '<div class="card-ico" style="background:#E7F2EC">🧑‍💼</div>' +

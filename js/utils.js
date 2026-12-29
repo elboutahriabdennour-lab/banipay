@@ -178,7 +178,7 @@ async function ouvrirHistoriqueSiAdmin() {
 async function renderJournalAudit() {
   const list = el('audit-list');
   if (!list) return;
-  list.innerHTML = '<div style="text-align:center;padding:30px;color:#8E9C95">⏳ Chargement...</div>';
+  list.innerHTML = '<div style="text-align:center;padding:30px;color:#66746D">⏳ Chargement...</div>';
   try {
     const entrepriseId = STATE.entrepriseId || sb.user?.id;
     const logs = await sb.get('audit_log', 'entreprise_id=eq.' + entrepriseId + '&order=created_at.desc&limit=500');
@@ -233,7 +233,7 @@ function appliquerFiltresHistorique() {
       '<div style="flex:1">' +
         '<div style="font-size:13px;font-weight:600">' + (typeLabels[l.type_doc] || l.type_doc) + ' — ' + (actionLabels[l.action] || l.action) + '</div>' +
         (l.details ? '<div style="font-size:12px;color:#5B6B64;margin-top:2px">' + escapeHTML(l.details) + '</div>' : '') +
-        '<div style="font-size:11px;color:#8E9C95;margin-top:3px">' + formatDateTime(l.created_at) + (l.acteur_email ? ' · ' + escapeHTML(l.acteur_email) : '') + '</div>' +
+        '<div style="font-size:11px;color:#66746D;margin-top:3px">' + formatDateTime(l.created_at) + (l.acteur_email ? ' · ' + escapeHTML(l.acteur_email) : '') + '</div>' +
       '</div>' +
     '</div>';
   }).join('');

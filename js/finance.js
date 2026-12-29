@@ -62,7 +62,7 @@ function renderPositionFinanciere() {
         '<div style="font-size:18px;font-weight:800;color:#8A6A12">' + fmt(tot) + ' MAD</div>' +
         '<div style="font-size:10px;color:#8A6A12;margin-top:2px">dont ' + fmt(esp) + ' MAD en espèces · non incluses dans le solde net ci-dessus</div></div>';
     })() +
-    '<div style="font-size:11px;color:#8E9C95;text-align:center;padding:0 8px">Estimation indicative basée sur les factures/achats enregistrés dans Tafir — ne remplace pas un état de trésorerie comptable complet.</div>' +
+    '<div style="font-size:11px;color:#66746D;text-align:center;padding:0 8px">Estimation indicative basée sur les factures/achats enregistrés dans Tafir — ne remplace pas un état de trésorerie comptable complet.</div>' +
     '<div style="padding:16px 0"><button onclick="exporterEcrituresComptables(STATE.factures, STATE.achats, STATE.paiements, STATE.profil)" style="width:100%;padding:12px;background:#0F1F1A;color:#fff;border:none;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">📤 Export comptable (CSV, plan comptable marocain)</button></div>' +
     '<button onclick="goScreen(\'rapprochement\',null)" style="width:100%;padding:12px;background:#1B5E4B;color:#fff;border:none;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">🔗 Rapprocher mes paiements</button>';
 }
@@ -109,7 +109,7 @@ function renderRapprochement() {
         '<button onclick="toggleRapprochementFacture(' + f.id + ')" style="width:32px;height:32px;border-radius:8px;border:2px solid ' + (f.rapproche ? '#6E8F4E' : '#DDE3DA') + ';background:' + (f.rapproche ? '#EEF3E4' : '#fff') + ';font-size:16px;cursor:pointer;flex-shrink:0;font-family:inherit">' + (f.rapproche ? '✓' : '') + '</button>' +
         '<div style="flex:1;min-width:0">' +
           '<div style="font-size:13px;font-weight:700">' + escapeHTML(f.client||'') + '</div>' +
-          '<div style="font-size:11px;color:#8E9C95">' + (f.ref||'') + ' · ' + (f.date_emission||'') + '</div>' +
+          '<div style="font-size:11px;color:#66746D">' + (f.ref||'') + ' · ' + (f.date_emission||'') + '</div>' +
         '</div>' +
         '<div style="text-align:right;flex-shrink:0">' +
           '<div style="font-size:13px;font-weight:700">' + fmt(f.ttc||0) + ' MAD</div>' +

@@ -482,11 +482,11 @@ function ouvrirDetailAchat(id) {
     '<div class="ad-cols"><div class="ad-gauche">' +
     '<div style="margin:16px;background:#fff;border-radius:16px;padding:16px;border:1px solid #DDE3DA">' +
       '<div style="display:flex;justify-content:space-between;margin-bottom:12px">' +
-        '<div><div style="font-size:11px;color:#8E9C95">Date</div><div style="font-size:13px;font-weight:600">' + (a.date_achat || '—') + '</div></div>' +
-        '<div style="text-align:right"><div style="font-size:11px;color:#8E9C95">Total TTC</div><div style="font-size:18px;font-weight:800;color:#B23A2E">' + fmt(a.ttc || 0) + ' MAD</div></div>' +
+        '<div><div style="font-size:11px;color:#66746D">Date</div><div style="font-size:13px;font-weight:600">' + (a.date_achat || '—') + '</div></div>' +
+        '<div style="text-align:right"><div style="font-size:11px;color:#66746D">Total TTC</div><div style="font-size:18px;font-weight:800;color:#B23A2E">' + fmt(a.ttc || 0) + ' MAD</div></div>' +
       '</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">' +
-        '<div style="background:#F5F6F1;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#8E9C95">HT</div><div style="font-size:12px;font-weight:700">' + fmt(a.ht || 0) + '</div></div>' +
+        '<div style="background:#F5F6F1;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#66746D">HT</div><div style="font-size:12px;font-weight:700">' + fmt(a.ht || 0) + '</div></div>' +
         '<div style="background:#EDE6F0;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#7C5CA6">TVA ' + (a.tva_taux || 20) + '%</div><div style="font-size:12px;font-weight:700;color:#7C5CA6">' + fmt(a.tva || 0) + '</div></div>' +
         '<div style="background:' + (a.statut === 'payee' ? '#EEF3E4' : '#F7EFDC') + ';border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:' + (a.statut === 'payee' ? '#55702E' : '#B8860B') + '">' + (a.statut === 'payee' ? 'Payée' : 'En attente') + '</div></div>' +
       '</div>' +
@@ -502,7 +502,7 @@ function ouvrirDetailAchat(id) {
         lignes.map(function(l) {
           return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F5F6F1">' +
             '<div><div style="font-size:12px;font-weight:600">' + escapeHTML(l.desc||'') + (l.produit_id ? ' <span style="color:#55702E;font-size:10px">📦 stock</span>' : '') + '</div>' +
-            '<div style="font-size:11px;color:#8E9C95">' + l.qte + ' ' + (l.unite||'u') + ' × ' + fmt(l.pu) + ' MAD</div></div>' +
+            '<div style="font-size:11px;color:#66746D">' + l.qte + ' ' + (l.unite||'u') + ' × ' + fmt(l.pu) + ' MAD</div></div>' +
             '<div style="font-size:12px;font-weight:700">' + fmt((Number(l.qte)||0)*(Number(l.pu)||0)) + ' MAD</div>' +
           '</div>';
         }).join('') +
@@ -511,11 +511,11 @@ function ouvrirDetailAchat(id) {
 
     (a.facture_source_id ?
       '<div style="margin:0 16px 16px">' +
-        '<div style="font-size:11px;font-weight:700;color:#8E9C95;text-transform:uppercase;margin-bottom:6px">🔗 Documents liés</div>' +
+        '<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">🔗 Documents liés</div>' +
         '<div onclick="voirFactureOrigineAchat(\'' + a.facture_source_id + '\')" style="cursor:pointer;background:#fff;border:1px solid #DDE3DA;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px">' +
           '<span style="font-size:18px">🧾</span>' +
-          '<div style="flex:1"><div style="font-size:11px;color:#8E9C95">Facture d\'origine</div><div style="font-size:13px;font-weight:600">Voir le document</div></div>' +
-          '<span style="color:#8E9C95">→</span>' +
+          '<div style="flex:1"><div style="font-size:11px;color:#66746D">Facture d\'origine</div><div style="font-size:13px;font-weight:600">Voir le document</div></div>' +
+          '<span style="color:#66746D">→</span>' +
         '</div>' +
       '</div>' : '') +
 
@@ -536,7 +536,7 @@ function ouvrirDetailAchat(id) {
           const parts = String(ref).split('|');
           return '<div style="background:#F5E4E1;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:12px">' +
             '<div style="display:flex;justify-content:space-between"><span style="color:#5B6B64">' + escapeHTML(parts[0]||'') + '</span><span style="font-weight:700;color:#8E2E24">' + fmt(Math.abs(parseFloat(parts[1])||0)) + ' MAD</span></div>' +
-            (parts[2] ? '<div style="font-size:11px;color:#8E9C95;margin-top:2px">' + escapeHTML(parts[2]) + '</div>' : '') +
+            (parts[2] ? '<div style="font-size:11px;color:#66746D;margin-top:2px">' + escapeHTML(parts[2]) + '</div>' : '') +
           '</div>';
         }).join('') +
       '</div>' : '') +

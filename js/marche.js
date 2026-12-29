@@ -63,10 +63,10 @@ function ouvrirAnnonceMarche(id) {
       '</div>' +
       (a.photo ? '<img src="' + a.photo + '" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin:12px 0">' : '') +
       '<div style="font-size:17px;font-weight:700;margin:10px 0 6px">' + escapeHTML(a.titre || '') + '</div>' +
-      '<div style="font-size:12px;color:#8E9C95;margin-bottom:6px">' + [a.secteur, a.ville].filter(Boolean).map(escapeHTML).join(' · ') + '</div>' +
+      '<div style="font-size:12px;color:#66746D;margin-bottom:6px">' + [a.secteur, a.ville].filter(Boolean).map(escapeHTML).join(' · ') + '</div>' +
       (a.date_limite ? '<div style="font-size:12px;color:#B8860B;margin-bottom:14px">📅 Avant le ' + formatDate(a.date_limite) + '</div>' : '') +
       (a.description ? '<div style="font-size:13px;color:#14241F;margin-bottom:18px;white-space:pre-wrap">' + escapeHTML(a.description) + '</div>' : '') +
-      '<div id="marche-contact-zone" style="font-size:12px;color:#8E9C95;margin-bottom:10px">Chargement du contact...</div>' +
+      '<div id="marche-contact-zone" style="font-size:12px;color:#66746D;margin-bottom:10px">Chargement du contact...</div>' +
       '<button onclick="this.closest(\'div[style*=fixed]\').remove()" style="width:100%;padding:10px;background:#F5F6F1;border:none;border-radius:10px;color:#5B6B64;font-size:13px;cursor:pointer;font-family:inherit">Fermer</button>' +
     '</div>';
   overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
@@ -83,7 +83,7 @@ function ouvrirAnnonceMarche(id) {
     if (!zone) return;
     const visible = p.annuaire_contact_visible !== false;
     if (!visible || (!p.tel && !p.email)) {
-      zone.innerHTML = '<div style="text-align:center;color:#8E9C95">Contact non communiqué publiquement</div>';
+      zone.innerHTML = '<div style="text-align:center;color:#66746D">Contact non communiqué publiquement</div>';
       return;
     }
     zone.innerHTML =
@@ -92,7 +92,7 @@ function ouvrirAnnonceMarche(id) {
       (p.email ? '<a href="mailto:' + p.email + '" style="display:block;padding:11px;background:#F5F6F1;color:#14241F;border-radius:10px;text-decoration:none;font-weight:600;font-size:13px;margin-bottom:8px;text-align:center">✉️ ' + escapeHTML(p.email) + '</a>' : '');
   }).catch(function() {
     const zone = document.getElementById('marche-contact-zone');
-    if (zone) zone.innerHTML = '<div style="text-align:center;color:#8E9C95">Contact indisponible</div>';
+    if (zone) zone.innerHTML = '<div style="text-align:center;color:#66746D">Contact indisponible</div>';
   });
 }
 

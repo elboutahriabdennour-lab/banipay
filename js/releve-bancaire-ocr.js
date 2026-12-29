@@ -964,7 +964,7 @@ function _barreFiltresReleve() {
     // n'afficher que l'un ou l'autre.
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
       '<input type="number" id="releve-filtre-montant-min" class="f-inp" placeholder="Montant min" value="' + (STATE._filtreReleveMontantMin!=null?STATE._filtreReleveMontantMin:'') + '" onchange="appliquerFiltreMontantReleve()" style="flex:1">' +
-      '<span style="font-size:12px;color:#8E9C95">à</span>' +
+      '<span style="font-size:12px;color:#66746D">à</span>' +
       '<input type="number" id="releve-filtre-montant-max" class="f-inp" placeholder="Montant max" value="' + (STATE._filtreReleveMontantMax!=null?STATE._filtreReleveMontantMax:'') + '" onchange="appliquerFiltreMontantReleve()" style="flex:1">' +
       '<select id="releve-filtre-sens" class="f-inp" style="flex:1" onchange="changerFiltreReleveSens(this.value)">' +
         '<option value="tous"' + ((STATE._filtreReleveSens||'tous')==='tous'?' selected':'') + '>Entrées et sorties</option>' +
@@ -975,7 +975,7 @@ function _barreFiltresReleve() {
     // AJOUT (demande utilisateur) : filtre par période.
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
       '<input type="date" id="releve-filtre-date-debut" class="f-inp" value="' + (STATE._filtreReleveDateDebut||'') + '" onchange="appliquerFiltreDateReleve()" style="flex:1">' +
-      '<span style="font-size:12px;color:#8E9C95">à</span>' +
+      '<span style="font-size:12px;color:#66746D">à</span>' +
       '<input type="date" id="releve-filtre-date-fin" class="f-inp" value="' + (STATE._filtreReleveDateFin||'') + '" onchange="appliquerFiltreDateReleve()" style="flex:1">' +
     '</div>' +
     // AJOUT (demande utilisateur) : tri par date ou par montant.
@@ -991,7 +991,7 @@ function _barreFiltresReleve() {
       '</select>' +
     '</div>' +
     ((STATE._filtreReleveStatut!=='tous'||STATE._filtreReleveRecherche||STATE._filtreReleveMontantMin!=null||STATE._filtreReleveMontantMax!=null||STATE._filtreReleveConfiance!=='tous'||(STATE._filtreReleveSens&&STATE._filtreReleveSens!=='tous')||STATE._filtreReleveDateDebut||STATE._filtreReleveDateFin||(STATE._triReleve&&STATE._triReleve!=='defaut'))
-      ? '<span onclick="effacerFiltresReleve()" style="font-size:11px;color:#8E9C95;text-decoration:underline;cursor:pointer">Effacer les filtres</span>'
+      ? '<span onclick="effacerFiltresReleve()" style="font-size:11px;color:#66746D;text-decoration:underline;cursor:pointer">Effacer les filtres</span>'
       : '') +
   '</div>';
 }
@@ -1052,7 +1052,7 @@ function _rafraichirLignesReleve() {
   // chaque ligne : il passe dans une bulle qui s'ouvre au clic sur la
   // ligne (voir ouvrirBulleTransaction), pour garder le tableau lisible.
   conteneur.innerHTML =
-    '<div style="padding:0 20px 10px;font-size:11px;color:#8E9C95">Lecture automatique — à vérifier avant de confirmer. Touchez une ligne pour la traiter.' +
+    '<div style="padding:0 20px 10px;font-size:11px;color:#66746D">Lecture automatique — à vérifier avant de confirmer. Touchez une ligne pour la traiter.' +
       (filtrees.length !== transactions.length ? ' · <strong>' + filtrees.length + '</strong> sur ' + transactions.length + ' affichée(s)' : '') +
     '</div>' +
     (!filtrees.length ? '<div class="empty"><div class="empty-ico">🔍</div><div class="empty-title">Aucune transaction ne correspond à ces filtres</div></div>' :
@@ -1065,11 +1065,11 @@ function _rafraichirLignesReleve() {
       // Date, Libellé (alphabétique) et Débit/Crédit (montant), avec
       // une flèche indiquant le sens du tri actif.
       return '<div class="rl-grid rl-head" style="padding:6px 20px;background:#F5F6F1;position:sticky;top:0;z-index:1">' +
-        '<div onclick="trierParColonneReleve(\'date\')" style="font-size:9px;font-weight:700;text-transform:uppercase;color:#8E9C95;cursor:pointer">Date' + flecheDate + '</div>' +
-        '<div onclick="trierParColonneReleve(\'libelle\')" style="font-size:9px;font-weight:700;text-transform:uppercase;color:#8E9C95;cursor:pointer">Libellé' + flecheLibelle + '</div>' +
+        '<div onclick="trierParColonneReleve(\'date\')" style="font-size:9px;font-weight:700;text-transform:uppercase;color:#66746D;cursor:pointer">Date' + flecheDate + '</div>' +
+        '<div onclick="trierParColonneReleve(\'libelle\')" style="font-size:9px;font-weight:700;text-transform:uppercase;color:#66746D;cursor:pointer">Libellé' + flecheLibelle + '</div>' +
         '<div onclick="trierParColonneReleve(\'montant\')" style="font-size:9px;font-weight:700;text-transform:uppercase;color:#B23A2E;text-align:right;cursor:pointer">Débit' + flecheMontant + '</div>' +
         '<div onclick="trierParColonneReleve(\'montant\')" style="font-size:9px;font-weight:700;text-transform:uppercase;color:#55702E;text-align:right;cursor:pointer">Crédit' + flecheMontant + '</div>' +
-        '<div style="font-size:9px;font-weight:700;text-transform:uppercase;color:#8E9C95;text-align:center">Statut</div>' +
+        '<div style="font-size:9px;font-weight:700;text-transform:uppercase;color:#66746D;text-align:center">Statut</div>' +
       '</div>';
     })() +
     filtrees.map(function(item, position) {
@@ -1114,7 +1114,7 @@ function _rafraichirLignesReleve() {
       }
 
       return '<div onclick="ouvrirBulleTransaction(' + i + ')" class="rl-grid rl-row" style="align-items:center;gap:4px;background:' + fondZebre + ';padding:10px 20px;border-bottom:1px solid #DDE3DA;border-left:4px solid ' + (t._traitee||dejaLieeAvec ? '#6E8F4E' : (t.montant>=0?'#1B5E4B':'#B23A2E')) + ';cursor:pointer">' +
-        '<div style="font-size:10px;font-weight:700;color:#8E9C95;line-height:1.3">' + escapeHTML((t.dateBrute||'').slice(0,5)) + '</div>' +
+        '<div style="font-size:10px;font-weight:700;color:#66746D;line-height:1.3">' + escapeHTML((t.dateBrute||'').slice(0,5)) + '</div>' +
         '<div style="font-size:12px;font-weight:600;color:#14241F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px">' + escapeHTML(t.description) + '</div>' +
         colDebit +
         colCredit +
@@ -1156,21 +1156,21 @@ function ouvrirBulleTransaction(indexTransaction) {
           const estAchat = f._type === 'achat';
           const libelle = estAchat ? 'l\'achat' : 'la facture';
           const icone = estAchat ? '🛒' : '🧾';
-          const pointCouleur = f._score >= 0.75 ? '#1B5E4B' : f._score >= 0.5 ? '#1B5E4B' : '#8E9C95';
+          const pointCouleur = f._score >= 0.75 ? '#1B5E4B' : f._score >= 0.5 ? '#1B5E4B' : '#66746D';
           const texteConfiance = f._score >= 0.75 ? 'Forte correspondance' : f._score >= 0.5 ? 'Correspondance probable' : 'À vérifier';
           const badge = '<span style="color:' + pointCouleur + ';font-size:10px;font-weight:700;margin-left:6px">● ' + texteConfiance + '</span>';
           const detailScore = f._detail
-            ? '<div style="font-size:10px;color:#8E9C95;margin-top:3px">nom ' + Math.round((f._detail.nom||0)*100) + '% · montant ' + Math.round((f._detail.montant||0)*100) + '% · date ' + Math.round((f._detail.date||0)*100) + '%' + (f._detail.regle ? ' · 🔒 règle' : '') + (f._detail.reference >= 1 ? ' · 🎯 référence' : '') + '</div>'
+            ? '<div style="font-size:10px;color:#66746D;margin-top:3px">nom ' + Math.round((f._detail.nom||0)*100) + '% · montant ' + Math.round((f._detail.montant||0)*100) + '% · date ' + Math.round((f._detail.date||0)*100) + '%' + (f._detail.regle ? ' · 🔒 règle' : '') + (f._detail.reference >= 1 ? ' · 🎯 référence' : '') + '</div>'
             : '';
           const infoAcompte = f._dejaLiees > 0
             ? '<div style="font-size:10px;color:#1B5E4B;margin-top:3px">ℹ️ ' + f._dejaLiees + ' paiement(s) déjà lié(s) — solde restant : ' + fmt(f._soldeRestant) + ' MAD</div>'
-            : (f._soldeRestant - Math.abs(t.montant) > 1 ? '<div style="font-size:10px;color:#8E9C95;margin-top:3px">Paiement partiel — resterait ' + fmt(f._soldeRestant - Math.abs(t.montant)) + ' MAD après ce lien</div>' : '');
+            : (f._soldeRestant - Math.abs(t.montant) > 1 ? '<div style="font-size:10px;color:#66746D;margin-top:3px">Paiement partiel — resterait ' + fmt(f._soldeRestant - Math.abs(t.montant)) + ' MAD après ce lien</div>' : '');
           return '<div style="margin-bottom:8px">' +
             '<button onclick="confirmerRapprochementReleve(\'' + f.id + '\',\'' + f._type + '\',' + i + ');document.getElementById(\'bulle-transaction-overlay\').remove()" style="width:100%;padding:11px;background:#F8F6F2;color:#14241F;border:1px solid #EAE4DA;border-radius:10px 10px 0 0;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;text-align:left">' + icone + ' Lier à ' + libelle + ' ' + escapeHTML(f.ref || '') + ' — ' + escapeHTML(f.client || '') + badge + detailScore + infoAcompte + '</button>' +
             '<button onclick="ouvrirCreationRegle(' + i + ',' + _valeurPourOnclick(f.client || '') + ',' + _valeurPourOnclick(f._type) + ')" style="width:100%;padding:6px;background:#F5F6F1;color:#5B6B64;border:1px solid #EAE4DA;border-top:none;border-radius:0 0 10px 10px;font-size:10px;cursor:pointer;font-family:inherit;text-align:left">🔒 Créer une règle pour reconnaître ' + escapeHTML(f.client || 'ce nom') + ' automatiquement</button>' +
           '</div>';
         }).join('')
-      : '<div style="font-size:12px;color:#8E9C95;margin-bottom:10px">Aucune correspondance trouvée</div>' +
+      : '<div style="font-size:12px;color:#66746D;margin-bottom:10px">Aucune correspondance trouvée</div>' +
         '<button onclick="ouvrirCreationRegle(' + i + ',\'\',' + _valeurPourOnclick(t.montant >= 0 ? 'facture' : 'achat') + ')" style="width:100%;padding:9px;background:#F5F6F1;color:#5B6B64;border:1px solid #EAE4DA;border-radius:10px;font-size:12px;cursor:pointer;font-family:inherit;text-align:left;margin-bottom:8px">🔒 Créer une règle pour reconnaître ce virement</button>') +
       '<button onclick="document.getElementById(\'bulle-transaction-overlay\').remove();ouvrirRapprochementMultipleTransaction(' + i + ')" style="width:100%;padding:10px;background:none;color:#1B5E4B;border:1px dashed #1B5E4B;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:2px">🔗 Répartir sur plusieurs factures/achats</button>';
   }
@@ -1180,13 +1180,13 @@ function ouvrirBulleTransaction(indexTransaction) {
       '<div style="width:36px;height:4px;background:#DDE3DA;border-radius:2px;margin:0 auto 16px"></div>' +
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">' +
         '<div>' +
-          '<div style="font-size:11px;color:#8E9C95;font-weight:700;margin-bottom:2px">📅 ' + escapeHTML(t.dateBrute) + '</div>' +
+          '<div style="font-size:11px;color:#66746D;font-weight:700;margin-bottom:2px">📅 ' + escapeHTML(t.dateBrute) + '</div>' +
           '<div style="font-size:15px;font-weight:700;color:#14241F;line-height:1.35">' + escapeHTML(t.description) + '</div>' +
         '</div>' +
         '<div style="font-weight:800;font-size:17px;color:' + couleurMontant + ';white-space:nowrap;margin-left:12px">' + (t.montant >= 0 ? '+' : '') + fmt(t.montant) + ' MAD</div>' +
       '</div>' +
       corps +
-      '<button onclick="document.getElementById(\'bulle-transaction-overlay\').remove()" style="width:100%;padding:10px;background:none;color:#8E9C95;border:none;font-size:12px;cursor:pointer;font-family:inherit;margin-top:10px">Fermer</button>' +
+      '<button onclick="document.getElementById(\'bulle-transaction-overlay\').remove()" style="width:100%;padding:10px;background:none;color:#66746D;border:none;font-size:12px;cursor:pointer;font-family:inherit;margin-top:10px">Fermer</button>' +
     '</div>';
   document.body.appendChild(overlay);
 }
@@ -1298,10 +1298,10 @@ async function ouvrirRapprochementDepuisFacture(factureId, type) {
     '<div style="background:#fff;border-radius:20px 20px 0 0;padding:20px;max-width:460px;width:100%;max-height:78vh;overflow-y:auto">' +
       '<div style="width:40px;height:4px;background:#DDE3DA;border-radius:2px;margin:0 auto 14px"></div>' +
       '<div style="font-size:15px;font-weight:700;margin-bottom:4px">🏦 Toutes les opérations bancaires</div>' +
-      '<div style="font-size:12px;color:#8E9C95;margin-bottom:14px">' + escapeHTML(doc.ref || doc.ref_fournisseur || '') + ' — solde restant : ' + fmt(soldeRestant) + ' MAD</div>' +
+      '<div style="font-size:12px;color:#66746D;margin-bottom:14px">' + escapeHTML(doc.ref || doc.ref_fournisseur || '') + ' — solde restant : ' + fmt(soldeRestant) + ' MAD</div>' +
       candidats.map(function(c) {
         const badge = c.sensIncoherent ? '⚠️ Sens incohérent' : c.detail.regle ? '🔒 Règle' : c.detail.reference >= 1 ? '🎯 Réf. trouvée' : c.score >= 0.75 ? '✓✓ Forte' : c.score >= 0.5 ? '✓ Probable' : c.score >= 0.15 ? '? Faible' : '— Aucun signal';
-        const couleurBadge = c.sensIncoherent ? '#B23A2E' : c.detail.regle || c.detail.reference >= 1 ? '#1B5E4B' : c.score >= 0.75 ? '#1B5E4B' : c.score >= 0.5 ? '#1B5E4B' : '#8E9C95';
+        const couleurBadge = c.sensIncoherent ? '#B23A2E' : c.detail.regle || c.detail.reference >= 1 ? '#1B5E4B' : c.score >= 0.75 ? '#1B5E4B' : c.score >= 0.5 ? '#1B5E4B' : '#66746D';
         const couleurMontant = c.t.montant >= 0 ? '#55702E' : '#B23A2E';
         return '<div style="border:1px solid #DDE3DA;border-radius:10px;padding:10px;margin-bottom:8px">' +
           '<div style="display:flex;justify-content:space-between;margin-bottom:4px">' +
@@ -1319,7 +1319,7 @@ async function ouvrirRapprochementDepuisFacture(factureId, type) {
       // plusieurs virements (acompte + solde, tranches...) depuis cette
       // même liste.
       '<button onclick="document.getElementById(\'rapprochement-depuis-facture-overlay\').remove();ouvrirRapprochementMultipleFacture(\'' + factureId + '\',\'' + (type||'facture') + '\')" style="width:100%;padding:10px;background:none;color:#1B5E4B;border:1px dashed #1B5E4B;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px;margin-bottom:6px">🔗 Régler avec plusieurs virements (acompte + solde...)</button>' +
-      '<button onclick="document.getElementById(\'rapprochement-depuis-facture-overlay\').remove()" style="width:100%;padding:11px;background:none;color:#8E9C95;border:none;font-size:13px;cursor:pointer;font-family:inherit">Fermer</button>' +
+      '<button onclick="document.getElementById(\'rapprochement-depuis-facture-overlay\').remove()" style="width:100%;padding:11px;background:none;color:#66746D;border:none;font-size:13px;cursor:pointer;font-family:inherit">Fermer</button>' +
     '</div>';
   overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
   document.body.appendChild(overlay);
@@ -1353,7 +1353,7 @@ function ouvrirCreationRegle(indexTransaction, nomCible, type) {
   overlay.innerHTML =
     '<div style="background:#fff;border-radius:16px;padding:20px;max-width:380px;width:100%">' +
       '<div style="font-size:14px;font-weight:700;margin-bottom:6px">🔒 Créer une règle de rapprochement</div>' +
-      '<div style="font-size:11px;color:#8E9C95;margin-bottom:12px">Quand un virement contient ce mot, il sera automatiquement proposé pour le client/fournisseur choisi ci-dessous.</div>' +
+      '<div style="font-size:11px;color:#66746D;margin-bottom:12px">Quand un virement contient ce mot, il sera automatiquement proposé pour le client/fournisseur choisi ci-dessous.</div>' +
       '<label style="font-size:11px;font-weight:600;color:#5B6B64;display:block;margin-bottom:4px">Mot-clé à reconnaître</label>' +
       '<input id="regle-motif-input" class="f-inp" value="' + escapeHTML(motifSuggere) + '" style="margin-bottom:12px">' +
       '<label style="font-size:11px;font-weight:600;color:#5B6B64;display:block;margin-bottom:4px">Pour quel client/fournisseur ?</label>' +
@@ -1456,20 +1456,20 @@ function ouvrirRapprochementMultipleTransaction(indexTransaction) {
     '<div style="background:#fff;border-radius:20px 20px 0 0;padding:20px;max-width:460px;width:100%;max-height:80vh;overflow-y:auto">' +
       '<div style="width:40px;height:4px;background:#DDE3DA;border-radius:2px;margin:0 auto 14px"></div>' +
       '<div style="font-size:15px;font-weight:700;margin-bottom:4px">🔗 Rapprochement multiple</div>' +
-      '<div style="font-size:12px;color:#8E9C95;margin-bottom:6px">' + escapeHTML(t.description) + ' — ' + (estEntree?'+':'') + fmt(t.montant) + ' MAD</div>' +
+      '<div style="font-size:12px;color:#66746D;margin-bottom:6px">' + escapeHTML(t.description) + ' — ' + (estEntree?'+':'') + fmt(t.montant) + ' MAD</div>' +
       '<div style="font-size:11px;color:#5B6B64;margin-bottom:14px">Cochez une ou plusieurs ' + (estEntree?'factures':'achats') + ' à régler avec ce virement.</div>' +
       '<div id="rapprochement-multiple-liste">' +
         (candidats.length ? candidats.map(function(c) {
           return '<label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #DDE3DA;border-radius:10px;margin-bottom:6px;cursor:pointer">' +
             '<input type="checkbox" onchange="_toggleSelectionRapprochementMultiple(\'' + c.id + '\',\'' + c.type + '\',' + c.solde + ',this.checked)" style="width:18px;height:18px">' +
             '<div style="flex:1"><div style="font-size:12px;font-weight:600">' + escapeHTML(c.ref||'') + ' — ' + escapeHTML(c.nom||'') + '</div>' +
-            '<div style="font-size:11px;color:#8E9C95">Solde restant : ' + fmt(c.solde) + ' MAD</div></div>' +
+            '<div style="font-size:11px;color:#66746D">Solde restant : ' + fmt(c.solde) + ' MAD</div></div>' +
           '</label>';
-        }).join('') : '<div style="text-align:center;padding:20px;color:#8E9C95;font-size:12px">Aucune ' + (estEntree?'facture':'achat') + ' avec un solde restant à régler.</div>') +
+        }).join('') : '<div style="text-align:center;padding:20px;color:#66746D;font-size:12px">Aucune ' + (estEntree?'facture':'achat') + ' avec un solde restant à régler.</div>') +
       '</div>' +
       '<div id="rapprochement-multiple-total" style="margin-top:12px;padding:12px;border-radius:10px;background:#F5F6F1;font-size:13px;font-weight:700;text-align:center">Sélectionné : 0 MAD / ' + fmt(montantTransaction) + ' MAD</div>' +
-      '<button id="rapprochement-multiple-confirmer" onclick="confirmerRapprochementMultipleTransaction()" disabled style="width:100%;margin-top:12px;padding:12px;background:#EAE4DA;color:#8E9C95;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:not-allowed;font-family:inherit">✅ Confirmer le rapprochement</button>' +
-      '<button onclick="document.getElementById(\'rapprochement-multiple-overlay\').remove()" style="width:100%;padding:11px;background:none;color:#8E9C95;border:none;font-size:13px;cursor:pointer;font-family:inherit;margin-top:6px">Fermer</button>' +
+      '<button id="rapprochement-multiple-confirmer" onclick="confirmerRapprochementMultipleTransaction()" disabled style="width:100%;margin-top:12px;padding:12px;background:#EAE4DA;color:#66746D;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:not-allowed;font-family:inherit">✅ Confirmer le rapprochement</button>' +
+      '<button onclick="document.getElementById(\'rapprochement-multiple-overlay\').remove()" style="width:100%;padding:11px;background:none;color:#66746D;border:none;font-size:13px;cursor:pointer;font-family:inherit;margin-top:6px">Fermer</button>' +
     '</div>';
   overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
   document.body.appendChild(overlay);
@@ -1512,7 +1512,7 @@ function _majAffichageTotalMultiple() {
   if (btn) {
     btn.disabled = !peutConfirmer;
     btn.style.background = peutConfirmer ? '#1B5E4B' : '#EAE4DA';
-    btn.style.color = peutConfirmer ? '#fff' : '#8E9C95';
+    btn.style.color = peutConfirmer ? '#fff' : '#66746D';
     btn.style.cursor = peutConfirmer ? 'pointer' : 'not-allowed';
   }
 }
@@ -1674,7 +1674,7 @@ function ouvrirRapprochementMultipleFacture(factureId, type) {
     '<div style="background:#fff;border-radius:20px 20px 0 0;padding:20px;max-width:460px;width:100%;max-height:80vh;overflow-y:auto">' +
       '<div style="width:40px;height:4px;background:#DDE3DA;border-radius:2px;margin:0 auto 14px"></div>' +
       '<div style="font-size:15px;font-weight:700;margin-bottom:4px">🔗 Régler avec plusieurs virements</div>' +
-      '<div style="font-size:12px;color:#8E9C95;margin-bottom:14px">' + escapeHTML(doc.ref || doc.ref_fournisseur || '') + ' — solde restant : ' + fmt(soldeRestant) + ' MAD</div>' +
+      '<div style="font-size:12px;color:#66746D;margin-bottom:14px">' + escapeHTML(doc.ref || doc.ref_fournisseur || '') + ' — solde restant : ' + fmt(soldeRestant) + ' MAD</div>' +
       '<div style="font-size:11px;color:#5B6B64;margin-bottom:10px">Utile pour un acompte suivi d\'un solde, ou plusieurs tranches — cochez tout ce qui doit être appliqué à cette facture.</div>' +
       (candidats.length ? candidats.map(function(c) {
         const signe = c.t.montant >= 0 ? '+' : '';
@@ -1683,10 +1683,10 @@ function ouvrirRapprochementMultipleFacture(factureId, type) {
           '<div style="flex:1"><div style="font-size:12px">' + escapeHTML(c.t.dateBrute) + ' · ' + escapeHTML(c.t.description) + '</div>' +
           '<div style="font-size:12px;font-weight:700;color:' + (c.t.montant>=0?'#55702E':'#B23A2E') + '">' + signe + fmt(c.t.montant) + ' MAD</div></div>' +
         '</label>';
-      }).join('') : '<div style="text-align:center;padding:20px;color:#8E9C95;font-size:12px">Aucune transaction du bon sens disponible dans le relevé actuellement ouvert.</div>') +
+      }).join('') : '<div style="text-align:center;padding:20px;color:#66746D;font-size:12px">Aucune transaction du bon sens disponible dans le relevé actuellement ouvert.</div>') +
       '<div id="rapprochement-multiple-facture-total" style="margin-top:12px;padding:12px;border-radius:10px;background:#F5F6F1;font-size:13px;font-weight:700;text-align:center">Sélectionné : 0 MAD / ' + fmt(soldeRestant) + ' MAD restant</div>' +
-      '<button id="rapprochement-multiple-facture-confirmer" onclick="confirmerRapprochementMultipleFacture()" disabled style="width:100%;margin-top:12px;padding:12px;background:#EAE4DA;color:#8E9C95;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:not-allowed;font-family:inherit">✅ Confirmer</button>' +
-      '<button onclick="document.getElementById(\'rapprochement-multiple-facture-overlay\').remove()" style="width:100%;padding:11px;background:none;color:#8E9C95;border:none;font-size:13px;cursor:pointer;font-family:inherit;margin-top:6px">Fermer</button>' +
+      '<button id="rapprochement-multiple-facture-confirmer" onclick="confirmerRapprochementMultipleFacture()" disabled style="width:100%;margin-top:12px;padding:12px;background:#EAE4DA;color:#66746D;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:not-allowed;font-family:inherit">✅ Confirmer</button>' +
+      '<button onclick="document.getElementById(\'rapprochement-multiple-facture-overlay\').remove()" style="width:100%;padding:11px;background:none;color:#66746D;border:none;font-size:13px;cursor:pointer;font-family:inherit;margin-top:6px">Fermer</button>' +
     '</div>';
   overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
   document.body.appendChild(overlay);
@@ -1715,7 +1715,7 @@ function _toggleSelectionRapprochementMultipleFacture(idxTransaction, montant, c
   if (btn) {
     btn.disabled = !peutConfirmer;
     btn.style.background = peutConfirmer ? '#1B5E4B' : '#EAE4DA';
-    btn.style.color = peutConfirmer ? '#fff' : '#8E9C95';
+    btn.style.color = peutConfirmer ? '#fff' : '#66746D';
     btn.style.cursor = peutConfirmer ? 'pointer' : 'not-allowed';
   }
 }
@@ -1885,11 +1885,11 @@ function ouvrirGestionRegles() {
       (regles.length ? regles.map(function(r, i) {
         return '<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid #DDE3DA;border-radius:10px;padding:10px 12px;margin-bottom:6px">' +
           '<div><div style="font-size:12px;font-weight:600">"' + escapeHTML(r.motif) + '"</div>' +
-          '<div style="font-size:11px;color:#8E9C95">→ ' + escapeHTML(r.nom_cible) + ' (' + (r.type==='achat'?'achat':'facture') + ')</div></div>' +
+          '<div style="font-size:11px;color:#66746D">→ ' + escapeHTML(r.nom_cible) + ' (' + (r.type==='achat'?'achat':'facture') + ')</div></div>' +
           '<button onclick="supprimerRegleRapprochement(' + r.id + ')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;font-family:inherit">🗑️</button>' +
         '</div>';
-      }).join('') : '<div style="text-align:center;padding:20px;color:#8E9C95;font-size:12px">Aucune règle créée pour l\'instant — vous pouvez en créer une depuis l\'écran de rapprochement, bouton "🔒 Créer une règle".</div>') +
-      '<button onclick="document.getElementById(\'gestion-regles-overlay\').remove()" style="width:100%;padding:11px;background:none;color:#8E9C95;border:none;font-size:13px;cursor:pointer;font-family:inherit;margin-top:10px">Fermer</button>' +
+      }).join('') : '<div style="text-align:center;padding:20px;color:#66746D;font-size:12px">Aucune règle créée pour l\'instant — vous pouvez en créer une depuis l\'écran de rapprochement, bouton "🔒 Créer une règle".</div>') +
+      '<button onclick="document.getElementById(\'gestion-regles-overlay\').remove()" style="width:100%;padding:11px;background:none;color:#66746D;border:none;font-size:13px;cursor:pointer;font-family:inherit;margin-top:10px">Fermer</button>' +
     '</div>';
   overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
   document.body.appendChild(overlay);
@@ -2870,8 +2870,8 @@ function _afficherDiagnosticEchecLectureReleve() {
             '<input id="rv-f-montant" placeholder="Montant (ex. 2000,00)" inputmode="decimal" value="' + (suggMontant === '' ? '' : String(suggMontant).replace('.', ',')) + '" style="' + inputCss + ';margin-bottom:8px">' +
             '<div id="rv-f-err" style="color:#B3261E;font-size:12px;margin-bottom:6px"></div>' +
             '<div style="display:flex;gap:8px"><button id="rv-f-annuler" style="flex:1;padding:10px;border-radius:10px;border:1px solid #DDE3DA;background:#fff;font-size:13px">Annuler</button>' +
-            '<button id="rv-f-ok" style="flex:1.4;padding:10px;border-radius:10px;border:none;background:#2F7F82;color:#fff;font-size:13px;font-weight:700">Ajouter la ligne</button></div></div>'
-          : '<button id="rv-ajout" style="width:100%;padding:11px;border-radius:10px;border:1px dashed #6FB3B5;background:#fff;color:#2F7F82;font-size:13px;font-weight:700;margin-bottom:12px">➕ Ajouter une opération manquante</button>';
+            '<button id="rv-f-ok" style="flex:1.4;padding:10px;border-radius:10px;border:none;background:#28706F;color:#fff;font-size:13px;font-weight:700">Ajouter la ligne</button></div></div>'
+          : '<button id="rv-ajout" style="width:100%;padding:11px;border-radius:10px;border:1px dashed #6FB3B5;background:#fff;color:#28706F;font-size:13px;font-weight:700;margin-bottom:12px">➕ Ajouter une opération manquante</button>';
 
         ov.innerHTML =
           '<div style="background:#FBF8F3;width:100%;max-width:560px;max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden">' +
@@ -2887,11 +2887,11 @@ function _afficherDiagnosticEchecLectureReleve() {
           (resume.soldeFinal != null ? '<div>⬅️ <b>Solde final :</b> ' + _mad(resume.soldeFinal) + ' MAD</div>' : '') +
           '<div style="margin-top:4px"><b>' + nb + '</b> opérations — Débits <b style="color:#B3261E">' + _mad(-debit) + '</b> · Crédits <b style="color:#1E7B45">' + _mad(credit) + '</b></div></div>' +
           alerteTit + controle +
-          '<div style="font-size:11px;color:#8E9C95;margin:4px 0">Décochez les lignes qui ne sont pas de vraies opérations.</div>' +
+          '<div style="font-size:11px;color:#66746D;margin:4px 0">Décochez les lignes qui ne sont pas de vraies opérations.</div>' +
           '<div style="background:#fff;border:1px solid #EFE9DF;border-radius:12px;padding:2px 8px;margin-bottom:12px">' + lignesHtml + '</div>' + form + '</div>' +
           '<div style="display:flex;gap:10px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #EFE9DF;background:#FBF8F3">' +
           '<button id="rv-non" style="flex:1;padding:13px;border-radius:12px;border:1px solid #DDE3DA;background:#fff;font-size:14px;font-weight:600;color:#5B6B64">✖ Ce n\'est pas bon</button>' +
-          '<button id="rv-oui" style="flex:1.4;padding:13px;border-radius:12px;border:none;background:#2F7F82;color:#fff;font-size:14px;font-weight:700">✅ Je valide</button></div></div>';
+          '<button id="rv-oui" style="flex:1.4;padding:13px;border-radius:12px;border:none;background:#28706F;color:#fff;font-size:14px;font-weight:700">✅ Je valide</button></div></div>';
 
         ov.querySelector('#rv-non').onclick = function () { fermer(null); };
         ov.querySelector('#rv-oui').onclick = function () { fermer(transactions.filter(function (t, i) { return coche[i]; })); };

@@ -135,8 +135,8 @@ function renderTicketsSupport() {
         return '<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;border:1px solid #DDE3DA">' +
           '<div style="display:flex;justify-content:space-between;margin-bottom:6px">' +
             '<div><div style="font-size:13px;font-weight:700">' + escapeHTML(t.sujet||'') + '</div>' +
-            '<div style="font-size:11px;color:#8E9C95">' + escapeHTML(t.nom||t.email||'') + ' · ' + escapeHTML(t.email||'') + '</div></div>' +
-            '<span style="font-size:10px;font-weight:600;color:' + (statutColor[t.statut]||'#8E9C95') + '">' + (statutLabel[t.statut]||t.statut) + '</span>' +
+            '<div style="font-size:11px;color:#66746D">' + escapeHTML(t.nom||t.email||'') + ' · ' + escapeHTML(t.email||'') + '</div></div>' +
+            '<span style="font-size:10px;font-weight:600;color:' + (statutColor[t.statut]||'#66746D') + '">' + (statutLabel[t.statut]||t.statut) + '</span>' +
           '</div>' +
           '<div style="font-size:12px;color:#5B6B64;background:#F5F6F1;padding:8px;border-radius:8px;margin-bottom:8px">' + escapeHTML(t.message||'') + '</div>' +
           (function() {
@@ -144,7 +144,7 @@ function renderTicketsSupport() {
             if (!c) return '';
             return '<div style="font-size:11px;color:#1B5E4B;background:#E7F2EC;padding:6px 8px;border-radius:8px;margin-bottom:8px">💬 ' + c.nb_messages + ' message(s) — dernier (' + (c.dernier_auteur === 'agent' ? 'vous' : 'client') + ') : "' + escapeHTML((c.dernier_message||'').slice(0,60)) + (c.dernier_message && c.dernier_message.length > 60 ? '…' : '') + '"</div>';
           })() +
-          '<div style="font-size:10px;color:#8E9C95;margin-bottom:8px">' + formatDateTime(t.created_at) + '</div>' +
+          '<div style="font-size:10px;color:#66746D;margin-bottom:8px">' + formatDateTime(t.created_at) + '</div>' +
           // FIX (retour utilisateur) : aucune notion d'assignation
           // n'existait — tous les agents voyaient tous les tickets sans
           // distinction de qui traite quoi. Le bandeau ci-dessous
@@ -193,7 +193,7 @@ function filtrerTicketsSupport(filtre, btn) {
 
 async function chargerStatsSupport() {
   const zone = el('support-stats-content');
-  if (zone) zone.innerHTML = '<div style="text-align:center;padding:20px;color:#8E9C95">⏳ Chargement...</div>';
+  if (zone) zone.innerHTML = '<div style="text-align:center;padding:20px;color:#66746D">⏳ Chargement...</div>';
   try {
     const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/get_stats_support', {
       method: 'POST',
@@ -220,7 +220,7 @@ function renderStatsSupport() {
     cartes.map(function(c) {
       return '<div style="background:#fff;border-radius:14px;padding:16px;text-align:center;border:1px solid #DDE3DA">' +
         '<div style="font-size:24px;font-weight:800;color:' + c.couleur + '">' + c.val + '</div>' +
-        '<div style="font-size:11px;color:#8E9C95;margin-top:4px">' + c.label + '</div>' +
+        '<div style="font-size:11px;color:#66746D;margin-top:4px">' + c.label + '</div>' +
       '</div>';
     }).join('') +
   '</div>';
@@ -228,7 +228,7 @@ function renderStatsSupport() {
 
 async function chargerAgentsSupport() {
   const zone = el('support-agents-content');
-  if (zone) zone.innerHTML = '<div style="text-align:center;padding:20px;color:#8E9C95">⏳ Chargement...</div>';
+  if (zone) zone.innerHTML = '<div style="text-align:center;padding:20px;color:#66746D">⏳ Chargement...</div>';
   try {
     const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/get_agents_support', {
       method: 'POST',
@@ -259,7 +259,7 @@ function renderAgentsSupport() {
   html += agents.map(function(a) {
     return '<div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;border:1px solid #DDE3DA;display:flex;justify-content:space-between;align-items:center">' +
       '<div><div style="font-size:12px;font-weight:700">' + escapeHTML(a.nom||a.email) + '</div>' +
-      '<div style="font-size:10px;color:#8E9C95">' + escapeHTML(a.email) + ' · ' + (a.role === 'admin' ? '👑 Admin' : 'Agent') + '</div></div>' +
+      '<div style="font-size:10px;color:#66746D">' + escapeHTML(a.email) + ' · ' + (a.role === 'admin' ? '👑 Admin' : 'Agent') + '</div></div>' +
       (estAdmin ? '<button onclick="retirerAgentSupport(' + a.id + ')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;font-family:inherit">Retirer</button>' : '') +
     '</div>';
   }).join('');

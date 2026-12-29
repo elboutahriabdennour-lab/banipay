@@ -41,7 +41,7 @@ function renderTVA() {
           '<td style="padding:10px 12px;font-size:12px;text-align:right;font-weight:700">' + fmt(d.ttc) + '</td>' +
         '</tr>';
       }).join('')
-    : '<tr><td colspan="4" style="padding:20px;text-align:center;color:#8E9C95;font-size:12px">Aucune facture payée pour l\'instant</td></tr>';
+    : '<tr><td colspan="4" style="padding:20px;text-align:center;color:#66746D;font-size:12px">Aucune facture payée pour l\'instant</td></tr>';
 }
 
 function renderDashboard() {
@@ -322,10 +322,10 @@ function filtrerProduits() {
     <div class="produit-picker-item" onclick="ajouterDepuisCatalogue(${p.id})">
       <div>
         <div style="font-size:13px;font-weight:600;color:#14241F">${escapeHTML(p.nom)}</div>
-        <div style="font-size:11px;color:#8E9C95">${p.unite||'u'} · ${fmt(p.prix_ht)} MAD HT</div>
+        <div style="font-size:11px;color:#66746D">${p.unite||'u'} · ${fmt(p.prix_ht)} MAD HT</div>
       </div>
       <div style="color:#1B5E4B;font-size:22px;font-weight:300">＋</div>
-    </div>`).join('') : '<div style="text-align:center;padding:20px;color:#8E9C95">Aucun article</div>';
+    </div>`).join('') : '<div style="text-align:center;padding:20px;color:#66746D">Aucun article</div>';
 }
 
 function ajouterDepuisCatalogue(id) {
@@ -485,7 +485,7 @@ function renderDetail() {
     <div class="d-ligne">
       <div>
         <div style="font-size:13px;font-weight:500">${escapeHTML(l.desc)}</div>
-        <div style="font-size:11px;color:#8E9C95">${l.qte} ${l.unite||'u'} × ${fmt(l.pu)} ${dv}</div>
+        <div style="font-size:11px;color:#66746D">${l.qte} ${l.unite||'u'} × ${fmt(l.pu)} ${dv}</div>
       </div>
       <div style="font-size:13px;font-weight:600">${fmt(l.qte*l.pu)} ${dv}</div>
     </div>`).join('');
@@ -531,12 +531,12 @@ function renderDetail() {
     if (blTrouve) liens.push({ icone: '📦', label: 'Bon de livraison', ref: blTrouve.ref, action: 'voirBonLivraison(' + blTrouve.id + ')' });
 
     docsLiesEl.innerHTML = !liens.length ? '' :
-      '<div style="font-size:11px;font-weight:700;color:#8E9C95;text-transform:uppercase;margin-bottom:6px">🔗 Documents liés</div>' +
+      '<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">🔗 Documents liés</div>' +
       liens.map(function(l) {
         return '<div ' + (l.action ? 'onclick="' + l.action + '" style="cursor:pointer"' : '') + ' style="background:#fff;border:1px solid #DDE3DA;border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px' + (l.action ? ';cursor:pointer' : '') + '">' +
           '<span style="font-size:18px">' + l.icone + '</span>' +
-          '<div style="flex:1"><div style="font-size:11px;color:#8E9C95">' + l.label + '</div><div style="font-size:13px;font-weight:600">' + escapeHTML(l.ref||'') + '</div></div>' +
-          (l.action ? '<span style="color:#8E9C95">→</span>' : '') +
+          '<div style="flex:1"><div style="font-size:11px;color:#66746D">' + l.label + '</div><div style="font-size:13px;font-weight:600">' + escapeHTML(l.ref||'') + '</div></div>' +
+          (l.action ? '<span style="color:#66746D">→</span>' : '') +
         '</div>';
       }).join('');
   }
@@ -556,10 +556,10 @@ function renderDetail() {
       const solde = Number(f.ttc || 0) - totalAvoirs;
       const ecart = totalAvoirs > Number(f.ttc || 0) + 0.01;
       lettrageEl.innerHTML =
-        '<div style="font-size:11px;font-weight:700;color:#8E9C95;text-transform:uppercase;margin-bottom:6px">↩️ Avoirs liés (lettrage)</div>' +
+        '<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">↩️ Avoirs liés (lettrage)</div>' +
         avoirsLies.map(function(a) {
           return '<div onclick="exportAvoirPDF(\'' + a.id + '\')" style="background:#fff;border:1px solid #DDE3DA;border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">' +
-            '<div><div style="font-size:11px;color:#8E9C95">' + escapeHTML(a.motif||'') + '</div><div style="font-size:13px;font-weight:600">' + escapeHTML(a.ref||'') + '</div></div>' +
+            '<div><div style="font-size:11px;color:#66746D">' + escapeHTML(a.motif||'') + '</div><div style="font-size:13px;font-weight:600">' + escapeHTML(a.ref||'') + '</div></div>' +
             '<div style="font-size:13px;font-weight:700;color:#8E2E24">-' + fmt(a.ttc) + ' MAD</div>' +
           '</div>';
         }).join('') +
@@ -587,12 +587,12 @@ function renderDetail() {
         rapprochementsEl.innerHTML = '';
       } else {
         rapprochementsEl.innerHTML =
-          '<div style="font-size:11px;font-weight:700;color:#8E9C95;text-transform:uppercase;margin-bottom:6px">🏦 Rapprochements bancaires (' + transactionsLiees.length + ')</div>' +
+          '<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">🏦 Rapprochements bancaires (' + transactionsLiees.length + ')</div>' +
           transactionsLiees.map(function(ref) {
             const parts = String(ref).split('|');
             return '<div style="background:#EEF3E4;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:12px">' +
               '<div style="display:flex;justify-content:space-between"><span style="color:#5B6B64">' + escapeHTML(parts[0]||'') + '</span><span style="font-weight:700;color:#55702E">' + fmt(Math.abs(parseFloat(parts[1])||0)) + ' MAD</span></div>' +
-              (parts[2] ? '<div style="font-size:11px;color:#8E9C95;margin-top:2px">' + escapeHTML(parts[2]) + '</div>' : '') +
+              (parts[2] ? '<div style="font-size:11px;color:#66746D;margin-top:2px">' + escapeHTML(parts[2]) + '</div>' : '') +
             '</div>';
           }).join('');
       }
@@ -756,7 +756,7 @@ function genRecuPaiement(id) {
     <div class="row"><span style="color:#5B6B64">Référence</span><span>${escapeHTML(f.ref)}</span></div>
     ${f.chantier ? `<div class="row"><span style="color:#5B6B64">Projet</span><span>${escapeHTML(f.chantier)}</span></div>` : ''}
     <div class="total"><span>Montant reçu</span><span>${fmt(f.ttc)} ${f.devise||'MAD'}</span></div>
-    <div style="font-size:11px;color:#8E9C95;text-align:center;margin-top:12px;padding-top:12px;border-top:1px solid #EAE4DA">
+    <div style="font-size:11px;color:#66746D;text-align:center;margin-top:12px;padding-top:12px;border-top:1px solid #EAE4DA">
       ${escapeHTML(p.raison||'')} · ${escapeHTML(p.tel||'')} · ${escapeHTML(p.email||'')}
     </div>
   </div>

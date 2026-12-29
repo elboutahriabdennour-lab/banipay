@@ -13,13 +13,13 @@ function ouvrirScannerQR() {
     <div style="font-size:12px;color:#5B6B64;margin-bottom:20px">Importez un client via son lien Tafir ou manuellement</div>
 
     <div style="background:#F5F6F1;border-radius:14px;padding:16px;margin-bottom:12px">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#8E9C95;margin-bottom:10px">🔗 Via lien Tafir</div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">🔗 Via lien Tafir</div>
       <input id="qr-link-input" style="width:100%;padding:12px;border:1.5px solid #DDE3DA;border-radius:10px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box" placeholder="Collez le lien profil Tafir...">
       <button onclick="importerClientDepuisLien()" style="width:100%;margin-top:10px;padding:12px;background:#1B5E4B;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">🔗 Importer</button>
     </div>
 
     <div style="background:#F5F6F1;border-radius:14px;padding:16px;margin-bottom:12px">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#8E9C95;margin-bottom:10px">📥 Import en masse (CSV)</div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">📥 Import en masse (CSV)</div>
       <label style="display:block;text-align:center;padding:14px;border:2px dashed #E8D9AE;border-radius:10px;cursor:pointer;color:#1B5E4B;font-size:13px;font-weight:600;background:#E7F2EC">
         📄 Choisir un fichier CSV
         <input type="file" accept=".csv" style="display:none" onchange="importerClientsCSV(event)">
@@ -28,7 +28,7 @@ function ouvrirScannerQR() {
     </div>
 
     <div style="background:#F5F6F1;border-radius:14px;padding:16px;margin-bottom:20px">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#8E9C95;margin-bottom:10px">✏️ Saisie manuelle</div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">✏️ Saisie manuelle</div>
       <button onclick="document.getElementById('scanner-overlay').remove();goScreen('nouveau-client',null)" style="width:100%;padding:12px;background:#EAE4DA;color:#14241F;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">➕ Nouveau client manuellement</button>
     </div>
 
@@ -175,7 +175,7 @@ function renderClients() {
       </div>
       <div class="card-end">
         <div style="font-size:12px;color:#6E8F4E;font-weight:600">${fmtInt(caTotal)} MAD</div>
-        <div style="font-size:10px;color:#8E9C95">${STATE.factures.filter(f=>f.client===c.nom).length} fact.</div>
+        <div style="font-size:10px;color:#66746D">${STATE.factures.filter(f=>f.client===c.nom).length} fact.</div>
       </div>
     </div>`;
   }).join('');
@@ -302,7 +302,7 @@ function openDetailClient(id) {
         <div class="card-ico" style="background:#E7F2EC">📄</div>
         <div class="card-body"><div class="card-name">${escapeHTML(f.ref)}</div><div class="card-ref">${f.date_emission||''}</div></div>
         <div class="card-end"><div class="card-amt">${fmt(f.ttc)} MAD</div><div class="badge b-${f.statut}">${badgeF(f.statut)}</div></div>
-      </div>`).join('') || '<div style="color:#8E9C95;font-size:13px;padding:8px 0">Aucune facture</div>';
+      </div>`).join('') || '<div style="color:#66746D;font-size:13px;padding:8px 0">Aucune facture</div>';
   }
   const devisEl = el('dc-devis');
   if (devisEl) {
@@ -312,7 +312,7 @@ function openDetailClient(id) {
         <div class="card-ico" style="background:#F7EFDC">📝</div>
         <div class="card-body"><div class="card-name">${escapeHTML(d.ref)}</div><div class="card-ref">${d.date_emission||''}</div></div>
         <div class="card-end"><div class="card-amt">${fmt(d.ttc)} MAD</div><div class="badge b-${d.statut}">${badgeDV(d.statut)}</div></div>
-      </div>`).join('') || '<div style="color:#8E9C95;font-size:13px;padding:8px 0">Aucun devis</div>';
+      </div>`).join('') || '<div style="color:#66746D;font-size:13px;padding:8px 0">Aucun devis</div>';
   }
   const paiementsEl = el('dc-paiements');
   if (paiementsEl) {
@@ -326,7 +326,7 @@ function openDetailClient(id) {
         <div class="card-body"><div class="card-name">${escapeHTML(facLiee ? facLiee.ref : 'Facture #' + p.facture_id)}</div><div class="card-ref">${p.date || ''} · ${p.mode || ''}</div></div>
         <div class="card-end"><div class="card-amt" style="color:#6E8F4E">${fmt(p.montant||0)} MAD</div></div>
       </div>`;
-    }).join('') || '<div style="color:#8E9C95;font-size:13px;padding:8px 0">Aucun paiement enregistré</div>';
+    }).join('') || '<div style="color:#66746D;font-size:13px;padding:8px 0">Aucun paiement enregistré</div>';
   }
   const lienSection = document.getElementById('dc-lien-section');
   const lienEl = document.getElementById('dc-lien-banipay');
@@ -477,7 +477,7 @@ function filtrerPickerClients() {
       if (!container || !resultats.length) return;
       const zone = document.createElement('div');
       zone.id = 'clients-picker-annuaire';
-      zone.innerHTML = '<div style="font-size:10px;font-weight:700;color:#8E9C95;text-transform:uppercase;padding:8px 4px 4px">Sur Tafir</div>' +
+      zone.innerHTML = '<div style="font-size:10px;font-weight:700;color:#66746D;text-transform:uppercase;padding:8px 4px 4px">Sur Tafir</div>' +
         resultats.map(function(p) {
           return '<div class="card" style="cursor:pointer" onclick="choisirClientPicker(' + valeurPourOnclick(p.raison||'') + ')"><div class="card-ico" style="background:#E7F2EC">📲</div><div class="card-body"><div class="card-name">' + escapeHTML(p.raison||'') + '</div><div class="card-ref">' + escapeHTML(p.secteur||'') + (p.ville?' · '+escapeHTML(p.ville):'') + '</div></div></div>';
         }).join('');
@@ -490,7 +490,7 @@ function renderPickerClients(liste) {
   const container = el('clients-picker-list');
   if (!container) return;
   if (!liste.length) {
-    container.innerHTML = '<div style="text-align:center;padding:20px;color:#8E9C95">Aucun client — créez-en un depuis l\'écran Clients</div>';
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:#66746D">Aucun client — créez-en un depuis l\'écran Clients</div>';
     return;
   }
   container.innerHTML = liste.map(function(c) {

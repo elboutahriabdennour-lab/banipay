@@ -39,6 +39,8 @@ function empreinte(s) { return crypto.createHash('sha256').update(s).digest('hex
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function ligne(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max); }
 function bloc(s, max) { return String(s == null ? '' : s).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f<>]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max); }
+// Une date réelle, pas plus vieille qu'un mois ni à plus de deux ans.
+function dateOk(d) { if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false; const t = new Date(d + 'T00:00:00Z'); return !isNaN(t) && t.toISOString().slice(0, 10) === d && t > Date.now() - 31 * 864e5 && t < Date.now() + 731 * 864e5; }
 function emailOk(e) { return typeof e === 'string' && e.length <= 160 && /^[^\s@<>",;]+@[^\s@<>",;]+\.[A-Za-z]{2,}$/.test(e); }
 // Une annonce publique ne doit contenir ni adresse, ni téléphone, ni lien : on passe par le bouton « Contacter ».
 function coordonnees(t) { return /[^\s@]+@[^\s@]+\.[a-z]{2,}|https?:\/\/|www\.|wa\.me|(?:\+|00)?\d(?:[\s.\-]?\d){8,}/i.test(t); }
@@ -80,7 +82,7 @@ async function alerter(id) {
 const ACTIONS = {
   async publier(b, ip) {
     const sens = b.sens === 'offre' ? 'offre' : b.sens === 'demande' ? 'demande' : null, type = b.type === 'emploi' ? 'emploi' : b.type === 'stage' ? 'stage' : null;
-    const p = { sens: sens, type: type, titre: ligne(b.titre, 90), nom: ligne(b.nom, 80), ville: ville(b.ville), metier: null, niveau: M.NIVEAUX.indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: /^\d{4}-\d{2}-\d{2}$/.test(b.debut || '') ? b.debut : '', description: bloc(b.description, 1500), email: String(b.email || '').trim() };
+    const p = { sens: sens, type: type, titre: ligne(b.titre, 90), nom: ligne(b.nom, 80), ville: ville(b.ville), metier: null, niveau: M.NIVEAUX.indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: dateOk(b.debut) ? b.debut : '', description: bloc(b.description, 1500), email: String(b.email || '').trim() };
     const mots = await rpc('stage_mots_publics').catch(function () { return []; });
     p.details = details(b, sens, type, mots);
     const ecrit = beau(b.metier, 60), cm = corrige(mots, 'metier', ecrit), km = M.connu(ecrit);
@@ -175,7 +177,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ erreur: 'Méthode non autorisée.' }); }
   if (!process.env.RESEND_API_KEY) return res.status(503).json({ erreur: 'Le service n\'est pas encore ouvert.' });
-  let b = req.body;
+  let b; try { b = req.body; } catch (e) { b = null; } // corps illisible : refusé proprement
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
   if (!b || typeof b !== 'object' || !Object.prototype.hasOwnProperty.call(ACTIONS, b.action)) return res.status(400).json({ erreur: 'Demande incorrecte.' });
   if (b.site) return res.status(200).json({ ok: true }); // champ piège invisible : rempli seulement par des robots
@@ -185,7 +187,8 @@ module.exports = async function handler(req, res) {
     const r = await ACTIONS[b.action](b, ip, jeton);
     return res.status(r[0]).json(typeof r[1] === 'string' ? { erreur: r[1] } : r[1]);
   } catch (e) {
-    if (/trop/.test(e.message)) return res.status(429).json({ erreur: 'Vous avez déjà envoyé plusieurs demandes, ou la limite du jour est atteinte. Réessayez demain.' });
+    if (/trop_attente/.test(e.message)) return res.status(429).json({ erreur: 'Trois annonces attendent déjà votre confirmation. Ouvrez les e-mails reçus et cliquez sur le lien, en regardant aussi dans les indésirables.' });
+    if (/trop/.test(e.message)) return res.status(429).json({ erreur: 'Beaucoup de demandes sont arrivées aujourd\'hui. Réessayez demain : votre texte reste enregistré sur cet appareil tant que cette page est ouverte.' });
     if (/acces_refuse|permission denied|JWT/i.test(e.message) && jeton) return res.status(403).json({ erreur: 'Réservé à l\'administrateur.' });
     if (e.statut === 404 || /acces_refuse/.test(e.message)) return res.status(503).json({ erreur: 'Le service n\'est pas encore ouvert. Revenez bientôt.' });
     console.error('stages', b.action, e.message);

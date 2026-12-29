@@ -85,7 +85,7 @@ function renderAbonnements() {
     return;
   }
   const freqLabels = { mensuel: 'Mensuel', trimestriel: 'Trimestriel', annuel: 'Annuel' };
-  const statutColors = { actif: '#6E8F4E', suspendu: '#B8860B', annule: '#8E9C95' };
+  const statutColors = { actif: '#6E8F4E', suspendu: '#B8860B', annule: '#66746D' };
   const statutLabels = { actif: '● Actif', suspendu: '⏸ Suspendu', annule: '✕ Annulé' };
   list.innerHTML = abs.map(function(a) {
     const lignes = typeof a.lignes === 'string' ? JSON.parse(a.lignes || '[]') : (a.lignes || []);
@@ -246,14 +246,14 @@ function renderDetailAbonnement() {
 
   const lignesEl = el('dab-lignes');
   if (lignesEl) lignesEl.innerHTML = lignes.map(function(l) {
-    return '<div class="d-ligne"><div><div style="font-size:13px;font-weight:500">' + l.desc + '</div><div style="font-size:11px;color:#8E9C95">' + l.qte + ' ' + (l.unite||'u') + ' × ' + fmt(l.pu) + ' MAD</div></div><div style="font-size:13px;font-weight:600">' + fmt(l.qte*l.pu) + ' MAD</div></div>';
+    return '<div class="d-ligne"><div><div style="font-size:13px;font-weight:500">' + l.desc + '</div><div style="font-size:11px;color:#66746D">' + l.qte + ' ' + (l.unite||'u') + ' × ' + fmt(l.pu) + ' MAD</div></div><div style="font-size:13px;font-weight:600">' + fmt(l.qte*l.pu) + ' MAD</div></div>';
   }).join('');
 
   const actEl = el('dab-actions');
   if (!actEl) return;
   const actions = [];
   const statutLabels = { actif: '● Actif', suspendu: '⏸ Suspendu', annule: '✕ Annulé' };
-  const statutColors = { actif: '#6E8F4E', suspendu: '#B8860B', annule: '#8E9C95' };
+  const statutColors = { actif: '#6E8F4E', suspendu: '#B8860B', annule: '#66746D' };
   actions.push('<div style="background:' + statutColors[a.statut] + '20;border-left:3px solid ' + statutColors[a.statut] + ';border-radius:0 8px 8px 0;padding:8px 12px;font-size:12px;font-weight:600;color:' + statutColors[a.statut] + ';margin-bottom:4px">' + (statutLabels[a.statut]||a.statut) + '</div>');
 
   if (a.statut === 'actif') {

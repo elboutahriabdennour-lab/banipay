@@ -38,7 +38,7 @@ var TAFIR_MODULES = [
   { id: 'messagerie', groupe: 'Bientôt disponible', libelle: 'Messagerie', icone: 'message-circle', ecran: 'messages' },
   { id: 'annuaire', groupe: 'Bientôt disponible', libelle: 'Annuaire', icone: 'users', ecran: 'annuaire' },
   { id: 'marche', groupe: 'Bientôt disponible', libelle: 'Marché', icone: 'shopping-cart', ecran: 'marche' },
-  { id: 'emploi', groupe: 'Compte', libelle: 'Stages et emplois', icone: 'users', action: function () { window.open('/stages/entreprises', '_blank', 'noopener'); } },
+  { id: 'emploi', groupe: 'Compte', libelle: 'Recruter (stages et emplois)', icone: 'users', action: function () { ouvrirRecrutement(); } },
   { id: 'abonnements-offres', groupe: 'Compte', libelle: 'Abonnements', icone: 'banknote', action: function () { window._retourMonForfait = 'dashboard'; goScreen('mon-forfait', null); } },
   { id: 'parametres', groupe: 'Compte', libelle: 'Paramètres', icone: 'settings', ecran: 'parametres' },
   { id: 'support', groupe: 'Compte', libelle: 'Support', icone: 'message-circle', action: function () { window._retourSupport = 'dashboard'; goScreen('support', null); } },
@@ -123,3 +123,11 @@ function _injecterBoutonsMenu() {
 }
 document.addEventListener('DOMContentLoaded', _injecterBoutonsMenu);
 if (document.readyState !== 'loading') _injecterBoutonsMenu();
+
+// Vers Tafir Emploi : le nom, la ville et l'e-mail déjà connus remplissent le formulaire d'offre.
+// Passage par le navigateur de la personne, une seule fois, sans rien mettre dans l'adresse de la page.
+window.ouvrirRecrutement = function () {
+  var p = (typeof STATE !== 'undefined' && STATE.profil) || {}, u = (typeof sb !== 'undefined' && sb.user) || {}, m = u.user_metadata || {}, cabinet = document.querySelector('#screen-comptable.active, #screen-comptable-profil.active');
+  try { localStorage.setItem('tafir_vers_emploi', JSON.stringify({ nom: (cabinet ? m.cabinet : p.raison || p.nom) || '', ville: cabinet ? '' : p.ville || '', email: u.email || '', quand: Date.now() })); } catch (e) {}
+  window.open('/stages/publier.html?type=offre', '_blank', 'noopener');
+};

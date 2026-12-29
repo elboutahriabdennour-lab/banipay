@@ -56,7 +56,7 @@ function renderMessagesTicket() {
   // casser si get_messages_ticket ne renvoie pas encore ce champ.
   const monId = sb.user?.id;
   zone.innerHTML = !msgs.length
-    ? '<div style="text-align:center;padding:30px;color:#8E9C95;font-size:12px">Aucun message pour l\'instant</div>'
+    ? '<div style="text-align:center;padding:30px;color:#66746D;font-size:12px">Aucun message pour l\'instant</div>'
     : msgs.map(function(m) {
         const estMoi = ('auteur_id' in m) ? (m.auteur_id === monId) : (m.auteur === monLabel);
         const nomAffiche = estMoi ? 'Vous' : (m.auteur_nom || (m.auteur === 'agent' ? 'Support' : 'Client'));
@@ -111,7 +111,7 @@ function renderMesTicketsSupport() {
             '<div style="font-size:13px;font-weight:700">' + escapeHTML(t.sujet||'') + '</div>' +
             '<span style="font-size:10px;font-weight:600;color:#1B5E4B">' + (statutLabel[t.statut]||t.statut) + '</span>' +
           '</div>' +
-          '<div style="font-size:11px;color:#8E9C95">' + formatDateTime(t.created_at) + ' · 👆 Toucher pour discuter</div>' +
+          '<div style="font-size:11px;color:#66746D">' + formatDateTime(t.created_at) + ' · 👆 Toucher pour discuter</div>' +
         '</div>';
       }).join('');
 }

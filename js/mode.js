@@ -51,7 +51,7 @@ function afficherVerrou(name, nomLibre) {
     '<div class="tf-verrou-titre" id="tf-verrou-titre">Bientôt disponible</div>' +
     '<p class="tf-verrou-txt"></p>' +
     '<button type="button" class="tf-verrou-ok">Compris</button></div>';
-  o.querySelector('.tf-verrou-txt').textContent = nom + ' ne fonctionne pas encore pour le moment. Nous l’ouvrons dès qu’il est fiable.';
+  o.querySelector('.tf-verrou-txt').textContent = nom + ' : cette partie n’est pas encore ouverte. Elle le sera dès qu’elle sera fiable.';
   o.querySelector('.tf-verrou-ok').onclick = fermerVerrou;
   document.body.appendChild(o);
   o.querySelector('.tf-verrou-ok').focus();

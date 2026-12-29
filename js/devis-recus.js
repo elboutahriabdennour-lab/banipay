@@ -15,7 +15,7 @@ async function chargerDevisRecusAcceptes() {
   if (!email) return;
 
   const zone = el('devis-recus-liste');
-  if (zone) zone.innerHTML = '<div style="text-align:center;padding:20px;color:#8E9C95">⏳ Chargement...</div>';
+  if (zone) zone.innerHTML = '<div style="text-align:center;padding:20px;color:#66746D">⏳ Chargement...</div>';
 
   try {
     const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/get_mes_notifications', {
@@ -77,7 +77,7 @@ function renderDevisRecusAcceptes() {
         return '<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;border:1px solid #DDE3DA">' +
           '<div style="display:flex;justify-content:space-between;margin-bottom:6px">' +
             '<div><div style="font-size:13px;font-weight:700">' + escapeHTML(d.ref||'') + '</div>' +
-            '<div style="font-size:11px;color:#8E9C95">' + escapeHTML(x.emetteurRaison || d.client || '') + ' · ' + (d.date_emission||'') + '</div></div>' +
+            '<div style="font-size:11px;color:#66746D">' + escapeHTML(x.emetteurRaison || d.client || '') + ' · ' + (d.date_emission||'') + '</div></div>' +
             '<div style="font-size:13px;font-weight:800">' + fmt(d.ttc||0) + ' MAD</div>' +
           '</div>' +
           (x.dejaConverti

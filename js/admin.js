@@ -88,6 +88,9 @@
         (a.statut === 'a_valider' ? '<div style="white-space:pre-line;font-size:13px;margin:8px 0">' + e([a.description, detailsTexte(a), (a.details || {}).profil && 'Profil : ' + a.details.profil, (a.details || {}).apropos && 'À propos : ' + a.details.apropos].filter(Boolean).join('\n\n')) + '</div><button class="ad-maj" data-st="publier" data-i="' + i + '">Publier</button> <button class="ad-maj" data-st="refuser" data-i="' + i + '">Refuser</button>'
           : (a.sens === 'offre' ? '<button class="ad-maj" data-st="post" data-i="' + i + '">Copier le post LinkedIn</button> <button class="ad-maj" data-st="lien" data-i="' + i + '">Copier le lien</button> ' : '') + '<button class="ad-maj" data-st="refuser" data-i="' + i + '">Retirer</button>') + ' <button class="ad-maj" data-st="corriger" data-i="' + i + '">Corriger</button><div data-corr="' + i + '" hidden>' + champ(a.titre, 'data-k="titre" maxlength="90"', 'Titre') + champ((a.details || {}).poste || a.metier, 'data-k="poste" maxlength="60"', 'Métier affiché') + '<label style="display:block;font-size:12px;margin:8px 0">Domaine<br>' + choixFam(a.metier, 'data-k="metier"') + '</label>' + champ(a.ville, 'data-k="ville" maxlength="50"', 'Ville') + '<button class="ad-maj" data-st="enregistrer" data-i="' + i + '">Enregistrer</button></div></div>';
     });
+    var env = null;
+    try { var re = await appel('stage_admin_envois'); if (re.ok) env = await re.json(); } catch (x) {}
+    h += '</div><div class="cx-bloc"><h3>E-mails de la plateforme</h3>' + (env ? '<div class="ad-ligne"><span>Envoyés depuis 24 heures</span><b>' + nb(env.jour) + ' sur ' + nb(env.plafond) + '</b></div><div class="cx-note">' + (env.jour >= env.plafond * .8 ? 'Attention, la limite est presque atteinte. Au-delà, les nouvelles annonces sont refusées jusqu’au lendemain. ' : '') + 'L’offre gratuite de Resend s’arrête à 100 e-mails par jour, inscriptions à Tafir comprises. Augmentez cette limite seulement après être passé à l’offre payante.</div>' + champ(env.plafond, 'id="ad-plafond" type="number" min="20" max="5000"', 'Limite par jour') + '<button class="ad-maj" data-st="plafond" style="margin-top:8px">Enregistrer la limite</button>' : '<div class="cx-note">Lancez le SQL 076 dans Supabase, puis revenez ici.</div>');
     var mots = null;
     try { var rm = await appel('stage_admin_mots'); if (rm.ok) mots = await rm.json(); } catch (x) {}
     h += '</div><div class="cx-bloc"><h3>Mots à vérifier</h3>' + (!mots ? '<div class="cx-note">Lancez le SQL 075 dans Supabase, puis revenez ici.</div>' : !mots.length ? '<div class="cx-note">Rien à vérifier. Les métiers et compétences écrits par les visiteurs arriveront ici.</div>' : '<div class="cx-note">Corrigez l’écriture puis validez : le mot rejoint la liste proposée à tous, et les annonces qui le contiennent sont corrigées.</div>' + mots.map(function (m) { return '<div data-mot="' + e(m.id) + '" data-g="' + e(m.genre) + '" style="border-top:1px solid #DDE3DA;padding:10px 0">' + champ(m.propose, 'data-k="texte" maxlength="60"', (m.genre === 'metier' ? 'Métier' : 'Compétence') + ', écrit ' + nb(m.vus) + ' fois') + (m.genre === 'metier' ? '<div style="margin:8px 0">' + choixFam(m.famille, 'data-k="famille"') + '</div>' : '') + '<div style="margin-top:8px"><button class="ad-maj" data-st="mot-oui">Valider</button> <button class="ad-maj" data-st="mot-non">Ignorer</button></div></div>'; }).join(''));
@@ -99,6 +102,7 @@
     z.querySelectorAll('[data-st]').forEach(function (b) {
       b.onclick = function () {
         var a = d.annonces[b.dataset.i], q = b.dataset.st;
+        if (q === 'plafond') return adminRpc('stage_admin_envois', { p_plafond: Number(document.getElementById('ad-plafond').value) });
         if (q === 'corriger') { var zc = z.querySelector('[data-corr="' + b.dataset.i + '"]'); zc.hidden = !zc.hidden; return; }
         if (q === 'enregistrer') { var o = {}; z.querySelectorAll('[data-corr="' + b.dataset.i + '"] [data-k]').forEach(function (x) { o[x.dataset.k] = x.value; }); return adminRpc('stage_admin_corriger', { p_id: a.id, p: o }); }
         if (q === 'mot-oui' || q === 'mot-non') { var zm = b.closest('[data-mot]'), fz = zm.querySelector('[data-k=famille]'); return adminRpc('stage_admin_mot', { p_id: zm.dataset.mot, p_action: q === 'mot-oui' ? 'valider' : 'ignorer', p_texte: zm.querySelector('[data-k=texte]').value, p_famille: fz ? fz.value : '' }); }
@@ -131,7 +135,7 @@
       tuile(a.entreprises_actives, 'Entreprises actives', 'au moins 1 facture') +
       tuile(a.factures_total, 'Factures créées', nb(a.factures_7j) + ' ces 7 jours') + '</div>';
     h += '<div class="cx-bloc"><h3>Inscriptions, 14 derniers jours</h3>' + barres(u.serie || [], '#1B5E4B') + '</div>';
-    h += '<div class="cx-bloc"><h3>Factures créées, 14 derniers jours</h3>' + barres(a.serie || [], '#2F7F82') +
+    h += '<div class="cx-bloc"><h3>Factures créées, 14 derniers jours</h3>' + barres(a.serie || [], '#28706F') +
          '<div class="ad-ligne" style="margin-top:10px"><span>Devis (total)</span><b>' + nb(a.devis_total) + '</b></div>' +
          '<div class="ad-ligne"><span>Clients enregistrés (total)</span><b>' + nb(a.clients_total) + '</b></div></div>';
     h += '<div class="cx-bloc"><h3>Prospection par email</h3>' +

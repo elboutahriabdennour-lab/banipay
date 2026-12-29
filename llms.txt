@@ -58,3 +58,6 @@ Site : https://tafir.fr
 
 ## Stages
 - [Stages et emplois en comptabilité, finance et audit au Maroc](https://tafir.fr/stages): plateforme gratuite, sans compte, qui rapproche offres et candidats.
+- [Espace candidats](https://tafir.fr/stages/candidats): offres en ligne, publication d'une recherche, alertes par e-mail.
+- [Espace entreprises](https://tafir.fr/stages/entreprises): publication d'une offre, profils des candidats.
+- [Créer un CV gratuit](https://tafir.fr/stages/cv.html): 12 modèles, un CV par métier, import d'un CV existant, PDF et Word, sans compte.

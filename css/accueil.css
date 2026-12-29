@@ -38,7 +38,7 @@ a{color:inherit}svg{display:block;flex-shrink:0}
 .mock-ligne b{display:block;font-weight:600}.mock-ligne small{color:var(--douce);font-size:10px}
 .mock-btn{margin-top:10px;background:var(--vert);color:#fff;text-align:center;font-size:12px;font-weight:700;border-radius:20px;padding:9px}
 .badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px;white-space:nowrap}
-.b-ok{background:#E3F1E6;color:#2F7D4A}.b-att{background:#F7EFDC;color:#9A6B00}.b-ret{background:#F5E4E1;color:#B23A2E}
+.b-ok{background:#E3F1E6;color:#27693E}.b-att{background:#F7EFDC;color:#835B00}.b-ret{background:#F5E4E1;color:#B23A2E}
 @media(max-width:820px){.hero-grid{grid-template-columns:1fr}.hero{padding-top:32px}.hero-visuel{margin-top:8px}}
 /* bandeau */
 .bandeau{background:var(--blanc);border-block:1px solid var(--ligne);padding:22px 0}

@@ -129,7 +129,7 @@ function aAccesFeature(code) {
 function htmlBadgeVerrou(code) {
   if (STATE.mesFeatures === undefined) return '';
   if (aAccesFeature(code)) return '';
-  return '<span style="display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;background:#F5F6F1;color:#8E9C95;padding:2px 6px;border-radius:8px;margin-left:6px;vertical-align:middle">🔒 Pro</span>';
+  return '<span style="display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;background:#F5F6F1;color:#66746D;padding:2px 6px;border-radius:8px;margin-left:6px;vertical-align:middle">🔒 Pro</span>';
 }
 // Applique le cadenas visuel directement sur des éléments DOM déjà en
 // place dans la page statique (contrairement à htmlBadgeVerrou, qui sert
@@ -153,7 +153,7 @@ function appliquerVerrousVisuels() {
   if (zoneOcr) {
     zoneOcr.innerHTML = aAccesFeature('ocr_achats')
       ? ''
-      : '<span style="font-size:10px;color:#8E9C95">🔒 La lecture automatique du montant/fournisseur nécessite le forfait Pro</span>';
+      : '<span style="font-size:10px;color:#66746D">🔒 La lecture automatique du montant/fournisseur nécessite le forfait Pro</span>';
   }
 }
 // Version "verrou visible" — à utiliser UNIQUEMENT pour les
@@ -194,7 +194,7 @@ function verifierLimiteProduits() {
 // ============================================================
 async function chargerMonForfait() {
   const zone = el('mon-forfait-content');
-  if (zone) zone.innerHTML = '<div style="text-align:center;padding:20px;color:#8E9C95">⏳ Chargement...</div>';
+  if (zone) zone.innerHTML = '<div style="text-align:center;padding:20px;color:#66746D">⏳ Chargement...</div>';
   await chargerMesFeatures();
   try {
     const r = await fetch(SUPABASE_URL + '/rest/v1/offres?select=*,offre_features(features(*))&order=ordre.asc', {
