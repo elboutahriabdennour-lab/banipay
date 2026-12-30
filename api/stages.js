@@ -7,7 +7,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL || 'https://samojsvlfcrhdpspngsp.s
 const SUPABASE_ANON = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhbW9qc3ZsZmNyaGRwc3BuZ3NwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyODEwNTgsImV4cCI6MjA5Nzg1NzA1OH0.ulmUmEysD4BYZDFAtWADteuw6UUKwFCkD9ebLxoZS9w';
 const SITE = 'https://tafir.fr';
 const EXPEDITEUR = 'Tafir Stages et emplois <stages@tafir.fr>', CONTACT = 'contact@tafir.fr';
-const M = require('../js/metiers.js'), METIERS = M.FAMILLES, O = require('./_orthographe.js');
+const M = require('../js/metiers.js'), METIERS = M.FAMILLES, O = require('./_orthographe.js'), C = require('./_candidature.js');
 const VILLES = ['Agadir', 'Al Hoceïma', 'Béni Mellal', 'Berrechid', 'Casablanca', 'El Jadida', 'Essaouira', 'Fès', 'Kénitra', 'Khouribga', 'Laâyoune', 'Larache', 'Marrakech', 'Meknès', 'Mohammedia', 'Nador', 'Oujda', 'Rabat', 'Safi', 'Salé', 'Settat', 'Tanger', 'Témara', 'Tétouan', 'Tout le Maroc', 'Télétravail'];
 // « casablanca » ou « Fes » deviennent « Casablanca » et « Fès », pour des filtres propres.
 function sansAccent(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
@@ -163,7 +163,7 @@ const ACTIONS = {
     const c = await rpc('stage_creer_compte', { p_secret: secret(), p_ip: ip, p: p }).catch(function (e) { if (e.statut === 404) return null; throw e; });
     if (c) {
       if (b.infos === true) await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: inscription(sens === 'offre' ? 'entreprise' : 'candidat', b, 'annonce') }).catch(function (e) { console.error('stages base', e.message); });
-      const o = await ACTIONS.ouvrir({ jeton: c.jeton });
+      const o = await ACTIONS.ouvrir({ jeton: c.jeton, email: t.email });
       return o[0] === 200 ? [200, { ok: true, compte: true, jeton: c.jeton, statut: o[1].annonce && o[1].annonce.statut }] : o;
     }
     const r = await rpc('stage_creer', { p_secret: secret(), p_ip: ip, p: p });
@@ -171,10 +171,12 @@ const ACTIONS = {
     if (b.infos === true) await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: inscription(sens === 'offre' ? 'entreprise' : 'candidat', b, 'annonce') }).catch(function (e) { console.error('stages base', e.message); });
     return ok ? [200, { ok: true }] : [502, 'L\'e-mail de confirmation n\'a pas pu être envoyé. Réessayez dans un instant.'];
   },
-  async ouvrir(b) {
+  async ouvrir(b, ip) {
+    if (ip) delete b.email; // l'adresse vient seulement de la publication, jamais du navigateur
     const r = await rpc('stage_ouvrir', { p_secret: secret(), p_jeton: String(b.jeton || '') });
     if (!r) return [404, 'Ce lien n\'est plus valable.'];
     if (r.neuf) { const l = nouveaux(r.annonce, await rpc('stage_mots_publics').catch(function () { return []; })); if (l.length) await rpc('stage_mots_noter', { p_secret: secret(), p: l }).catch(function () {}); }
+    if (r.neuf && r.annonce.statut === 'publiee' && b.email) { const of = r.annonce.sens === 'offre'; await envoyer(b.email, of ? 'Votre offre est en ligne' : 'Votre profil est en ligne', ['Bonjour,', '« ' + r.annonce.titre + ' » est en ligne pour 45 jours.', of ? 'À chaque candidature, vous recevez un e-mail avec le message et le CV. Vous retrouvez tout au même endroit, classé selon la correspondance avec votre offre.' : 'Vous recevez un e-mail quand un recruteur vous écrit, ou quand une offre correspond.', r.matchs.length ? r.matchs.length + (of ? ' profil' : ' offre') + (r.matchs.length > 1 ? 's correspondent' : ' correspond') + ' déjà.' : ''], [of ? 'Ouvrir mon offre' : 'Ouvrir mon profil', lienGerer(b.jeton)]).catch(function () {}); }
     // Une offre est en ligne tout de suite : les contrôles sont faits à la publication, sans relecture.
     if (r.neuf && r.annonce.sens === 'offre' && r.annonce.statut === 'publiee') { await alerter(r.annonce.id); await prevenirAbonnes(r.annonce.id, r.annonce); }
     if (r.neuf) await rpc('stage_base_annonce', { p_secret: secret(), p_jeton: String(b.jeton) }).catch(function () {});
@@ -217,10 +219,39 @@ const ACTIONS = {
       if (!/^[A-Za-z0-9+/]+={0,2}$/.test(c) || Buffer.from(c.slice(0, 16), 'base64').toString('latin1').slice(0, 5) !== '%PDF-') return [400, 'Le CV doit être un fichier PDF.'];
       pieces = [{ filename: (ligne(b.cv.nom, 80).replace(/\.pdf$/i, '').replace(/[^A-Za-z0-9 _-]/g, '') || 'CV') + '.pdf', content: c }];
     }
-    const r = await rpc('stage_contacter', { p_secret: secret(), p_ip: ip, p_slug: String(b.slug || ''), p_nom: nom, p_email: email, p_message: message + (pieces ? '\n\n(CV joint à l\'e-mail : ' + pieces[0].filename + ')' : '') });
+    const slug = String(b.slug || '').slice(0, 120), a = O.annonce(await rpc('stages_detail', { p_slug: slug }).catch(function () { return null; })), offre = a && a.sens === 'offre';
+    const x = offre ? C.comparer(a, bloc((b.cv && b.cv.texte) || '', 15000)) : { score: null, bilan: {} };
+    let r = null;
+    if (offre) r = await rpc('stage_candidater', { p_secret: secret(), p_ip: ip, p_slug: slug, p_nom: nom, p_email: email, p_message: message, p_cv_nom: pieces ? pieces[0].filename : null, p_cv: pieces ? pieces[0].content : null, p_bilan: x.bilan, p_score: x.score }).catch(function (e) { if (e.statut === 404) return 'ancien'; throw e; });
+    const classe = offre && r !== 'ancien';
+    if (!classe) r = await rpc('stage_contacter', { p_secret: secret(), p_ip: ip, p_slug: slug, p_nom: nom, p_email: email, p_message: message + (pieces ? '\n\n(CV joint à l\'e-mail : ' + pieces[0].filename + ')' : '') });
     if (!r) return [404, 'Cette annonce n\'est plus en ligne.'];
-    const ok = await envoyer(r.email, 'Réponse à votre annonce « ' + r.titre + ' »', ['Bonjour,', nom + ' répond à votre annonce « ' + r.titre + ' » :', message, pieces ? 'Son CV est joint à cet e-mail.' : '', 'Répondez directement à cet e-mail : votre réponse ira à ' + email + '.', 'Prudence : ne versez jamais d\'argent pour un stage ou un emploi.'], ['Gérer mon annonce', lienGerer(r.jeton)], email, pieces);
-    return ok ? [200, { ok: true }] : [502, 'Le message n\'a pas pu être envoyé. Réessayez dans un instant.'];
+    const ok = offre
+      ? await envoyer(r.email, 'Candidature de ' + nom + ' : ' + r.titre + (x.score == null ? '' : ' (' + C.degre(x.score).toLowerCase() + ')'), ['Bonjour,', nom + ' postule à votre offre « ' + r.titre + ' ».', x.score == null ? '' : 'Comparaison avec votre offre : ' + C.degre(x.score).toLowerCase() + '\n' + x.bilan.points.map(function (p) { return (p[0] === true ? '✓ ' : p[0] === false ? '✗ ' : '? ') + p[1]; }).join('\n'), 'Son message :\n' + message, pieces ? 'Son CV est joint à cet e-mail.' : 'Aucun CV n\'est joint.', 'Pour lui écrire, répondez à cet e-mail : votre réponse ira à ' + email + '.'], [classe ? 'Traiter les candidatures' : 'Gérer mon annonce', lienGerer(r.jeton)], email, pieces)
+      : await envoyer(r.email, 'Réponse à votre annonce « ' + r.titre + ' »', ['Bonjour,', nom + ' répond à votre annonce « ' + r.titre + ' » :', message, 'Répondez directement à cet e-mail : votre réponse ira à ' + email + '.', 'Prudence : ne versez jamais d\'argent pour un stage ou un emploi.'], ['Gérer mon annonce', lienGerer(r.jeton)], email);
+    if (!ok && !classe) return [502, 'Le message n\'a pas pu être envoyé. Réessayez dans un instant.'];
+    if (!ok) console.error('stages candidature : e-mail non parti'); // la candidature est gardée dans le compte du recruteur
+    return [200, { ok: true }];
+  },
+  // Candidatures d'une offre : seulement pour le compte qui l'a publiée.
+  async candidatures(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    const l = await rpc('stage_candidatures', { p_secret: secret(), p_jeton: String(b.jeton || ''), p_email: t.email }).catch(function (e) { if (e.statut === 404) return 'ancien'; throw e; });
+    if (l === 'ancien') return [200, { indisponible: true }]; if (!l) return [403, 'Cette offre a été publiée avec un autre compte. Connectez-vous avec le bon e-mail pour voir les candidatures.'];
+    l.forEach(function (c) { c.degre = c.cv || c.score != null ? C.degre(c.score) : 'Sans CV'; });
+    return [200, { candidatures: l }];
+  },
+  async candidature_cv(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    const r = /^[0-9a-f-]{36}$/.test(String(b.id)) ? await rpc('stage_candidature_cv', { p_secret: secret(), p_jeton: String(b.jeton || ''), p_email: t.email, p_id: b.id }) : null;
+    return r ? [200, r] : [404, 'Ce CV n\'est plus disponible. Il est effacé 90 jours après son envoi.'];
+  },
+  async candidature_etat(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    const r = /^[0-9a-f-]{36}$/.test(String(b.id)) ? await rpc('stage_candidature_etat', { p_secret: secret(), p_jeton: String(b.jeton || ''), p_email: t.email, p_id: b.id, p_statut: String(b.statut || ''), p_prevenir: b.prevenir === true }) : null;
+    if (!r) return [404, 'Candidature introuvable.'];
+    if (r.envoyer) await envoyer(r.email, (r.statut === 'retenu' ? 'Bonne nouvelle pour votre candidature : ' : 'Votre candidature : ') + r.titre, ['Bonjour ' + r.nom + ',', r.statut === 'retenu' ? 'Votre candidature « ' + r.titre + ' » a retenu l\'attention de ' + O.nom(r.chez, 'offre') + '. Le recruteur vous écrira pour la suite.' : O.nom(r.chez, 'offre') + ' a étudié votre candidature « ' + r.titre + ' » et ne la retient pas pour ce poste. Merci de l\'intérêt que vous lui avez porté.', r.statut === 'retenu' ? 'Ne versez jamais d\'argent pour un stage ou un emploi.' : 'D\'autres offres paraissent sur Tafir. Votre recherche peut aussi être visible des recruteurs.'], r.statut === 'retenu' ? ['Préparer mon CV', SITE + '/carriere/cv.html'] : ['Voir les offres', SITE + '/carriere/candidats'], t.email);
+    return [200, { statut: r.statut, prevenu: r.envoyer }];
   },
   async activer(b, ip, jeton) {
     if (!jeton) return [401, 'Connexion requise.'];

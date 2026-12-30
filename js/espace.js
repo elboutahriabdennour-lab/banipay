@@ -81,6 +81,7 @@
       r.annonces.forEach(function (x) {
         var offre = x.sens === 'offre', n = x.matchs, k = el('article', null, 'ma-carte'), l = lien('', '/carriere/gerer.html#' + x.jeton, 'ma-ligne'), g = el('span');
         g.append(el('b', x.titre), el('span', (offre ? 'Offre' : 'Recherche') + ', ' + x.ville)); l.append(g, el('em', ETAT[x.statut] || '', 'st-' + x.statut)); k.append(l);
+        if (offre && x.messages.length) { var tc = lien('Voir et traiter ' + (x.messages.length > 1 ? 'les ' + x.messages.length + ' candidatures' : 'la candidature'), '/carriere/gerer.html#' + x.jeton, 'b'); k.append(tc); }
         if (x.vues && x.statut !== 'a_valider' && x.statut !== 'a_confirmer') k.append(el('p', A.vues(x.vues), 'consulte'));
         if (x.proches && x.proches.length) {
           k.append(el('h3', offre ? dit(n, 'profil correspond', 'profils correspondent') : dit(n, 'offre correspond', 'offres correspondent')));

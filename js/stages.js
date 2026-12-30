@@ -5,7 +5,7 @@
   function etape(n) { try { window.va('pageview', { route: '/etape/' + n, path: '/etape/' + n }); } catch (e) {} }
   async function api(corps) {
     var r, d = {};
-    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && ['entreprise', 'publier', 'inscrire', 'contacter', 'vue', 'compte', 'cv_liste', 'cv_garder', 'cv_effacer'].indexOf(corps.action) >= 0) h.Authorization = 'Bearer ' + s.t;
+    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && ['entreprise', 'publier', 'inscrire', 'contacter', 'vue', 'compte', 'candidatures', 'candidature_cv', 'candidature_etat', 'cv_liste', 'cv_garder', 'cv_effacer'].indexOf(corps.action) >= 0) h.Authorization = 'Bearer ' + s.t;
     try { r = await fetch('/api/stages', { method: 'POST', headers: h, body: JSON.stringify(corps) }); d = await r.json(); } catch (e) { return { erreur: 'Connexion impossible. Vérifiez votre réseau puis réessayez.' }; }
     return r.ok ? d : { erreur: d.erreur || 'Un problème est survenu. Réessayez.' };
   }
@@ -160,10 +160,16 @@
     $('c-fichier').onchange = function () { var x = this.files[0], a = $('c-cv-aide'); if (!x) return; if (x.size > 1.5e6 || !/\.pdf$/i.test(x.name)) { a.textContent = x.size > 1.5e6 ? 'Ce fichier est trop lourd (1,5 Mo au plus).' : 'Choisissez un fichier PDF.'; this.value = ''; return; } fichierCv = x; var o = z.querySelector('[value=perso]') || el('option'); o.value = 'perso'; o.textContent = x.name; z.insertBefore(o, z.lastElementChild); z.value = 'perso'; };
     try { await script('/js/cv-modeles.js?v=3'); await script('/js/cv.js?v=10'); await window.TafirCV.pret; window.TafirCV.liste().forEach(function (c, i) { var o = el('option', window.TafirCV.nom(c) + (c.titre && c.titre !== window.TafirCV.metier(c) ? ' : ' + c.titre : '')); o.value = 'cv' + i; z.insertBefore(o, z.lastElementChild); }); if (z.querySelector('[value=cv0]')) z.value = 'cv0'; } catch (e) {}
   }
+  async function lirePdf(f) {
+    var P = await import('/js/vendor/pdfjs/pdf.min.mjs'); P.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.mjs';
+    var d = await P.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise, t = ''; for (var i = 1; i <= Math.min(d.numPages, 4); i++) t += (await (await d.getPage(i)).getTextContent()).items.map(function (x) { return x.str + (x.hasEOL ? '\n' : ' '); }).join('') + '\n'; return t;
+  }
   async function lireCv() {
     var v = $('c-cv') ? $('c-cv').value : ''; if (!v) return null;
     var c = v === 'perso' ? null : window.TafirCV.liste()[Number(v.slice(2))], b = c ? await window.TafirCV.pdf(c) : fichierCv, d = await new Promise(function (ok, ko) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = ko; r.readAsDataURL(b); });
-    return { nom: c ? 'CV ' + c.prenom + ' ' + c.nom : b.name, contenu: String(d).split(',')[1] };
+    // Texte du CV, pour la comparaison avec l'offre. S'il est illisible (photo, scan), la candidature part quand même.
+    var tx = ''; try { if (c) tx = [c.titre, window.TafirCV.metier(c), c.ville, c.profil, c.langues].concat((c.exp || []).map(function (x) { return [x.poste, x.lieu, x.missions].join(' '); }), (c.form || []).map(function (x) { return [x.diplome, x.ecole].join(' '); }), (c.comp || []).map(function (x) { return x.n || x; })).join('\n'); else tx = await Promise.race([lirePdf(b), new Promise(function (ok) { setTimeout(function () { ok(''); }, 12000); })]); } catch (e) {}
+    return { nom: c ? 'CV ' + c.prenom + ' ' + c.nom : b.name, contenu: String(d).split(',')[1], texte: tx.slice(0, 15000) };
   }
   var fc = $('st-contact');
   // Consultation : comptée une fois par personne, quand la page est vraiment regardée quelques secondes.
@@ -387,6 +393,37 @@
     });
   }
 
+  // ── Candidatures reçues : classées, avec les raisons, et traitées sur place ──
+  async function candidatures(z, a, jeton) {
+    z.replaceChildren(el('h2', 'Candidatures'));
+    if (!T.connecte()) return z.append(T.porte('Connectez-vous pour voir les candidatures', 'Elles sont réservées au compte qui a publié l\'offre.', '/carriere/gerer.html#' + jeton, 'recruteur'));
+    var r = await api({ action: 'candidatures', jeton: jeton }); if (r.erreur) return z.append(el('p', r.erreur, 'st-msg ko')); if (r.indisponible) return z.append(el('p', 'Les candidatures arrivent dans votre boîte e-mail, avec le CV.', 'st-aide'));
+    var l = r.candidatures, vue = '', NOM = { nouveau: 'À traiter', retenu: 'Retenue', attente: 'En attente', refuse: 'Non retenue' }, corps = el('div', null, 'cand-l'), filtres = el('div', null, 'choix-m');
+    if (!l.length) return z.append(el('p', 'Aucune candidature pour l\'instant. Un e-mail vous prévient à chaque nouvelle candidature. Plus votre offre est partagée, plus vous en recevez.', 'st-aide'));
+    var dessiner = function () {
+      filtres.replaceChildren(); [['', 'Toutes']].concat(Object.keys(NOM).map(function (k) { return [k, NOM[k]]; })).forEach(function (x) { var n = l.filter(function (c) { return !x[0] || c.statut === x[0]; }).length; if (x[0] && !n && vue !== x[0]) return; var b = el('button', x[1] + ' (' + n + ')'); b.type = 'button'; b.setAttribute('aria-pressed', vue === x[0]); b.onclick = function () { vue = x[0]; dessiner(); }; filtres.append(b); });
+      corps.replaceChildren(); l.filter(function (c) { return !vue || c.statut === vue; }).forEach(function (c) { corps.append(carte(c)); });
+    };
+    var carte = function (c) {
+      var k = el('article', null, 'cand'), t = el('div', null, 'cand-t'), n = el('div'), m = el('p', c.message, 'corps-mot'), bs = el('div', null, 'cand-b'), info = el('p', '', 'st-msg'); info.setAttribute('role', 'status');
+      n.append(el('h3', c.nom), el('p', new Date(c.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ', ' + NOM[c.statut].toLowerCase(), 'st-aide')); t.append(n, el('span', c.degre, 'degre' + (c.score >= 75 ? ' fort' : ''))); k.append(t);
+      var P = (c.bilan || {}).points || []; if (P.length) { var u = el('ul', null, 'cand-p'); P.forEach(function (p) { u.append(el('li', p[1], p[0] === true ? 'oui' : p[0] === false ? 'non' : '')); }); k.append(u); } else k.append(el('p', c.cv ? 'Le texte de ce CV n\'a pas pu être lu. Ouvrez-le pour vous faire votre avis.' : 'Pas de CV joint.', 'st-aide'));
+      k.append(m);
+      var bt = function (x, cl, f) { var b = el('button', x, 'b ' + cl); b.type = 'button'; b.onclick = function () { f(b); }; bs.append(b); };
+      if (c.cv) bt('Voir le CV', '', async function (b) {
+        var w = window.open('', '_blank'); b.disabled = true; var x = await api({ action: 'candidature_cv', jeton: jeton, id: c.id }); b.disabled = false; if (x.erreur) { if (w) w.close(); return dire(info, x.erreur, true); }
+        var o = atob(x.contenu), q = new Uint8Array(o.length); for (var i = 0; i < o.length; i++) q[i] = o.charCodeAt(i); var url = URL.createObjectURL(new Blob([q], { type: 'application/pdf' })); if (w) w.location.href = url; else { var d = el('a'); d.href = url; d.download = x.nom; document.body.append(d); d.click(); d.remove(); } setTimeout(function () { URL.revokeObjectURL(url); }, 6e5);
+      });
+      var rep = el('a', 'Lui écrire', 'b c'); rep.href = 'mailto:' + encodeURIComponent(c.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Votre candidature : ' + a.titre); bs.append(rep);
+      var etat = function (s, prevenir) { return async function (b) { b.disabled = true; var x = await api({ action: 'candidature_etat', jeton: jeton, id: c.id, statut: s, prevenir: !!prevenir }); if (x.erreur) { b.disabled = false; return dire(info, x.erreur, true); } c.statut = x.statut; if (x.prevenu) c.prevenu = s; dessiner(); }; };
+      if (c.statut !== 'retenu') bt('Retenir', 'c', etat('retenu')); if (c.statut === 'nouveau') bt('Mettre en attente', 'c', etat('attente')); if (c.statut !== 'refuse') bt('Ne pas retenir', 'r', etat('refuse')); if (c.statut !== 'nouveau') bt('Remettre à traiter', 'c', etat('nouveau'));
+      k.append(bs);
+      if (c.statut === 'retenu' || c.statut === 'refuse') { if (c.prevenu === c.statut) k.append(el('p', 'Le candidat a été prévenu par e-mail.', 'st-aide')); else { var pv = el('button', c.statut === 'retenu' ? 'Lui annoncer par e-mail que sa candidature est retenue' : 'Lui envoyer une réponse polie par e-mail', 'texte-b'); pv.type = 'button'; pv.onclick = function () { etat(c.statut, true)(pv); }; k.append(pv); } }
+      k.append(info); return k;
+    };
+    z.append(el('p', 'Classées selon la correspondance avec votre offre. Ce classement aide à lire, il ne remplace pas votre avis.', 'st-aide'), filtres, corps); dessiner();
+  }
+
   var g = $('st-gerer');
   if (g) {
     var jeton = location.hash.slice(1), STATUT = { a_valider: 'Votre offre est enregistrée. Elle sera visible bientôt.', publiee: 'Votre annonce est en ligne.', fermee: 'Votre annonce est fermée.', refusee: 'Cette annonce n\'a pas été publiée.', expiree: 'Votre annonce est arrivée à sa fin.' };
@@ -398,13 +435,14 @@
       var a = r.annonce, z = el('p', '', 'st-msg'), offre = a.sens === 'offre', enligne = a.statut === 'publiee';
       var sc = el('div', null, 'scene fine' + (offre ? ' entr' : '')), sl = el('div', null, 'large'); ici(a.sens); sl.append(el('p', offre ? 'Espace entreprises' : 'Espace candidats', 'nature'), el('h1', a.titre), el('p', STATUT[a.statut], 'etat')); sc.append(sl);
       if (enligne) {
-        var ch = el('dl', null, 'chiffres'); (r.vues ? [[r.vues.total, r.vues.total > 1 ? 'personnes l\'ont consultée' : 'personne l\'a consultée']] : []).concat([[Math.max(0, Math.ceil((new Date(a.expire_le) - Date.now()) / 864e5)), 'jours restants'], [r.matchs.length, r.matchs.length > 1 ? 'correspondances' : 'correspondance'], [r.contacts || 0, r.contacts > 1 ? 'messages reçus' : 'message reçu']]).forEach(function (x) { var d = el('div'); d.append(el('dt', x[1]), el('dd', String(x[0]))); ch.append(d); }); sl.append(ch);
+        var ch = el('dl', null, 'chiffres'); (r.vues ? [[r.vues.total, r.vues.total > 1 ? 'personnes l\'ont consultée' : 'personne l\'a consultée']] : []).concat([[Math.max(0, Math.ceil((new Date(a.expire_le) - Date.now()) / 864e5)), 'jours restants'], [r.matchs.length, r.matchs.length > 1 ? 'correspondances' : 'correspondance'], [r.contacts || 0, offre ? (r.contacts > 1 ? 'candidatures reçues' : 'candidature reçue') : r.contacts > 1 ? 'messages reçus' : 'message reçu']]).forEach(function (x) { var d = el('div'); d.append(el('dt', x[1]), el('dd', String(x[0]))); ch.append(d); }); sl.append(ch);
         if (r.vues && r.vues.total) sl.append(el('p', vues(r.vues), 'note'));
-        if (r.contacts) sl.append(el('p', 'Les messages sont dans votre boîte e-mail et dans « Mon compte ».', 'note'));
+        if (r.contacts && !offre) sl.append(el('p', 'Les messages sont dans votre boîte e-mail et dans « Mon compte ».', 'note'));
       } else if (a.statut === 'a_valider') {
         var su = el('ol', null, 'suivi'); [['Annonce reçue', 1], ['E-mail confirmé', 1], ['Relecture', 0], ['En ligne', 0]].forEach(function (x) { su.append(el('li', x[0], x[1] ? 'fait' : '')); }); sl.append(su);
       }
       var c = el('div', null, 'large ges'); g.replaceChildren(sc, c);
+      if (offre && a.publiee_le) { var zc = el('section', null, 'bloc candidatures'); zc.id = 'candidatures'; c.append(zc); candidatures(zc, a, jeton); }
       if (enligne) {
         var t = el('div', null, 't'), moi = el('section', null, 'cote'), eux = el('section', null, 'cote');
         moi.append(el('h2', offre ? 'Votre offre' : 'Votre recherche'), ecrire(a, '/carriere/a/' + a.slug, r.matchs.length ? 'A' : ''));
