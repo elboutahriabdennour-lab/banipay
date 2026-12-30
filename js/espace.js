@@ -61,7 +61,7 @@
     var r, d = {}; try { r = await fetch('/api/stages', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.t }, body: JSON.stringify(corps) }); d = await r.json(); } catch (e) { return { erreur: 'Connexion impossible. Vérifiez votre réseau puis réessayez.' }; }
     return r.ok ? d : { erreur: d.erreur || 'Un problème est survenu. Réessayez.', statut: r.status };
   }
-  var ETAT = { a_confirmer: 'À confirmer', a_valider: 'En relecture', publiee: 'En ligne', fermee: 'Fermée', refusee: 'Non publiée', expiree: 'Terminée' };
+  var ETAT = { a_confirmer: 'À confirmer', a_valider: 'Bientôt en ligne', publiee: 'En ligne', fermee: 'Fermée', refusee: 'Non publiée', expiree: 'Terminée' };
   function dit(n, un, des) { return n + ' ' + (n > 1 ? des : un); }
   async function espace() {
     var s = await T.session(); if (!s) return entree('entrer');

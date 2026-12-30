@@ -61,7 +61,7 @@ module.exports = async function handler(req, res) {
   const q = req.query || {}, slug = String(q.slug || '').slice(0, 120);
   try {
     const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/stages_detail', { method: 'POST', headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }) });
-    const a = r.ok ? await r.json() : null; if (!a) throw new Error('absente');
+    const a = r.ok ? require('./_orthographe.js').annonce(await r.json()) : null; if (!a) throw new Error('absente');
     await preparer();
     const o = dessin(a, q.f === 'carre'), im = new resvg.Resvg(o.svg, { font: { fontBuffers: [polices.t, polices.g, polices.n], loadSystemFonts: false, defaultFontFamily: 'Inter' } }).render(), png = Buffer.from(im.asPng()); im.free();
     res.setHeader('Content-Type', 'image/png'); res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');

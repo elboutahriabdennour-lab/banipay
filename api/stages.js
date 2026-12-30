@@ -7,7 +7,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL || 'https://samojsvlfcrhdpspngsp.s
 const SUPABASE_ANON = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhbW9qc3ZsZmNyaGRwc3BuZ3NwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyODEwNTgsImV4cCI6MjA5Nzg1NzA1OH0.ulmUmEysD4BYZDFAtWADteuw6UUKwFCkD9ebLxoZS9w';
 const SITE = 'https://tafir.fr';
 const EXPEDITEUR = 'Tafir Stages et emplois <stages@tafir.fr>', CONTACT = 'contact@tafir.fr';
-const M = require('../js/metiers.js'), METIERS = M.FAMILLES;
+const M = require('../js/metiers.js'), METIERS = M.FAMILLES, O = require('./_orthographe.js');
 const VILLES = ['Agadir', 'Al Hoceïma', 'Béni Mellal', 'Berrechid', 'Casablanca', 'El Jadida', 'Essaouira', 'Fès', 'Kénitra', 'Khouribga', 'Laâyoune', 'Larache', 'Marrakech', 'Meknès', 'Mohammedia', 'Nador', 'Oujda', 'Rabat', 'Safi', 'Salé', 'Settat', 'Tanger', 'Témara', 'Tétouan', 'Tout le Maroc', 'Télétravail'];
 // « casablanca » ou « Fes » deviennent « Casablanca » et « Fès », pour des filtres propres.
 function sansAccent(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
@@ -29,8 +29,8 @@ function details(b, sens, type, mots) {
   poser('mode', MODES.indexOf(x.mode) >= 0 ? x.mode : ''); poser('remuneration', ligne(x.remuneration, 50));
   if (type === 'stage') poser('nature', M.NATURES.indexOf(x.nature) >= 0 ? x.nature : ''); else poser('contrat', M.CONTRATS.indexOf(x.contrat) >= 0 ? x.contrat : '');
   if (type === 'emploi') poser('experience', EXPERIENCES.indexOf(x.experience) >= 0 ? x.experience : '');
-  if (sens === 'offre') { poser('profil', bloc(x.profil, 900)); poser('apropos', bloc(x.apropos, 500)); const n = parseInt(x.places, 10); if (n >= 2 && n <= 50) d.places = n; }
-  else poser('formation', ligne(x.formation, 90));
+  if (sens === 'offre') { poser('profil', O.corriger(bloc(x.profil, 900)).slice(0, 900)); poser('apropos', O.corriger(bloc(x.apropos, 500)).slice(0, 500)); const n = parseInt(x.places, 10); if (n >= 2 && n <= 50) d.places = n; }
+  else poser('formation', O.corriger(ligne(x.formation, 90)).slice(0, 90));
   return d;
 }
 
@@ -113,7 +113,7 @@ const ACTIONS = {
       if (p.nom.length < 2) return [400, 'Indiquez le nom de votre structure.']; if (p.ice.length !== 15) return [400, 'L\'ICE contient 15 chiffres.'];
     }
     const r = await rpc('stage_entreprise', { p_secret: secret(), p_email: t.email, p: p });
-    if (p && r.statut === 'attente') await envoyer(CONTACT, 'Entreprise à vérifier : ' + p.nom, [p.nom + ' demande le badge « Entreprise vérifiée ».', 'ICE : ' + p.ice + '\nCompte : ' + t.email + (p.site ? '\nSite : ' + p.site : '')], ['Relire et publier l\'offre', SITE + '/admin']).catch(function () {});
+    // Aucun e-mail à l'administrateur : la demande l'attend dans l'administration.
     return [200, { entreprise: r }];
   },
   async verifier(b, ip, jeton) {
@@ -146,7 +146,7 @@ const ACTIONS = {
   async publier(b, ip, jeton) {
     const t = await titulaire(jeton); if (!t) return [401, CONNEXION]; b.email = t.email;
     const sens = b.sens === 'offre' ? 'offre' : b.sens === 'demande' ? 'demande' : null, type = b.type === 'emploi' ? 'emploi' : b.type === 'stage' ? 'stage' : null;
-    const p = { sens: sens, type: type, titre: ligne(b.titre, 90), nom: ligne(b.nom, 80), ville: ville(b.ville), metier: null, niveau: M.NIVEAUX.indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: dateOk(b.debut) ? b.debut : '', description: bloc(b.description, 1500), email: String(b.email || '').trim() };
+    const p = { sens: sens, type: type, titre: O.corriger(ligne(b.titre, 90)).slice(0, 90), nom: O.nom(ligne(b.nom, 80), sens), ville: ville(b.ville), metier: null, niveau: M.NIVEAUX.indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: dateOk(b.debut) ? b.debut : '', description: O.corriger(bloc(b.description, 1500)).slice(0, 1500), email: String(b.email || '').trim() };
     const mots = await rpc('stage_mots_publics').catch(function () { return []; });
     p.details = details(b, sens, type, mots);
     const ecrit = beau(b.metier, 60), cm = corrige(mots, 'metier', ecrit), km = M.connu(ecrit);
@@ -158,12 +158,13 @@ const ACTIONS = {
     if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
     if (b.accord !== true) return [400, 'Cochez la case d\'accord pour publier.'];
     if ([p.titre, p.nom, p.duree, p.description, p.details.remuneration, p.details.profil, p.details.apropos, p.details.formation, p.details.poste].concat(p.details.competences || []).some(function (t) { return t && coordonnees(t); })) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
+    if (O.suspecte([p.titre, p.description, p.details.profil, p.details.apropos].join('\n'))) return [400, 'Cette annonce parle d\'argent demandé au candidat ou d\'un gain facile. Ces annonces sont interdites sur Tafir. Retirez ce passage pour publier.'];
     // Avec un compte, l'adresse est déjà vérifiée : pas d'e-mail de confirmation.
     const c = await rpc('stage_creer_compte', { p_secret: secret(), p_ip: ip, p: p }).catch(function (e) { if (e.statut === 404) return null; throw e; });
     if (c) {
       if (b.infos === true) await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: inscription(sens === 'offre' ? 'entreprise' : 'candidat', b, 'annonce') }).catch(function (e) { console.error('stages base', e.message); });
       const o = await ACTIONS.ouvrir({ jeton: c.jeton });
-      return o[0] === 200 ? [200, { ok: true, compte: true, jeton: c.jeton }] : o;
+      return o[0] === 200 ? [200, { ok: true, compte: true, jeton: c.jeton, statut: o[1].annonce && o[1].annonce.statut }] : o;
     }
     const r = await rpc('stage_creer', { p_secret: secret(), p_ip: ip, p: p });
     const ok = await envoyer(r.email, 'Confirmez votre annonce', ['Bonjour,', 'Vous avez préparé cette annonce sur Tafir : « ' + r.titre + ' ».', 'Cliquez sur le bouton pour la confirmer. Gardez cet e-mail : le même lien permet de voir les annonces qui correspondent, de prolonger ou de supprimer la vôtre.', 'Si vous n\'êtes pas à l\'origine de cette annonce, ne faites rien. Elle ne sera pas publiée.'], ['Confirmer mon annonce', lienGerer(r.jeton)]);
@@ -174,7 +175,8 @@ const ACTIONS = {
     const r = await rpc('stage_ouvrir', { p_secret: secret(), p_jeton: String(b.jeton || '') });
     if (!r) return [404, 'Ce lien n\'est plus valable.'];
     if (r.neuf) { const l = nouveaux(r.annonce, await rpc('stage_mots_publics').catch(function () { return []; })); if (l.length) await rpc('stage_mots_noter', { p_secret: secret(), p: l }).catch(function () {}); }
-    if (r.neuf && r.annonce.sens === 'offre') await envoyer(CONTACT, 'Offre à relire : ' + r.annonce.titre, ['Une nouvelle offre attend votre validation.', r.annonce.nom + ', ' + r.annonce.ville], ['Ouvrir l\'administration', SITE + '/app.html']).catch(function () {});
+    // Une offre est en ligne tout de suite : les contrôles sont faits à la publication, sans relecture.
+    if (r.neuf && r.annonce.sens === 'offre' && r.annonce.statut === 'publiee') { await alerter(r.annonce.id); await prevenirAbonnes(r.annonce.id, r.annonce); }
     if (r.neuf) await rpc('stage_base_annonce', { p_secret: secret(), p_jeton: String(b.jeton) }).catch(function () {});
     if (r.neuf && r.annonce.sens === 'demande') { await alerter(r.annonce.id); await prevenirAbonnes(r.annonce.id, r.annonce); }
     delete r.annonce.id;

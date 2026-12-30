@@ -14,7 +14,7 @@
 
   // Image de l'annonce (api/stages-image.js) : aperçu, puis partage ou téléchargement.
   function carteImage(slug, titre) {
-    var z = el('div', null, 'carte-image'), im = el('img'), d = el('div', null, 'duo'), u = '/carriere/image/' + slug + '.png'; im.src = u; im.alt = 'Image de l\'annonce : ' + titre; im.loading = 'lazy'; im.width = 1200; im.height = 630;
+    var z = el('div', null, 'carte-image'), im = el('img'), d = el('div', null, 'duo'), u = '/carriere/image/' + slug + '.png?v=2'; im.src = u; im.alt = 'Image de l\'annonce : ' + titre; im.loading = 'lazy'; im.width = 1200; im.height = 630;
     var b = el('button', 'Partager l\'image', 'b c'); b.type = 'button'; b.onclick = async function () { b.disabled = true; try { var f = new File([await (await fetch('/api/stages-image?slug=' + slug + '&f=carre')).blob()], 'tafir-' + slug + '.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: titre + '\n' + location.origin + '/carriere/a/' + slug }); else { var a = el('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); } } catch (e) {} b.disabled = false; };
     d.append(b); z.append(im, d); return z;
   }
@@ -373,11 +373,11 @@
       if (r.erreur) { b.disabled = false; return dire(z, r.erreur, true); }
       if (sens() === 'offre') try { localStorage.setItem('tafir_structure', JSON.stringify({ nom: $('p-nom').value.trim(), ville: $('p-ville').value.trim() })); } catch (e) {}
       oublier(); etape('stage-publie'); if (r.compte) {
-        var off = sens() === 'offre', lg = el('a', 'Gérer mon annonce', 'b'); lg.href = '/carriere/gerer.html#' + r.jeton; $('m-titre').textContent = off ? 'Votre offre est envoyée' : 'Votre recherche est en ligne';
-        $('m-texte').textContent = off ? 'Nous la relisons avant de la mettre en ligne. Vous recevrez un e-mail, et vous pouvez la suivre dans « Mon compte ».' : 'Elle est visible pendant 45 jours. Vous recevrez un e-mail quand une offre correspond.'; $('m-rien').replaceChildren(lg);
+        var off = sens() === 'offre', lg = el('a', 'Gérer mon annonce', 'b'); lg.href = '/carriere/gerer.html#' + r.jeton; $('m-titre').textContent = off ? (r.statut === 'a_valider' ? 'Votre offre est enregistrée' : 'Votre offre est en ligne') : 'Votre recherche est en ligne';
+        $('m-texte').textContent = r.statut === 'a_valider' ? 'Elle sera visible bientôt. Vous pouvez la suivre dans « Mon compte ».' : 'Elle est visible pendant 45 jours. Vous recevrez un e-mail quand ' + (off ? 'un profil' : 'une offre') + ' correspond.'; $('m-rien').replaceChildren(lg);
         api({ action: 'compte' }).then(function (c) {
           var moi = (c.annonces || []).find(function (x) { return x.jeton === r.jeton; }); if (!moi) return;
-          if (moi.statut === 'publiee') { var zs = $('m-partage'), zl = el('div', null, 'st-partage'); zl.dataset.url = location.origin + '/carriere/a/' + moi.slug; zl.dataset.titre = 'Je cherche : ' + moi.titre + ', ' + moi.ville; partage(zl); zs.append(el('h2', 'Faites-la connaître'), carteImage(moi.slug, moi.titre), zl); }
+          if (moi.statut === 'publiee') { var zs = $('m-partage'), zl = el('div', null, 'st-partage'); zl.dataset.url = location.origin + '/carriere/a/' + moi.slug; zl.dataset.titre = (off ? 'Nous recrutons : ' : 'Je cherche : ') + moi.titre + ', ' + moi.ville; partage(zl); zs.append(el('h2', 'Faites-la connaître'), carteImage(moi.slug, moi.titre), zl); }
           if (!moi.proches || !moi.proches.length) return;
           var n = moi.proches.length, zp = $('m-proches'); zp.append(el('h2', off ? (n > 1 ? n + ' profils correspondent déjà' : 'Un profil correspond déjà') : (n > 1 ? n + ' offres correspondent déjà' : 'Une offre correspond déjà')));
           moi.proches.slice(0, 5).forEach(function (m) { zp.append(proche(moi, m)); }); zp.hidden = false;
@@ -388,7 +388,7 @@
 
   var g = $('st-gerer');
   if (g) {
-    var jeton = location.hash.slice(1), STATUT = { a_valider: 'Votre offre est confirmée. Nous la relisons avant de la mettre en ligne, et vous recevrez un e-mail.', publiee: 'Votre annonce est en ligne.', fermee: 'Votre annonce est fermée.', refusee: 'Cette annonce n\'a pas été publiée.', expiree: 'Votre annonce est arrivée à sa fin.' };
+    var jeton = location.hash.slice(1), STATUT = { a_valider: 'Votre offre est enregistrée. Elle sera visible bientôt.', publiee: 'Votre annonce est en ligne.', fermee: 'Votre annonce est fermée.', refusee: 'Cette annonce n\'a pas été publiée.', expiree: 'Votre annonce est arrivée à sa fin.' };
     var seul = function (h, p) { var z = el('div', null, 'large ges simple'); z.append(el('h1', h), el('p', p, 'etat')); g.replaceChildren(z); };
     var charger = async function () {
       if (!/^[0-9a-f]{64}$/.test(jeton)) return seul('Lien incomplet', 'Ouvrez le lien reçu par e-mail en entier.');
