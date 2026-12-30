@@ -110,6 +110,11 @@
       "source": "/candidat",
       "destination": "/carriere/publier.html?type=demande",
       "permanent": false
+    },
+    {
+      "source": "/admin",
+      "destination": "/app.html?ecran=admin",
+      "permanent": false
     }
   ],
   "rewrites": [

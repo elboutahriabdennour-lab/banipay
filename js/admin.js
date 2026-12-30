@@ -25,8 +25,38 @@
     } catch (x) { window._estAdmin = false; }
     var n = document.getElementById('nav-admin');
     if (n) n.style.display = window._estAdmin ? '' : 'none';
+    // Adresse directe tafir.fr/admin : l’écran s’ouvre après la connexion, seulement pour un administrateur.
+    try { if (sessionStorage.getItem('tafir_admin')) { sessionStorage.removeItem('tafir_admin'); if (window._estAdmin) goScreen('admin', null); } } catch (x) {}
   }
+  try { if (new URLSearchParams(location.search).get('ecran') === 'admin') sessionStorage.setItem('tafir_admin', '1'); } catch (x) {}
   setInterval(verifier, 2500);
+
+  // ── Onglets : chaque bloc est rangé d’après son titre ──
+  var ONGLETS = { jour: 'À traiter', gens: 'Personnes', carriere: 'Carrière', envois: 'Messages', chiffres: 'Chiffres', acces: 'Accès' }, _onglet = 'jour', _afaire = {},
+    RANGE = { 'À traiter': 'jour', 'Ce qui s’est passé': 'jour', 'Qui utilise quoi': 'gens', 'À faire': 'gens', 'Voir les personnes': 'gens', 'Stages et emplois': 'carriere', 'Entreprises à vérifier': 'carriere', 'Mots à vérifier': 'carriere', 'LinkedIn': 'envois', 'E-mails de la plateforme': 'envois', 'Base de contacts': 'envois', 'Prospection par email': 'envois', 'Administrateurs': 'acces' };
+  function ranger() {
+    var box = document.getElementById('ad-contenu'); if (!box) return;
+    box.querySelectorAll('.cx-bloc').forEach(function (b) { var t = b.querySelector('h3'); b.hidden = (RANGE[t && t.textContent] || 'chiffres') !== _onglet; });
+    box.querySelectorAll('.ad-grille').forEach(function (b) { b.hidden = _onglet !== 'chiffres'; });
+    box.querySelectorAll('[data-onglet]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.onglet === _onglet); });
+  }
+  function ouvrirOnglet(k) { _onglet = k; ranger(); window.scrollTo(0, 0); }
+  // Ce qui attend une décision, avec le bouton qui y mène.
+  function aTraiter() {
+    var z = document.getElementById('ad-afaire'); if (!z) return;
+    var l = [['activer', 'Plateforme Carrière à activer', 'carriere'], ['annonces', 'Annonces à relire', 'carriere'], ['entreprises', 'Entreprises à vérifier', 'carriere'], ['mots', 'Mots à vérifier', 'carriere'], ['emails', 'Limite d’e-mails presque atteinte', 'envois'], ['aider', 'Personnes à aider à démarrer', 'gens'], ['confirmer', 'E-mails jamais confirmés', 'gens'], ['proposer_logiciel', 'Recruteurs à qui proposer le logiciel', 'gens'], ['relancer', 'Personnes à relancer', 'gens']].filter(function (x) { return _afaire[x[0]]; });
+    z.innerHTML = '<div class="cx-bloc"><h3>À traiter</h3>' + (l.length ? l.map(function (x) { return '<button class="ad-tache" data-va="' + x[2] + '" data-quoi="' + x[0] + '"><span>' + x[1] + '</span><b>' + nb(_afaire[x[0]]) + '</b></button>'; }).join('') : '<div class="cx-note">Rien ne vous attend.</div>') + '</div>';
+    z.querySelectorAll('[data-va]').forEach(function (b) { b.onclick = function () { if (b.dataset.va === 'gens') { _f = { parcours: '', profil: '', suite: b.dataset.quoi }; renderUsage(); } ouvrirOnglet(b.dataset.va); }; });
+    ranger();
+  }
+  async function renderJournal() {
+    var z = document.getElementById('ad-journal'), a = document.getElementById('ad-acces'), l = null, q = null; if (!z || !a) return;
+    try { var r = await Promise.all([appel('admin_journal'), appel('admin_equipe')]); if (r[0].ok) l = await r[0].json(); if (r[1].ok) q = await r[1].json(); } catch (x) {}
+    var quand = function (d) { return d ? new Date(d).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'jamais'; }, sql = '<div class="cx-note">Lancez le SQL 084 dans Supabase, puis revenez ici.</div>';
+    z.innerHTML = '<div class="cx-bloc"><h3>Ce qui s’est passé</h3>' + (!l ? sql : l.length ? l.map(function (x) { return '<div class="ad-ligne"><span style="min-width:0;overflow-wrap:anywhere"><b>' + e(x.quoi) + '</b><br><small>' + e([x.qui, x.detail].filter(Boolean).join(', ')) + '</small></span><small style="white-space:nowrap">' + e(quand(x.le)) + '</small></div>'; }).join('') : '<div class="cx-note">Rien pour l’instant.</div>') + '</div>';
+    a.innerHTML = '<div class="cx-bloc"><h3>Administrateurs</h3>' + (!q ? sql : q.map(function (x) { return '<div class="ad-ligne"><span style="overflow-wrap:anywhere"><b>' + e(x.email) + '</b><br><small>Connexion par ' + e(x.connexion) + '</small></span><small style="white-space:nowrap">Dernière connexion<br>' + e(quand(x.vu_le)) + '</small></div>'; }).join('') + '<div class="cx-note" style="margin-top:8px">Ces comptes voient les e-mails des inscrits. Si une adresse vous est inconnue, retirez-la dans Supabase, table « admins ».</div>') + '</div>';
+    ranger();
+  }
 
   function barres(serie, couleur) {
     var max = 1; serie.forEach(function (p) { if (p.n > max) max = p.n; });
@@ -82,7 +112,7 @@
     var z = document.getElementById('ad-stages'); if (!z) return;
     var d = null;
     try { var r = await appel('stage_admin_liste'); if (r.ok) d = await r.json(); } catch (x) {}
-    if (!d) { z.innerHTML = '<div class="cx-bloc"><h3>Stages et emplois</h3><div class="cx-note">Pas encore installé : lancez le SQL 071 dans Supabase, puis revenez ici.</div></div>'; return; }
+    if (!d) { z.innerHTML = '<div class="cx-bloc"><h3>Stages et emplois</h3><div class="cx-note">Pas encore installé : lancez le SQL 071 dans Supabase, puis revenez ici.</div></div>'; ranger(); return; }
     var h = '<div class="cx-bloc"><h3>Stages et emplois</h3>';
     if (!d.actif) h += '<div class="cx-note">Dernière étape : activez la plateforme. À refaire seulement si vous changez la clé Resend.</div><button class="ad-maj" data-st="activer">Activer la plateforme</button>';
     h += '<div class="ad-ligne"><span>Offres en ligne</span><b>' + nb(d.offres) + '</b></div><div class="ad-ligne"><span>Recherches en ligne</span><b>' + nb(d.demandes) + '</b></div><div class="ad-ligne"><span>Prises de contact</span><b>' + nb(d.contacts) + '</b></div>';
@@ -108,6 +138,8 @@
     var nbs = function (s) { return nb((base || []).filter(function (c) { return c.sens === s; }).length); };
     h += '</div><div class="cx-bloc"><h3>Base de contacts</h3>' + (base ? '<div class="ad-ligne"><span>Entreprises et cabinets</span><b>' + nbs('entreprise') + '</b></div><div class="ad-ligne"><span>Candidats</span><b>' + nbs('candidat') + '</b></div><div class="ad-ligne"><span>Acceptent vos nouveautés</span><b>' + nb(base.filter(function (c) { return c.infos; }).length) + '</b></div><div class="cx-note">Seules les personnes qui ont donné leur accord et confirmé leur e-mail sont ici. Pour une campagne, écrivez uniquement à celles qui acceptent les nouveautés, et téléchargez la liste à nouveau avant chaque envoi : certaines se désinscrivent.</div><button class="ad-maj" data-st="csv-infos">Télécharger la liste pour une campagne</button> <button class="ad-maj" data-st="csv">Télécharger toute la base</button>' : '<div class="cx-note">Lancez le SQL 074 dans Supabase, puis revenez ici.</div>');
     z.innerHTML = h + '</div>';
+    _afaire.activer = d.actif ? 0 : 1; _afaire.annonces = d.annonces.filter(function (a) { return a.statut === 'a_valider'; }).length; _afaire.entreprises = (ent || []).filter(function (x) { return x.statut === 'attente'; }).length; _afaire.mots = (mots || []).length; _afaire.emails = env && env.jour >= env.plafond * .8 ? 1 : 0;
+    aTraiter();
     z.querySelectorAll('[data-st]').forEach(function (b) {
       b.onclick = function () {
         var a = d.annonces[b.dataset.i], q = b.dataset.st;
@@ -137,8 +169,10 @@
   async function renderUsage() {
     var z = document.getElementById('ad-usage'), l = null; if (!z) return;
     try { var r = await appel('admin_inscrits_usage'); if (r.ok) l = await r.json(); } catch (x) {}
-    if (!Array.isArray(l) || (l.length && !l[0].parcours)) { z.innerHTML = '<div class="cx-bloc"><h3>Qui utilise quoi</h3><div class="cx-note">Lancez le SQL 083 dans Supabase, puis revenez ici.</div></div>'; return; }
+    if (!Array.isArray(l) || (l.length && !l[0].parcours)) { z.innerHTML = '<div class="cx-bloc"><h3>Qui utilise quoi</h3><div class="cx-note">Lancez le SQL 083 dans Supabase, puis revenez ici.</div></div>'; ranger(); return; }
     l = l.filter(function (x) { return !x.interne; }); // votre propre compte n'est pas compté
+    ['aider', 'confirmer', 'proposer_logiciel', 'relancer'].forEach(function (k) { _afaire[k] = l.filter(function (x) { return x.suite === k; }).length; });
+    aTraiter();
     var jour = function (d) { return d ? new Date(d).toLocaleDateString('fr-FR') : ''; }, pl = function (n, un, des) { return n ? n + ' ' + (n > 1 ? des : un) : ''; };
     var faits = function (x) { return [pl(x.documents, 'élément dans le logiciel', 'éléments dans le logiciel'), pl(x.clients_suivis, 'client suivi', 'clients suivis'), pl(x.offres, 'offre', 'offres'), pl(x.recherches, 'recherche', 'recherches'), pl(x.messages, 'message', 'messages'), pl(x.cv, 'CV', 'CV'), pl(x.alertes, 'alerte', 'alertes')].filter(Boolean).join(', '); };
     var garde = function (x, sauf) { return (sauf === 'parcours' || !_f.parcours || x.parcours === _f.parcours) && (sauf === 'profil' || !_f.profil || x.profils.indexOf(_f.profil) >= 0) && (sauf === 'suite' || !_f.suite || x.suite === _f.suite); };
@@ -152,6 +186,7 @@
       v.slice(0, 100).forEach(function (x) { var f = faits(x); h += '<div class="ad-ligne"><span style="min-width:0;overflow-wrap:anywhere"><b>' + e(x.nom || x.email) + '</b>' + (x.nom ? '<br><small>' + e(x.email) + '</small>' : '') + '<br><small>' + e((x.profils.map(function (p) { return UN[p]; }).join(' et ') || 'Profil inconnu') + '. ' + PARCOURS[x.parcours] + (x.passage_le ? ', passage le ' + jour(x.passage_le) : '') + '. ' + ETATS[x.etat] + '.') + '</small>' + (f ? '<br><small>' + e(f) + '</small>' : '') + (x.suite ? '<br><small style="color:#1B5E4B;font-weight:600">' + e(SUITES[x.suite]) + '</small>' : '') + '</span><small style="text-align:right;white-space:nowrap">Inscrit le<br>' + e(jour(x.inscrit_le)) + '</small></div>'; });
       h += (v.length > 100 ? '<div class="cx-note">Les 100 plus récents sont affichés. Le fichier contient tout.</div>' : '') + '<button class="ad-maj" id="ad-usage-csv">Télécharger cette liste</button><div class="cx-note" style="margin-top:8px">Un CV fait sans compte ne peut pas être compté. Pour une campagne par e-mail, écrivez uniquement aux personnes qui acceptent vos nouveautés.</div></div>'; z.innerHTML = h;
       z.querySelectorAll('[data-f]').forEach(function (s) { s.onchange = function () { _f[s.dataset.f] = s.value; dessiner(); }; });
+      ranger();
       document.getElementById('ad-usage-csv').onclick = function () {
         var c = function (t) { t = String(t == null ? '' : t); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
         var t = [['E-mail', 'Nom', 'Profil', 'Parcours', 'Passage le', 'État', 'À faire', 'Connexion', 'Inscrit le', 'Vu le', 'Logiciel depuis', 'Carrière depuis', 'Éléments logiciel', 'Clients suivis', 'Recherches', 'Offres', 'Messages', 'CV', 'Alertes', 'Accepte les nouveautés']].concat(v.map(function (x) { return [x.email, x.nom, x.profils.map(function (p) { return UN[p]; }).join(', '), PARCOURS[x.parcours], jour(x.passage_le), ETATS[x.etat], SUITES[x.suite] || '', x.connexion, jour(x.inscrit_le), jour(x.vu_le), jour(x.logiciel_debut), jour(x.carriere_debut), x.documents, x.clients_suivis, x.recherches, x.offres, x.messages, x.cv, x.alertes, x.nouveautes ? 'oui' : 'non']; }));
@@ -173,7 +208,7 @@
       _donnees = await r.json();
     } catch (x) { _donnees = null; }
     _chargement = false;
-    if (!_donnees) { box.innerHTML = '<div class="cx-bloc"><div class="cx-vide">Impossible de charger les chiffres. Vérifiez que le SQL 041 a été lancé, puis réessayez.</div></div>'; return; }
+    var sansChiffres = !_donnees; _donnees = _donnees || {};
     var u = _donnees.utilisateurs || {}, a = _donnees.activite || {}, p = _donnees.prospection || {}, g = _donnees.usage_jour || {}, i = _donnees.interet || {};
     var h = '<div class="ad-grille">' +
       tuile(u.total, 'Comptes créés', nb(u.confirmes) + ' confirmés') +
@@ -191,8 +226,12 @@
     h += '<div class="cx-bloc"><h3>Intérêt pour les connecteurs</h3>' +
          liste(i, [['odoo', 'Odoo'], ['sage', 'Sage'], ['sap', 'SAP'], ['d365', 'Dynamics 365'], ['autre', 'Autre']]) +
          '<div class="cx-note" style="margin-top:8px">Seulement les personnes ayant demandé à être prévenues.</div></div>';
-    h += '<button class="ad-maj" onclick="renderAdmin()">Actualiser</button>';
-    box.innerHTML = '<div id="ad-usage"></div><div id="ad-stages"></div>' + h;
+    if (sansChiffres) h = '<div class="cx-bloc"><h3>Chiffres</h3><div class="cx-note">Impossible de charger les chiffres. Vérifiez votre connexion, puis touchez Actualiser.</div></div>';
+    _afaire = {};
+    box.innerHTML = '<div class="ad-onglets">' + Object.keys(ONGLETS).map(function (k) { return '<button class="ftab" data-onglet="' + k + '">' + ONGLETS[k] + '</button>'; }).join('') + '</div><div id="ad-afaire"></div><div id="ad-journal"></div><div id="ad-usage"></div><div id="ad-stages"></div>' + h + '<div id="ad-acces"></div><button class="ad-maj" onclick="renderAdmin()">Actualiser</button>';
+    box.querySelectorAll('[data-onglet]').forEach(function (b) { b.onclick = function () { ouvrirOnglet(b.dataset.onglet); }; });
+    ranger();
+    renderJournal();
     renderUsage();
     renderStages();
   };
