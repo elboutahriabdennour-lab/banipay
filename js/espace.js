@@ -84,16 +84,21 @@
   var ETAT = { a_confirmer: 'À confirmer', a_valider: 'Bientôt en ligne', publiee: 'En ligne', fermee: 'Fermée', refusee: 'Non publiée', expiree: 'Terminée' };
   function dit(n, un, des) { return n + ' ' + (n > 1 ? des : un); }
   // Administrateur : combien de personnes ont vu et postulé, et qui, annonce par annonce.
-  function administrer(d, pan) {
+  function administrer(d, pan, s) {
     var p = pan('Administration'), t = el('div', null, 'adm-n'), avec = 0, ETAPE = { nouveau: 'À traiter', retenu: 'Retenue', attente: 'En attente', refuse: 'Non retenue' }, jr = function (x) { return new Date(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
     d.annonces.forEach(function (a) { if (a.sens === 'offre') avec += (a.gens || []).filter(function (g) { return g.cv; }).length; });
     [[d.candidatures, 'Candidatures'], [avec, 'Avec un CV'], [d.vues, 'Vues des annonces'], [d.offres, 'Offres en ligne'], [d.profils, 'Profils en ligne'], [d.messages, 'Messages de recruteurs']].forEach(function (x) { var k = el('div'); k.append(el('b', String(x[0])), el('span', x[1])); t.append(k); }); p.append(t);
+    // CV reçus avant que les candidats aient accepté que Tafir les lise : on leur demande.
+    var sans = {}, encours = 0; d.annonces.forEach(function (a) { if (a.sens === 'offre') (a.gens || []).forEach(function (g) { if (g.garde && !g.equipe) { if (g.demande) encours++; sans[g.email] = sans[g.email] || g.demande; } }); });
+    var af = Object.keys(sans).filter(function (k) { return !sans[k]; }).length;
+    if (af || encours) { var za = el('div', null, 'a-completer'), ma = msg(); za.append(el('p', af ? dit(af, 'candidat a envoyé son CV au recruteur seulement.', 'candidats ont envoyé leur CV au recruteur seulement.') + ' Demandez-leur l\'accord pour le lire : un e-mail part, une seule fois par personne.' : 'La demande est partie. Le bouton « Voir le CV » apparaît dès qu\'un candidat accepte.'));
+      if (af) za.append(bt('Demander leur accord (' + af + ')', '', async function (b) { if (!confirm('Envoyer cet e-mail à ' + dit(af, 'personne', 'personnes') + ' ?')) return; b.disabled = true; ma.dire('Envoi en cours…'); var x = await serveur((await T.session()) || s, { action: 'demander_accord' }); if (x.erreur) { b.disabled = false; return ma.dire(x.erreur, true); } b.remove(); ma.dire(dit(x.envoyes, 'e-mail envoyé.', 'e-mails envoyés.') + (x.rates ? ' ' + x.rates + ' à refaire.' : '') + (x.reste ? ' Rechargez la page pour envoyer les ' + x.reste + ' suivants.' : '')); })); za.append(ma); p.append(za); }
     var bloc = function (titre, l, vide, of) {
       p.append(el('h3', titre, 'adm-t')); if (!l.length) return p.append(el('p', vide, 'st-aide'));
       l.forEach(function (a) {
         var k = el('article', null, 'ma-fiche'), g = a.gens || [], cv = g.filter(function (x) { return x.cv; }).length, ligne = a.statut === 'publiee', h = el('h3'), n = a.contacts; if (ligne) h.append(lien(a.titre, '/carriere/a/' + a.slug)); else h.textContent = a.titre;
         k.append(h, el('p', [a.nom, a.ville, ligne ? 'en ligne' : 'terminée'].join(', '), 'st-aide'), el('p', of ? (n ? dit(n, 'personne a postulé', 'personnes ont postulé') + ', dont ' + cv + ' avec un CV.' : 'Personne n\'a encore postulé.') : (n ? dit(n, 'recruteur a écrit.', 'recruteurs ont écrit.') : 'Aucun message de recruteur.') + (a.cv ? ' CV joint.' : ' Pas de CV.'), 'ma-m'), el('p', dit(a.vues.total, 'personne a vu cette annonce', 'personnes ont vu cette annonce') + ', dont ' + a.vues.semaine + ' ces 7 derniers jours.', 'st-aide'));
-        if (g.length) { var q = el('div', null, 'adm-g'); g.forEach(function (x) { var r = el('div', null, 'ma-ligne'), s = el('span'); s.append(el('b', x.nom), el('span', x.email), el('span', (of ? (x.cv ? 'Avec CV, ' : 'Sans CV, ') : '') + 'le ' + jr(x.le))); r.append(s); if (of) r.append(el('em', ETAPE[x.statut] || '', x.statut === 'retenu' ? 'st-publiee' : '')); q.append(r); }); k.append(q); }
+        if (g.length) { var q = el('div', null, 'adm-g'); g.forEach(function (x) { var r = el('div', null, 'ma-ligne'), s = el('span'); s.append(el('b', x.nom), el('span', x.email), el('span', (of ? (x.cv ? 'Avec CV, ' : 'Sans CV, ') : '') + 'le ' + jr(x.le))); if (x.garde && x.equipe) { var mv = msg(); s.append(bt('Voir le CV', 'c petit', async function (b) { b.disabled = true; var t = await T.adminCv(x.id); b.disabled = false; mv.dire(t, !!t); }), mv); } else if (of && x.garde) s.append(el('span', x.demande ? 'Accord demandé, pas encore de réponse' : 'CV réservé au recruteur')); r.append(s); if (of) r.append(el('em', ETAPE[x.statut] || '', x.statut === 'retenu' ? 'st-publiee' : '')); q.append(r); }); k.append(q); }
         p.append(k);
       });
     };
@@ -135,6 +140,9 @@
     if (envoi.length) {
       var pe = pan('Mes candidatures', 'Un recruteur peut vous répondre par e-mail à tout moment.'); envoi.forEach(function (x) { var l = lien('', x.enligne ? '/carriere/a/' + x.slug : '#', 'ma-ligne'), g = el('span'); if (!x.enligne) l.removeAttribute('href'); g.append(el('b', x.titre), el('span', [x.chez, x.ville, 'le ' + new Date(x.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })].join(', '))); l.append(g, el('em', x.reponse === 'retenu' ? 'Retenue' : x.reponse === 'refuse' ? 'Non retenue' : x.enligne ? 'Envoyée' : 'Offre terminée', x.reponse === 'retenu' ? 'st-publiee' : '')); pe.append(l); }); L.push(['envoi', 'Mes candidatures', envoi.length, pe]);
     }
+    // Accord pour que l'équipe Tafir lise le CV des candidatures.
+    var gardes = envoi.filter(function (x) { return x.garde; }), dire1 = async function (b, oui) { b.disabled = true; var x = await serveur((await T.session()) || s, { action: 'cv_partager', oui: oui }); if (x.erreur) { b.disabled = false; return p.dire(x.erreur, true); } espace(); };
+    if (gardes.some(function (x) { return !x.equipe; })) { var qa = el('div', null, 'a-admin'); qa.append(el('p', 'Acceptez-vous que l\'équipe Tafir ouvre votre CV, pour vous proposer d\'autres offres ? C\'est facultatif.'), bt('J\'accepte', '', function (b) { dire1(b, true); })); c.append(qa); }
     if (dem.length) { var pr = pan('Mon profil public'); dem.forEach(function (x) { pr.append(fiche(x)); }); L.push(['profil', 'Mon profil', 0, pr]); }
     var mes = []; dem.forEach(function (x) { x.messages.forEach(function (q) { mes.push([x, q]); }); }); mes.sort(function (x, y) { return new Date(y[1].le) - new Date(x[1].le); });
     if (dem.length) {
@@ -152,13 +160,14 @@
 
     // Réglages : badge, logiciel, déconnexion, effacement
     var f = pan('Réglages'), d = el('div', null, 'duo'), of = offres[0], ouvrir = function (b) { b.disabled = true; T.versLogiciel(of ? of.nom : '', of ? of.ville : '').finally(function () { b.disabled = false; }); };
+    if (gardes.some(function (x) { return x.equipe; })) { var zq = el('div', null, 'sous-b'); zq.append(el('h3', 'Mes CV et l\'équipe Tafir'), el('p', 'L\'équipe Tafir peut ouvrir le CV de vos candidatures pour vous proposer d\'autres offres.', 'st-aide'), bt('Retirer mon accord', 'c', function (b) { dire1(b, false); })); f.append(zq); }
     if (recrute) { var zb = el('div', null, 'sous-b'); f.append(zb); badge(zb, s, of); }
     if (ty.type) { var zt = el('div', null, 'sous-b'); zt.append(el('h3', TYPES[ty.type]), el('p', estC ? 'Pour recruter ou faire des factures, créez un autre compte avec une autre adresse.' : 'Pour chercher un poste, créez un compte candidat avec une autre adresse.', 'st-aide')); if (ty.modifiable) zt.append(bt('Changer le type de compte', 'c', function () { choisir(espace, ty.type); })); f.append(zt); }
     var lg = el('div', null, 'sous-b'); if (!estC) lg.append(el('h3', 'Devis et factures'), el('p', 'Le même compte ouvre le logiciel Tafir. Rien à recréer.', 'st-aide'), bt('Ouvrir le logiciel', 'c', ouvrir)); if (!estC) f.append(lg);
     d.append(bt('Me déconnecter', 'c', async function (b) { b.disabled = true; await T.sortir(); location.replace('/carriere'); }));
     if (r.annonces.length || r.alertes.length || dist.length) d.append(bt('Effacer mes annonces, alertes et CV', 'r', async function (b) { if (!confirm('Effacer toutes vos annonces, les messages reçus, vos alertes et les CV enregistrés dans votre compte ? C\'est définitif.')) return; b.disabled = true; var x = await serveur((await T.session()) || s, { action: 'compte_effacer' }); if (x.erreur) { b.disabled = false; return p.dire(x.erreur, true); } espace(); }));
     var sup = el('p', null, 'st-aide'); sup.append('Pour supprimer le compte lui-même, écrivez à ', lien('contact@tafir.fr', 'mailto:contact@tafir.fr?subject=Supprimer%20mon%20compte'), ' depuis cette adresse. Le compte sert aussi aux factures, si vous les utilisez.'); var cp = el('div', null, 'sous-b'); cp.append(el('h3', 'Mon compte'), d, p, sup); f.append(cp); L.push(['reglages', 'Réglages', 0, f]);
-    if (tout[3]) L.unshift(['admin', 'Administration', 0, administrer(tout[3], pan)]);
+    if (tout[3]) L.unshift(['admin', 'Administration', 0, administrer(tout[3], pan, s)]);
     c.append(T.onglets(L));
   }
 

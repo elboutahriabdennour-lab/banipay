@@ -290,6 +290,8 @@ const ACTIONS = {
     const classe = offre && r !== 'ancien';
     if (!classe) r = await rpc('stage_contacter', { p_secret: secret(), p_ip: ip, p_slug: slug, p_nom: nom, p_email: email, p_message: message + (pieces ? '\n\n(CV joint à l\'e-mail : ' + pieces[0].filename + ')' : '') });
     if (!r) return [404, 'Cette annonce n\'est plus en ligne.'];
+    // Accord donné dans le formulaire : seulement pour cette candidature.
+    if (classe && pieces && b.equipe === true) await rpc('stage_cv_partager', { p_secret: secret(), p_email: email, p_oui: true, p_slug: slug }).catch(function (e) { if (e.statut !== 404) console.error('stages accord', e.message); });
     const ok = offre
       ? await envoyer(r.email, 'Candidature de ' + nom + ' : ' + r.titre + (x.score == null ? '' : ' (' + C.degre(x.score).toLowerCase() + ')'), ['Bonjour,', nom + ' postule à votre offre « ' + r.titre + ' ».', x.score == null ? '' : 'Comparaison avec votre offre : ' + C.degre(x.score).toLowerCase() + '\n' + x.bilan.points.map(function (p) { return (p[0] === true ? '✓ ' : p[0] === false ? '✗ ' : '? ') + p[1]; }).join('\n'), 'Son message :\n' + message, pieces ? 'Son CV est joint à cet e-mail.' : 'Aucun CV n\'est joint.', 'Pour lui écrire, répondez à cet e-mail : votre réponse ira à ' + email + '.'], [classe ? 'Traiter les candidatures' : 'Gérer mon annonce', lienGerer(r.jeton)], email, pieces)
       : await envoyer(r.email, 'Réponse à votre annonce « ' + r.titre + ' »', ['Bonjour,', nom + ' répond à votre annonce « ' + r.titre + ' » :', message, 'Répondez directement à cet e-mail : votre réponse ira à ' + email + '.', 'Prudence : ne versez jamais d\'argent pour un stage ou un emploi.'], ['Gérer mon annonce', lienGerer(r.jeton)], email);
@@ -318,6 +320,22 @@ const ACTIONS = {
     return [200, { statut: r.statut, prevenu: r.envoyer }];
   },
   // Administration : demande leur CV, une seule fois, aux candidats dont le profil en ligne n'en a pas.
+  async demander_accord(b, ip, jeton) {
+    if (!jeton) return [401, 'Connexion requise.'];
+    const l = await rpc('stage_admin_accords', {}, jeton); let n = 0, rates = 0;
+    for (const p of l.slice(0, 15)) {
+      if (!(await rpc('stage_admin_accord', { p_id: p.id, p_oui: true }, jeton))) continue;
+      const ok = await envoyer(p.email, 'Votre candidature : nous autorisez-vous à voir votre CV ?', ['Bonjour ' + p.nom + ',', 'Vous avez postulé à l\'offre « ' + p.titre + ' » sur Tafir. Votre CV a bien été transmis au recruteur.', 'L\'équipe Tafir aimerait aussi le lire, pour vous proposer d\'autres offres qui vous correspondent. Nous ne l\'ouvrirons pas sans votre accord.', 'Pour accepter, touchez le bouton, connectez-vous avec le même compte, puis choisissez « J\'accepte ».', 'C\'est facultatif : votre candidature continue dans tous les cas, et vous pouvez changer d\'avis à tout moment. Vous recevez cette demande une seule fois.'], ['Répondre', SITE + '/carriere/compte.html']).catch(function () { return false; });
+      if (ok) n++; else { rates++; await rpc('stage_admin_accord', { p_id: p.id, p_oui: false }, jeton).catch(function () {}); }
+      await new Promise(function (r) { setTimeout(r, 550); });
+    }
+    return [200, { envoyes: n, rates: rates, reste: Math.max(0, l.length - 15) }];
+  },
+  // Le candidat accepte que l'équipe Tafir ouvre ses CV, ou retire son accord.
+  async cv_partager(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    await rpc('stage_cv_partager', { p_secret: secret(), p_email: t.email, p_oui: b.oui === true, p_slug: null }); return [200, { ok: true }];
+  },
   async demander_cv(b, ip, jeton) {
     if (!jeton) return [401, 'Connexion requise.'];
     const l = (await rpc('stage_admin_sans_cv', {}, jeton)).slice(0, 15); // 15 par clic : l'envoi doit finir en 30 secondes

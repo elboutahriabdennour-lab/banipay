@@ -76,6 +76,13 @@
 
   window.TafirCompte = {
     type: function (choix) { if (choix) leType = null; return leType || (leType = demanderType(choix)); }, autreCompte: autreCompte,
+    // Administrateur : ouvre le CV d'une candidature, si le candidat l'a accepté. Rend un message en cas de refus.
+    adminCv: async function (id) {
+      var w = window.open('', '_blank'), x = null; try { var s = await session(), r = s && await fetch(URL_B + '/rest/v1/rpc/stage_admin_cv', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + s.t, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: id }) }); x = r && r.ok ? await r.json() : null; } catch (e) {}
+      if (!x || !x.contenu) { if (w) w.close(); return 'Ce CV n\'est pas disponible. Le candidat a pu retirer son accord.'; }
+      var o = atob(x.contenu), q = new Uint8Array(o.length); for (var i = 0; i < o.length; i++) q[i] = o.charCodeAt(i); var u = URL.createObjectURL(new Blob([q], { type: 'application/pdf' }));
+      if (w) w.location.href = u; else { var a = document.createElement('a'); a.href = u; a.download = x.nom; document.body.append(a); a.click(); a.remove(); } setTimeout(function () { URL.revokeObjectURL(u); }, 6e5); return '';
+    },
     // Vrai si ce compte ne peut pas faire l'action. voulu : 'candidat' ou 'pro'.
     refuse: function (x, voulu) { return !!(x && !x.libre && x.type && (x.type === 'candidat') !== (voulu === 'candidat')); },
     porte: porte, onglets: onglets, G: G, jetable: function (e) { return JETABLE.test(e); },

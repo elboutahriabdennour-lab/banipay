@@ -211,7 +211,7 @@
     e.preventDefault();
     var b = fc.querySelector('button'), z = $('c-etat'); b.disabled = true; dire(z, 'Envoi en cours…');
     var cv = null; try { cv = await lireCv(); } catch (e) { b.disabled = false; return dire(z, 'Le CV n\'a pas pu être préparé. Choisissez-en un autre, ou « Sans CV ».', true); }
-    var r = await api({ action: 'contacter', cv: cv, slug: fc.dataset.slug, nom: $('c-nom').value, email: $('c-email').value, message: $('c-msg').value, accord: $('c-ok').checked, site: $('c-site').value });
+    var r = await api({ action: 'contacter', cv: cv, slug: fc.dataset.slug, nom: $('c-nom').value, email: $('c-email').value, message: $('c-msg').value, accord: $('c-ok').checked, equipe: surOffre && /équipe Tafir/.test($('c-ok').parentNode.textContent), site: $('c-site').value });
     if (r.erreur) { b.disabled = false; return dire(z, r.erreur, true); }
     dire(z, (surOffre ? (cv ? 'Candidature envoyée, avec votre CV.' : 'Candidature envoyée, sans CV.') : 'Message envoyé.') + ' La réponse arrivera dans votre boîte e-mail.'); $('c-msg').value = ''; etape('stage-contact');
   });
