@@ -142,7 +142,7 @@
     }
     // Accord pour que l'équipe Tafir lise le CV des candidatures.
     var gardes = envoi.filter(function (x) { return x.garde; }), dire1 = async function (b, oui) { b.disabled = true; var x = await serveur((await T.session()) || s, { action: 'cv_partager', oui: oui }); if (x.erreur) { b.disabled = false; return p.dire(x.erreur, true); } espace(); };
-    if (gardes.some(function (x) { return !x.equipe; })) { var qa = el('div', null, 'a-admin'); qa.append(el('p', 'Acceptez-vous que l\'équipe Tafir ouvre votre CV, pour vous proposer d\'autres offres ? C\'est facultatif.'), bt('J\'accepte', '', function (b) { dire1(b, true); })); c.append(qa); }
+    if (gardes.some(function (x) { return !x.equipe; })) { var qa = el('div', null, 'a-admin'); qa.append(el('p', 'Acceptez-vous que l\'équipe Tafir ouvre votre CV, pour vérifier votre profil et vous proposer d\'autres offres ? C\'est facultatif.'), bt('J\'accepte', '', function (b) { dire1(b, true); })); c.append(qa); }
     if (dem.length) { var pr = pan('Mon profil public'); dem.forEach(function (x) { pr.append(fiche(x)); }); L.push(['profil', 'Mon profil', 0, pr]); }
     var mes = []; dem.forEach(function (x) { x.messages.forEach(function (q) { mes.push([x, q]); }); }); mes.sort(function (x, y) { return new Date(y[1].le) - new Date(x[1].le); });
     if (dem.length) {
@@ -160,7 +160,7 @@
 
     // Réglages : badge, logiciel, déconnexion, effacement
     var f = pan('Réglages'), d = el('div', null, 'duo'), of = offres[0], ouvrir = function (b) { b.disabled = true; T.versLogiciel(of ? of.nom : '', of ? of.ville : '').finally(function () { b.disabled = false; }); };
-    if (gardes.some(function (x) { return x.equipe; })) { var zq = el('div', null, 'sous-b'); zq.append(el('h3', 'Mes CV et l\'équipe Tafir'), el('p', 'L\'équipe Tafir peut ouvrir le CV de vos candidatures pour vous proposer d\'autres offres.', 'st-aide'), bt('Retirer mon accord', 'c', function (b) { dire1(b, false); })); f.append(zq); }
+    if (gardes.some(function (x) { return x.equipe; })) { var zq = el('div', null, 'sous-b'); zq.append(el('h3', 'Mes CV et l\'équipe Tafir'), el('p', 'L\'équipe Tafir peut ouvrir le CV de vos candidatures pour vérifier votre profil et vous proposer d\'autres offres.', 'st-aide'), bt('Retirer mon accord', 'c', function (b) { dire1(b, false); })); f.append(zq); }
     if (recrute) { var zb = el('div', null, 'sous-b'); f.append(zb); badge(zb, s, of); }
     if (ty.type) { var zt = el('div', null, 'sous-b'); zt.append(el('h3', TYPES[ty.type]), el('p', estC ? 'Pour recruter ou faire des factures, créez un autre compte avec une autre adresse.' : 'Pour chercher un poste, créez un compte candidat avec une autre adresse.', 'st-aide')); if (ty.modifiable) zt.append(bt('Changer le type de compte', 'c', function () { choisir(espace, ty.type); })); f.append(zt); }
     var lg = el('div', null, 'sous-b'); if (!estC) lg.append(el('h3', 'Devis et factures'), el('p', 'Le même compte ouvre le logiciel Tafir. Rien à recréer.', 'st-aide'), bt('Ouvrir le logiciel', 'c', ouvrir)); if (!estC) f.append(lg);
