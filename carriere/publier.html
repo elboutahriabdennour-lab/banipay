@@ -14,9 +14,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-32.png">
 <link rel="stylesheet" href="/css/fonts.css?v=1">
-<link rel="stylesheet" href="/css/stages.css?v=15">
+<link rel="stylesheet" href="/css/stages.css?v=16">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/js/passages.js?v=1"></script>
 </head>
 <body>
 <nav class="deux-tafir" aria-label="Les deux parties de Tafir"><div><a href="/">Factures et comptabilité</a><a href="/carriere" aria-current="true">Stages et emplois</a></div></nav>
@@ -25,6 +26,7 @@
 <div class="scene fine" id="h-scene"><div class="large"><p class="nature" id="h-espace"></p><h1 id="h-titre">Publiez votre annonce</h1><p class="sous" id="h-sous">Gratuit. Plus elle est détaillée, mieux elle est rapprochée.</p></div></div>
 <div class="large pub"><div>
 <div id="st-saisie">
+<div id="p-rapide" class="rapide" hidden></div>
 <p class="brouillon" id="p-brouillon" hidden>Votre brouillon a été repris. <button type="button" id="p-vider">Recommencer à zéro</button></p>
 <div class="avec-compte" id="p-compte" hidden></div>
 <details class="partie plus coller" id="p-coller" hidden><summary>Vous avez déjà le texte de l'offre ? Collez-le</summary>
@@ -44,13 +46,13 @@
 <div><label for="p-ville">Ville</label><input id="p-ville" list="villes" maxlength="50" autocomplete="off"><datalist id="villes"><option>Agadir</option><option>Al Hoceïma</option><option>Béni Mellal</option><option>Berrechid</option><option>Casablanca</option><option>El Jadida</option><option>Essaouira</option><option>Fès</option><option>Kénitra</option><option>Khouribga</option><option>Laâyoune</option><option>Larache</option><option>Marrakech</option><option>Meknès</option><option>Mohammedia</option><option>Nador</option><option>Oujda</option><option>Rabat</option><option>Safi</option><option>Salé</option><option>Settat</option><option>Tanger</option><option>Témara</option><option>Tétouan</option><option>Tout le Maroc</option><option>Télétravail</option></datalist></div>
 <div><label for="p-niveau" id="l-niveau">Niveau</label><select id="p-niveau"><option value="0">Non précisé</option><option value="1">Bac</option><option value="2">Bac+2 (DTS, BTS, DUT)</option><option value="3">Bac+3 (licence)</option><option value="4">Bac+4</option><option value="5">Bac+5 (master, école)</option><option value="8">Doctorat</option></select></div>
 <div data-pour="stage"><label for="p-duree-s">Durée du stage</label><select id="p-duree-s"><option value="">Choisissez</option><option>Moins d'un mois</option><option>1 mois</option><option>2 mois</option><option>3 mois</option><option>4 mois</option><option>5 mois</option><option>6 mois</option><option>Plus de 6 mois</option><option>Durée à convenir</option></select></div>
-<div data-pour="stage"><label for="p-nature">Type de stage (facultatif)</label><select id="p-nature"><option value="">Non précisé</option><option>Stage de fin d'études (PFE)</option><option>Stage d'application</option><option>Stage d'observation</option><option>Stage d'été</option><option>Stage de préembauche</option><option>Alternance</option></select></div>
 <div data-pour="emploi"><label for="p-contrat">Type de contrat</label><select id="p-contrat"><option value="">Choisissez</option><option>CDI</option><option>CDD</option><option>Contrat ANAPEC (insertion)</option><option>Freelance ou mission</option><option>Temps partiel</option><option>Contrat à convenir</option></select></div>
 <div id="z-duree"><label for="p-duree">Durée du contrat (facultatif)</label><input id="p-duree" maxlength="25" placeholder="Exemple : 6 mois"></div>
 <p class="st-aide pleine" id="aide-anapec" hidden>Les conditions du contrat d'insertion sont fixées par l'ANAPEC. Vérifiez-les sur anapec.org avant de recruter.</p>
 </div></section>
 <section class="partie"><h2>Votre annonce en détail</h2>
 <label for="p-desc" id="l-desc">Description</label><textarea id="p-desc" rows="6" maxlength="1500"></textarea>
+<div class="idees large-i" id="p-idees"></div>
 <p class="st-aide">Sans e-mail, téléphone ni lien : on vous contactera par le bouton de l'annonce.</p>
 </section>
 <details class="partie plus" id="p-detail"><summary>Compétences, date, salaire (facultatif)</summary>
@@ -61,6 +63,7 @@
 <fieldset class="coches"><legend>Langues de travail</legend><div><label><input type="checkbox" name="langue" value="Arabe">Arabe</label><label><input type="checkbox" name="langue" value="Français">Français</label><label><input type="checkbox" name="langue" value="Anglais">Anglais</label><label><input type="checkbox" name="langue" value="Espagnol">Espagnol</label></div></fieldset>
 
 <div class="st-deux">
+<div data-pour="stage"><label for="p-nature">Type de stage (facultatif)</label><select id="p-nature"><option value="">Non précisé</option><option>Stage de fin d'études (PFE)</option><option>Stage d'application</option><option>Stage d'observation</option><option>Stage d'été</option><option>Stage de préembauche</option><option>Alternance</option></select></div>
 <div><label for="p-debut">Début souhaité</label><input id="p-debut" type="date"></div>
 <div><label for="p-mode">Lieu de travail</label><select id="p-mode"><option value="">Non précisé</option><option>Sur place</option><option>Hybride</option><option>À distance</option></select></div>
 <div><label for="p-remu" id="l-remu">Rémunération</label><input id="p-remu" maxlength="50"></div>
@@ -93,9 +96,9 @@
 <p>Elle reste en ligne 45 jours. Vous pourrez la fermer ou la supprimer quand vous voulez.</p></aside></div>
 </main>
 <footer class="pied"><nav aria-label="Pied de page"><a href="/carriere">Toutes les annonces</a><a href="/carriere/candidats">Espace candidats</a><a href="/carriere/entreprises">Espace entreprises</a><a href="/carriere/cv.html">Créer un CV</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/comptables.html">Espace comptable</a><a href="/">Factures et devis</a><a href="/carriere/conditions.html">Conditions d'utilisation</a><a href="/legal.html#stages">Confidentialité</a><a href="https://www.linkedin.com/company/tafir/" target="_blank" rel="noopener">Suivre Tafir sur LinkedIn</a></nav><p>Tafir met en relation et ne recrute pas. Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>
-<script src="/js/compte.js?v=4"></script>
-<script src="/js/metiers.js?v=3"></script>
+<script src="/js/compte.js?v=5"></script>
+<script src="/js/metiers.js?v=4"></script>
 <script src="/js/coller.js?v=1"></script>
-<script src="/js/stages.js?v=15"></script>
+<script src="/js/stages.js?v=16"></script>
 </body>
 </html>

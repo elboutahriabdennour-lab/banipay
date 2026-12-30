@@ -76,7 +76,7 @@ function _hdrG(tok) { return { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer 
 async function compteGoogleANouveau(u, tok) {
   try {
     var prov = (u.app_metadata && u.app_metadata.provider) || '';
-    if (prov !== 'google') { console.info('compteGoogleANouveau: fournisseur =', prov); return false; }
+    if (prov !== 'google' && (u.user_metadata || {}).origine !== 'carriere') { console.info('compteGoogleANouveau: fournisseur =', prov); return false; }
     if (u.user_metadata && u.user_metadata.role) { console.info('compteGoogleANouveau: rôle déjà défini'); return false; }
     var h = _hdrG(tok), em = (u.email || '').toLowerCase();
     var urls = [
@@ -124,16 +124,23 @@ function demanderTypeCompte(u, tok) {
       '<button type="button" id="cc-cpt" style="' + opt + '"><b>Un cabinet d’expertise comptable</b><br><span style="font-size:13px;color:#4C5A53">Je consulte les factures de mes clients.</span></button>' +
       '<div id="cc-cab" style="display:none;margin-top:12px"><label style="font-size:13px;font-weight:600">Nom du cabinet</label>' +
       '<input id="cc-cabinet" type="text" maxlength="120" style="width:100%;box-sizing:border-box;margin-top:4px;padding:11px;border:1.5px solid #DDE3DA;border-radius:10px;font:inherit"></div>' +
+      '<div id="cc-soc" style="display:none;margin-top:12px"><label for="cc-societe" style="font-size:13px;font-weight:600">Nom de l’entreprise (facultatif)</label>' +
+      '<input id="cc-societe" type="text" maxlength="120" style="width:100%;box-sizing:border-box;margin-top:4px;padding:11px;border:1.5px solid #DDE3DA;border-radius:10px;font:inherit"></div>' +
       '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#4C5A53;margin-top:14px"><input type="checkbox" id="cc-cgu" style="margin-top:2px"><span>J’accepte les <a href="legal.html#cgu" target="_blank" style="color:#1B6B52">conditions d’utilisation</a> et la <a href="legal.html#confidentialite" target="_blank" style="color:#1B6B52">politique de confidentialité</a>.</span></label>' +
       '<div id="cc-err" style="color:#B3261E;font-size:13px;margin-top:8px;min-height:16px"></div>' +
-      '<button type="button" id="cc-ok" class="a-btn" style="margin-top:6px;width:100%">Continuer</button></div>';
+      '<button type="button" id="cc-ok" class="a-btn" style="margin-top:6px;width:100%">Continuer</button>' +
+      ((u.user_metadata || {}).origine === 'carriere' ? '<div style="text-align:center;margin-top:12px;font-size:13.5px"><a href="/carriere/compte.html" style="color:#1B6B52">Revenir aux stages et emplois</a></div>' : '') + '</div>';
     document.body.appendChild(d);
-    var role = '';
+    var role = '', venu = null;
+    // Vient de la partie carrière : le nom de sa structure est déjà connu.
+    try { venu = JSON.parse(localStorage.getItem('tafir_vers_logiciel') || 'null'); localStorage.removeItem('tafir_vers_logiciel'); if (venu && (venu.email !== u.email || Date.now() - venu.quand > 18e5)) venu = null; } catch (e) { venu = null; }
+    if (venu && venu.nom) { document.getElementById('cc-societe').value = venu.nom; document.getElementById('cc-cabinet').value = venu.nom; }
     function pick(r) {
       role = r;
       document.getElementById('cc-ent').style.borderColor = r === 'entreprise' ? '#1B6B52' : '#DDE3DA';
       document.getElementById('cc-cpt').style.borderColor = r === 'comptable' ? '#1B6B52' : '#DDE3DA';
       document.getElementById('cc-cab').style.display = r === 'comptable' ? 'block' : 'none';
+      document.getElementById('cc-soc').style.display = r === 'entreprise' ? 'block' : 'none';
     }
     document.getElementById('cc-ent').onclick = function () { pick('entreprise'); };
     document.getElementById('cc-cpt').onclick = function () { pick('comptable'); };
@@ -147,6 +154,7 @@ function demanderTypeCompte(u, tok) {
       try {
         var data = { role: role, nom: nomG };
         if (role === 'comptable') data.cabinet = cabinet;
+        else window._societeChoisie = { nom: (document.getElementById('cc-societe').value || '').trim(), ville: (venu && venu.ville) || '' };
         var r = await fetch(SUPABASE_URL + '/auth/v1/user', { method: 'PUT', headers: _hdrG(tok), body: JSON.stringify({ data: data }) });
         var nu = await r.json();
         if (!r.ok || !nu || !nu.id) throw new Error('Enregistrement impossible');

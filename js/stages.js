@@ -255,7 +255,48 @@
       if (!$('p-nom').value && sens() === 'demande') $('p-nom').value = T.nom(s.u).split(' ')[0]; apercu();
       if (repris && repris.pret) { $('p-ok').checked = true; $('p-brouillon').hidden = true; dire($('p-etat'), 'Vous êtes connecté. Il ne reste qu\'à publier.'); $('p-go').scrollIntoView({ block: 'center' }); }
     };
-    T.session().catch(function () { return null; }).then(connecter);
+    // Départ rapide : un métier, une ville, puis le compte. L'annonce se termine ensuite, déjà à moitié remplie.
+    var formulaire = function (oui) { $('p-rapide').hidden = oui; fp.hidden = !oui; $('st-apercu').hidden = !oui; fp.closest('.pub').classList.toggle('en-rapide', !oui); adapter(); if (!oui) $('p-coller').hidden = true; };
+    var rapide = function () {
+      var z = $('p-rapide'), o = sens() === 'offre', em = fp.querySelector('input[name=type]:checked').value === 'emploi', me = $('p-metier').value, vi = $('p-ville').value, ok = false;
+      var seg = function (nom, l, v, f) { var g = el('div', null, 'seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', nom); l.forEach(function (x) { var b = el('button', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(x[0] === v)); b.onclick = function () { f(x[0]); }; g.append(b); }); return g; };
+      var mettre = function () {
+        o = sens() === 'offre'; $('h-titre').textContent = o ? 'Trouvez votre stagiaire ou votre comptable' : 'Trouvez votre stage ou votre emploi'; $('h-sous').textContent = 'Comptabilité, finance et audit au Maroc. Gratuit.'; z.replaceChildren();
+        if (!$('p-qui').hidden) z.append(seg('Vous êtes', [['demande', 'Je cherche'], ['offre', 'Je recrute']], sens(), function (v) { fp.querySelector('input[value=' + v + ']').checked = true; adapter(); $('p-coller').hidden = true; mettre(); }));
+        z.append(el('h2', o ? 'Qui cherchez-vous ?' : 'Que cherchez-vous ?'), seg('Stage ou emploi', [['stage', o ? 'Un stagiaire' : 'Un stage'], ['emploi', o ? 'Un salarié' : 'Un emploi']], em ? 'emploi' : 'stage', function (v) { em = v === 'emploi'; fp.querySelector('input[name=type][value=' + v + ']').checked = true; mettre(); }));
+        var ch = el('div', null, 'choix-m'), i = el('input'), li = el('label', 'Métier'), v = el('input'), lv = el('label', 'Ville'), et = el('p', '', 'st-msg'); et.setAttribute('role', 'status');
+        i.id = li.htmlFor = 'r-metier'; i.setAttribute('list', 'metiers'); i.maxLength = 60; i.autocomplete = 'off'; i.placeholder = 'Ou écrivez-le : credit manager…'; i.value = me; v.id = lv.htmlFor = 'r-ville'; v.setAttribute('list', 'villes'); v.maxLength = 50; v.autocomplete = 'off'; v.placeholder = 'Exemple : Casablanca'; v.value = vi;
+        var marquer = function () { ch.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(norme(b.textContent) === norme(me))); }); };
+        ['Comptabilité', 'Audit', 'Finance', 'Contrôle de gestion', 'Fiscalité', 'Paie et social'].forEach(function (m) { var b = el('button', m); b.type = 'button'; b.onclick = function () { me = i.value = m; marquer(); et.textContent = ''; if (!vi) v.focus(); }; ch.append(b); }); marquer();
+        i.oninput = function () { me = i.value; marquer(); }; v.oninput = function () { vi = v.value; };
+        var c = el('label', null, 'st-case'), cb = el('input'); cb.type = 'checkbox'; cb.id = 'r-ok'; cb.checked = ok; cb.onchange = function () { ok = cb.checked; }; c.append(cb, el('span', 'Prévenez-moi par e-mail quand ' + (o ? 'un profil' : 'une offre') + ' correspond. Tafir garde pour cela mon nom, mon e-mail, ce métier et cette ville. Un e-mail par jour au plus, et je peux arrêter quand je veux.'));
+        var partir = function (e) {
+          if (me.trim().length < 2 || vi.trim().length < 2) { e.preventDefault(); e.stopImmediatePropagation(); (me.trim().length < 2 ? i : v).focus(); return dire(et, me.trim().length < 2 ? 'Choisissez un métier.' : 'Indiquez une ville.', true); }
+          var m = me.trim(), bas = m.charAt(0).toLowerCase() + m.slice(1), poste = M.connu(m) && M.connu(m).t !== M.connu(m).f || !M.connu(m); $('p-metier').value = m; $('p-ville').value = vi.trim();
+          if (!$('p-titre').value) $('p-titre').value = (o ? em ? poste ? m : 'Poste en ' + bas : poste ? 'Stagiaire ' + bas : 'Stagiaire en ' + bas : (em ? 'Cherche un poste' : 'Cherche un stage') + (poste ? ' : ' : ' en ') + bas).slice(0, 90);
+          if (em) { if (!$('p-contrat').value) $('p-contrat').value = 'Contrat à convenir'; } else if (!$('p-duree-s').value) $('p-duree-s').value = 'Durée à convenir';
+          garder(); try { var b = JSON.parse(localStorage.getItem(CLE)); b.rapide = { alerte: ok, sens: sens(), metier: M.famille(m), ville: vi.trim() }; localStorage.setItem(CLE, JSON.stringify(b)); } catch (x) {} etape('inscription-rapide');
+        };
+        var p = T.porte('Créez votre compte en un clic', 'Vous finissez votre ' + (o ? 'offre' : 'recherche') + ' juste après, déjà à moitié remplie.', ici0); p.querySelectorAll('button,a').forEach(function (b) { b.addEventListener('click', partir, true); });
+        var autres = el('p', null, 'autres'), lien = function (t, f) { var b = el('button', t, 'texte-b'); b.type = 'button'; b.onclick = f; autres.append(b); };
+        if (o) lien('J\'ai déjà le texte de mon offre', function () { formulaire(true); $('p-coller').open = true; $('p-texte').focus(); }); lien('Écrire l\'annonce d\'abord', function () { if (me) $('p-metier').value = me; if (vi) $('p-ville').value = vi; formulaire(true); apercu(); $('p-titre').focus(); });
+        z.append(li, ch, i, lv, v, c, et, p, autres);
+      };
+      formulaire(false); mettre();
+    };
+    var finir = async function (s) { // retour du départ rapide, compte ouvert
+      var q = repris.rapide, ent = q.sens === 'offre', p = $('p-compte'), txt = 'Votre compte est ouvert.'; $('p-brouillon').hidden = true;
+      if (q.alerte) { var r = await api({ action: 'inscrire', sens: ent ? 'entreprise' : 'candidat', nom: (T.nom(s.u) || s.u.email.split('@')[0]).slice(0, 80), metier: q.metier, ville: q.ville, accord: true, infos: false }); txt += r.erreur ? ' Les alertes n\'ont pas pu être activées : réessayez depuis « Mon compte ».' : ' Vos alertes sont actives.'; if (!r.erreur) etape('stage-alerte-active'); }
+      try { var b = JSON.parse(localStorage.getItem(CLE)); delete b.rapide; localStorage.setItem(CLE, JSON.stringify(b)); } catch (x) {}
+      p.replaceChildren(el('p', txt + (ent ? ' Il reste le nom de votre structure et les missions pour publier votre offre.' : ' Il reste deux phrases sur vous pour publier votre recherche.'))); p.hidden = false; repris.rapide = null;
+    };
+    T.session().catch(function () { return null; }).then(function (s) { connecter(s); if (s && repris && repris.rapide) return finir(s); if (!s && $('p-rapide') && !(repris && ($('p-desc').value || repris.pret)) && !new URLSearchParams(location.search).get('cv') && !$('p-titre').value.trim() || !s && repris && repris.rapide) rapide(); });
+    // Phrases à cliquer pour décrire l'offre ou se présenter.
+    var idees = function () {
+      var z = $('p-idees'), o = sens() === 'offre', f = M.famille($('p-metier').value || ''), cle = o + f; if (!z || z.dataset.cle === cle) return; z.dataset.cle = cle; z.replaceChildren();
+      (o ? M.MISSIONS[f] || M.MISSIONS['Autre métier'] : ['Je cherche à mettre en pratique ma formation.', 'Je suis disponible tout de suite.', 'Je suis à l\'aise avec Excel.', 'J\'ai déjà fait un stage dans ce métier.', 'Je peux me déplacer dans la région.']).forEach(function (t) { var b = el('button', t); b.type = 'button'; b.onclick = function () { var d = $('p-desc'); d.value = (d.value.trim() ? d.value.trim() + (o ? '\n' : ' ') : '') + t + (o ? '.' : ''); b.remove(); d.dispatchEvent(new Event('input', { bubbles: true })); }; z.append(b); });
+    };
+    fp.addEventListener('change', idees); setTimeout(idees, 0);
     var signaler = function (i, m) { var x = $(i), p = el('p', m, 'err'); x.classList.add('manque'); x.setAttribute('aria-invalid', 'true'); p.id = 'e-' + i; x.setAttribute('aria-describedby', p.id); (i === 'p-ok' ? x.closest('label') : x).after(p); };
     var verifier = function () {
       fp.querySelectorAll('.err').forEach(function (x) { x.remove(); }); fp.querySelectorAll('.manque').forEach(function (x) { x.classList.remove('manque'); x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
@@ -348,7 +389,7 @@
         var pb = el('div', null, 'bloc'), pz = el('div', null, 'st-partage'); pz.dataset.url = location.origin + '/carriere/a/' + a.slug; pz.dataset.titre = (offre ? 'Offre : ' : 'Recherche : ') + a.titre + ', ' + a.ville; partage(pz);
         pb.append(el('h2', 'Partagez-la pour avoir plus de réponses'), carteImage(a.slug, a.titre), pz); c.append(pb);
       } else c.append(ecrire(a));
-      var pont = el('div', null, 'bloc pont'), pl = el('a', offre ? 'Voir Tafir pour les factures' : 'Créer ou adapter mon CV', 'b c'); pl.href = offre ? '/' : '/carriere/cv.html';
+      var pont = el('div', null, 'bloc pont'), pl = el('a', offre ? 'Voir Tafir pour les factures' : 'Créer ou adapter mon CV', 'b c'); pl.href = offre ? '/' : '/carriere/cv.html'; if (offre && window.TafirCompte && window.TafirCompte.connecte()) { pl.textContent = 'Ouvrir le logiciel avec ce compte'; pl.href = '/app.html'; pl.onclick = function (e) { e.preventDefault(); window.TafirCompte.versLogiciel(a.nom, a.ville); }; }
       pont.append(el('h2', offre ? 'Et pour vos devis et vos factures ?' : 'Votre CV est-il prêt ?'), el('p', offre ? 'L\'autre partie de Tafir sert à facturer, et votre comptable voit tout. Gratuit pour commencer.' : 'Un CV par métier, en PDF ou en Word, avec les offres qui lui correspondent.'), pl); c.append(pont);
       var gb = el('div', null, 'bloc'); gb.append(el('h2', 'Gérer l\'annonce')); c.append(gb);
       var bs = el('div', null, 'duo'), faire = function (choix, txt, cl, conf) { var b = el('button', txt, 'b ' + cl); b.type = 'button'; b.onclick = async function () { if (conf && !confirm(conf)) return; b.disabled = true; var x = await api({ action: 'modifier', jeton: jeton, choix: choix }); if (x.erreur) { b.disabled = false; return dire(z, x.erreur, true); } if (x.statut === 'supprimee') return seul('Annonce supprimée', 'Vos informations ont été effacées.'); charger(); }; bs.append(b); };

@@ -111,6 +111,10 @@
           fe.onsubmit = async function (ev) { ev.preventDefault(); be.disabled = true; var x = await serveur((await T.session()) || s, { action: 'entreprise', nom: q[0].value, ice: q[1].value, site: q[2].value }); be.disabled = false; if (x.erreur) return ze.dire(x.erreur, true); espace(); }; en.append(fe);
         } }
     }
+    // Passage vers le logiciel : mis en avant pour qui recrute, une ligne discrète pour les candidats.
+    var recrute = !r.erreur && (r.annonces.some(function (x) { return x.sens === 'offre'; }) || r.alertes.some(function (x) { return x.sens === 'entreprise'; })), of = !r.erreur && r.annonces.find(function (x) { return x.sens === 'offre'; });
+    var ouvrir = function (b) { b.disabled = true; T.versLogiciel(of ? of.nom : '', of ? of.ville : '').finally(function () { b.disabled = false; }); };
+    if (recrute) { var lg = el('section', null, 'bloc'); lg.append(el('h2', 'Vos devis et vos factures'), el('p', 'Le même compte ouvre le logiciel Tafir : devis, factures, clients, et un accès pour votre comptable. Rien à recréer.', 'st-aide'), bt('Ouvrir le logiciel', 'c', ouvrir)); c.append(lg); }
     // Mes CV : ceux de cet appareil et ceux enregistrés dans le compte.
     var cv = el('section', null, 'bloc'), lc = []; c.append(cv); try { var v = JSON.parse(localStorage.getItem('tafir_cv') || 'null'); lc = Array.isArray(v) ? v : []; } catch (e) {}
     var rc = await serveur(s, { action: 'cv_liste' }), dist = Array.isArray(rc.cv) ? rc.cv : [], tous = dist.map(function (x) { return { id: x.id, t: x.nom, d: true }; }); lc.forEach(function (x) { if (x && !tous.some(function (y) { return y.id === x.id; })) tous.push({ id: x.id, t: x.titre || x.poste || x.metier, d: false }); });
@@ -118,7 +122,7 @@
     tous.forEach(function (x) { var l = lien('', '/carriere/cv.html#' + x.id, 'ma-ligne'), g = el('span'); g.append(el('b', x.t || 'CV')); l.append(g, el('em', x.d ? 'Dans mon compte' : 'Sur cet appareil', x.d ? 'st-publiee' : '')); cv.append(l); });
     cv.append(lien(tous.length ? 'Créer un autre CV' : 'Créer un CV', '/carriere/cv.html', 'b c'));
     var f = el('section', null, 'bloc'); f.append(el('h2', 'Mon compte')); var d = el('div', null, 'duo');
-    d.append(bt('Me déconnecter', 'c', async function (b) { b.disabled = true; await T.sortir(); location.replace('/carriere'); }));
+    if (!recrute) d.append(bt('Ouvrir le logiciel de factures', 'c', ouvrir)); d.append(bt('Me déconnecter', 'c', async function (b) { b.disabled = true; await T.sortir(); location.replace('/carriere'); }));
     if (!r.erreur && (r.annonces.length || r.alertes.length || dist.length)) d.append(bt('Effacer mes annonces, alertes et CV', 'r', async function (b) { if (!confirm('Effacer toutes vos annonces, les messages reçus, vos alertes et les CV enregistrés dans votre compte ? C\'est définitif.')) return; b.disabled = true; var x = await serveur((await T.session()) || s, { action: 'compte_effacer' }); if (x.erreur) { b.disabled = false; return p.dire(x.erreur, true); } espace(); }));
     var sup = el('p', null, 'st-aide'); sup.append('Pour supprimer le compte lui-même, écrivez à ', lien('contact@tafir.fr', 'mailto:contact@tafir.fr?subject=Supprimer%20mon%20compte'), ' depuis cette adresse. Le compte sert aussi aux factures, si vous les utilisez.'); f.append(d, p, sup); c.append(f);
   }

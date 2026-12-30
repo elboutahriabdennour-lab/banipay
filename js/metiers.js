@@ -37,7 +37,25 @@ GUIDES.Finance = [GUIDES['Trésorerie'][0], GUIDES.Audit[0], ['Tableau d\'amorti
   // Villes voisines et métiers voisins : mêmes règles que dans la base (SQL 079).
   var ZONES = [['casablanca', 'mohammedia', 'berrechid'], ['rabat', 'sale', 'temara', 'kenitra'], ['fes', 'meknes'], ['tanger', 'tetouan']];
   function zone(v) { var n = norme(v), z = ZONES.find(function (x) { return x.indexOf(n) >= 0; }); return z ? z[0] : n; }
+  // Phrases proposées pour écrire une annonce plus vite : la personne garde ce qui est vrai.
+  var MISSIONS = {
+    'Comptabilité': ['Saisie des factures d\'achat et de vente', 'Rapprochements bancaires mensuels', 'Préparation des déclarations de TVA', 'Lettrage des comptes clients et fournisseurs', 'Participation aux travaux de clôture annuelle', 'Classement et contrôle des pièces comptables'],
+    'Audit': ['Revue des cycles achats, ventes et trésorerie', 'Tests de détail et contrôle des pièces', 'Participation aux inventaires physiques', 'Demandes de confirmation aux tiers', 'Rédaction des feuilles de travail', 'Évaluation des procédures de contrôle interne'],
+    'Finance': ['Analyse du bilan et du compte de résultat', 'Calcul et suivi des ratios financiers', 'Construction de modèles de prévision sur Excel', 'Préparation de présentations pour la direction', 'Suivi des besoins de financement'],
+    'Contrôle de gestion': ['Préparation et suivi du budget annuel', 'Analyse des écarts entre budget et réalisé', 'Mise à jour des tableaux de bord mensuels', 'Calcul des coûts de revient', 'Suivi des indicateurs avec les responsables de service', 'Automatisation de fichiers Excel'],
+    'Fiscalité': ['Préparation des déclarations de TVA, d\'IS et d\'IR', 'Suivi du calendrier fiscal des clients', 'Recherche dans le Code général des impôts', 'Préparation des réponses à l\'administration', 'Veille sur la loi de finances'],
+    'Paie et social': ['Collecte et contrôle des variables de paie', 'Établissement des bulletins de paie', 'Déclarations à la CNSS', 'Suivi des entrées, sorties et absences', 'Préparation des soldes de tout compte'],
+    'Trésorerie': ['Suivi quotidien des soldes bancaires', 'Prévisions de trésorerie à 13 semaines', 'Préparation des virements fournisseurs', 'Relance des factures clients', 'Rapprochements bancaires'],
+    'Droit des affaires': ['Rédaction de statuts et de procès-verbaux', 'Relecture de contrats commerciaux', 'Suivi des formalités au registre du commerce', 'Recherches juridiques', 'Tenue des registres de la société'],
+    'Assistanat de gestion': ['Création des devis et des factures', 'Suivi des paiements et relances clients', 'Classement des pièces pour le comptable', 'Gestion des agendas et du courrier', 'Suivi des commandes et des fournisseurs'],
+    'Banque et assurance': ['Accueil et conseil des clients', 'Ouverture et suivi des comptes', 'Montage de dossiers de crédit', 'Suivi des contrats et des sinistres', 'Contrôle des pièces et de la conformité'],
+    'Ressources humaines': ['Rédaction et diffusion des offres d\'emploi', 'Tri des candidatures et premiers entretiens', 'Préparation des contrats de travail', 'Suivi des congés et des absences', 'Organisation des formations'],
+    'Achats et logistique': ['Demandes de prix et comparaison des offres', 'Passation et suivi des commandes', 'Suivi des stocks et inventaires', 'Relation avec les fournisseurs et les transporteurs', 'Contrôle des factures fournisseurs'],
+    'Informatique de gestion': ['Recueil des besoins des utilisateurs', 'Paramétrage et tests du logiciel', 'Formation et assistance des utilisateurs', 'Création de rapports et de tableaux de bord', 'Contrôle de la qualité des données'],
+    'Autre métier': ['Suivi des dossiers au quotidien', 'Relation avec les clients et les partenaires', 'Préparation de documents et de rapports', 'Travail en équipe sur des projets']
+  };
   var M = {
+    MISSIONS: MISSIONS,
     zone: zone, voisines: function (v) { var n = norme(v); return ZONES.some(function (x) { return x.indexOf(n) >= 0; }); },
     POSTES: POSTES, GUIDES: GUIDES, FAMILLES: Object.keys(POSTES), norme: norme, connu: connu,
     famille: function (t) { var c = connu(t), n = norme(t); if (c) return c.f; for (var i = 0; i < MOTS.length; i++) if (MOTS[i][1].test(n)) return MOTS[i][0]; return 'Autre métier'; },

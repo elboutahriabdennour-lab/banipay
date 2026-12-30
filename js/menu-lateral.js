@@ -127,6 +127,7 @@ if (document.readyState !== 'loading') _injecterBoutonsMenu();
 // Vers Tafir Emploi : le nom, la ville et l'e-mail déjà connus remplissent le formulaire d'offre.
 // Passage par le navigateur de la personne, une seule fois, sans rien mettre dans l'adresse de la page.
 window.ouvrirRecrutement = function () {
+  if (window.tafirPassage) window.tafirPassage('carriere');
   var p = (typeof STATE !== 'undefined' && STATE.profil) || {}, u = (typeof sb !== 'undefined' && sb.user) || {}, m = u.user_metadata || {}, cabinet = document.querySelector('#screen-comptable.active, #screen-comptable-profil.active');
   try { localStorage.setItem('tafir_vers_emploi', JSON.stringify({ nom: (cabinet ? m.cabinet : p.raison || p.nom) || '', ville: cabinet ? '' : p.ville || '', email: u.email || '', quand: Date.now() })); } catch (e) {}
   window.open('/carriere/publier.html?type=offre', '_blank', 'noopener');

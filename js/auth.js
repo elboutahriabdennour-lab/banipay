@@ -384,6 +384,9 @@ async function _continuerApresAuthentification(email, errEl, remember, silencieu
       localStorage.removeItem('bp_saved_email');
       localStorage.removeItem('bp_remember_v2');
     }
+    // Compte créé dans la partie carrière et qui ouvre le logiciel pour la première fois : on demande « entreprise ou cabinet »,
+    // au lieu de le classer entreprise sans rien dire.
+    if (sb.user && typeof compteGoogleANouveau === 'function' && !(sb.user.user_metadata || {}).role && await compteGoogleANouveau(sb.user, sb.token)) await demanderTypeCompte(sb.user, sb.token);
     // Détecter le rôle depuis les metadata (défini à l'inscription)
     const metaRole = sb.user?.user_metadata?.role;
     let role = 'entreprise';
@@ -413,6 +416,7 @@ async function _continuerApresAuthentification(email, errEl, remember, silencieu
     }
 
     CPT.role = role;
+    noterPremiereOuverture();
 
     if (role === 'comptable') {
       await _essai(loadComptableApp, 'loadComptableApp');
@@ -648,6 +652,15 @@ async function apresConnexionVerifierTelephone() {
 // IDENTITÉ PUBLIQUE — ANNUAIRE, NOM/CABINET PARTOUT
 // ============================================================
 
+// Note sur le compte, une seule fois, la date de première ouverture du logiciel (pour savoir par où les personnes arrivent).
+async function noterPremiereOuverture() {
+  try {
+    const u = sb.user, cle = 'tafir_marque_logiciel_le'; if (!u || (u.user_metadata || {}).logiciel_le || localStorage.getItem(cle) === u.id) return;
+    const r = await fetch(SUPABASE_URL + '/auth/v1/user', { method: 'PUT', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { logiciel_le: new Date().toISOString() } }) });
+    if (r.ok) localStorage.setItem(cle, u.id);
+  } catch (e) {}
+}
+
 // Crée ou met à jour la fiche publique du comptable (nom/cabinet) à partir
 // des métadonnées d'inscription. Idempotent — appelé à chaque connexion.
 async function synchroniserProfilComptable() {
@@ -687,7 +700,9 @@ async function assurerProfilEntrepriseMinimal() {
   const user = sb.user;
   if (!user) return;
   const meta = user.user_metadata || {};
-  const raisonPlaceholder = meta.nom || (user.email || '').split('@')[0];
+  const choisie = window._societeChoisie || {};
+  const raisonPlaceholder = choisie.nom || (typeof meta.nom === 'string' && meta.nom) || (user.email || '').split('@')[0];
+  const fiche = Object.assign({ raison: raisonPlaceholder }, choisie.ville ? { ville: choisie.ville } : {});
   // FIX annuaire : on n'utilise plus sb.upsert (échec silencieux observé :
   // 5 comptes confirmés sur 8 n'avaient aucun nom de profil). Requêtes directes,
   // avec vérification de la réponse du serveur.
@@ -701,11 +716,12 @@ async function assurerProfilEntrepriseMinimal() {
       return;
     }
     const rEcr = rows.length
-      ? await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id=eq.' + user.id, { method: 'PATCH', headers: h, body: JSON.stringify({ raison: raisonPlaceholder }) })
-      : await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise', { method: 'POST', headers: h, body: JSON.stringify({ id: user.id, raison: raisonPlaceholder }) });
+      ? await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id=eq.' + user.id, { method: 'PATCH', headers: h, body: JSON.stringify(fiche) })
+      : await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise', { method: 'POST', headers: h, body: JSON.stringify(Object.assign({ id: user.id }, fiche)) });
     if (rEcr.ok) {
       STATE.profil = STATE.profil || {};
       STATE.profil.raison = raisonPlaceholder;
+      if (choisie.ville) STATE.profil.ville = choisie.ville;
     } else {
       const detail = await rEcr.text().catch(function() { return ''; });
       console.warn('assurerProfilEntrepriseMinimal:', rEcr.status, detail);
