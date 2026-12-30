@@ -152,7 +152,7 @@ function renderFactureList() {
       <div class="card-ico" style="background:${bgs[f.statut]||'#EAE4DA'}">${icons[f.statut]||'📄'}</div>
       <div class="card-body">
         <div class="card-name">${escapeHTML(f.client)}</div>
-        <div class="card-ref">${escapeHTML(f.ref)} · ${f.date_emission||''}</div>
+        <div class="card-ref">${escapeHTML(f.ref)}<br>${dateCourte(f.date_emission)}</div>
         ${recu > 0 && f.statut !== 'payee' ? `<div style="margin-top:4px;height:3px;background:#DDE3DA;border-radius:2px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#6E8F4E;border-radius:2px"></div></div>` : ''}
         ${(function() {
           const n = (STATE._compteursNotesFactures || {})[f.id];
@@ -1002,6 +1002,7 @@ function ouvrirAcomptes(id) {
 
 async function renderHistoriquePaiements(factureId) {
   const f = STATE.factures.find(x => x.id === factureId);
+  var ajout = el('hp-ajouter'); if (ajout) ajout.style.display = f ? '' : 'none';
   if (!f) return;
   setEl('hp-facture-info', escapeHTML(f.ref) + ' — ' + escapeHTML(f.client) + ' — ' + fmt(f.ttc) + ' MAD');
   const liste = el('hp-liste');

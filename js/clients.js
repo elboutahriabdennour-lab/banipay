@@ -177,7 +177,7 @@ function renderClients() {
       </div>
       <div class="card-end">
         <div style="font-size:12px;color:#6E8F4E;font-weight:600">${fmtInt(caTotal)} MAD</div>
-        <div style="font-size:12px;color:#66746D">${STATE.factures.filter(f=>f.client===c.nom).length} fact.</div>
+        <div style="font-size:12px;color:#66746D">${(n=>n+(n>1?' factures':' facture'))(STATE.factures.filter(f=>f.client===c.nom).length)}</div>
       </div>
     </div>`;
   }).join('');
@@ -285,10 +285,11 @@ function openDetailClient(id) {
   const nbFact = STATE.factures.filter(f=>f.client===c.nom).length;
   const fields = [
     ['📞 Téléphone',c.tel],['✉️ Email',c.email],['📍 Adresse',c.adresse],
-    ['🆔 ICE',c.ice],['📄 IF',c.identifiant_fiscal],
+    ['ICE',c.ice],['IF',c.identifiant_fiscal],
     ['💳 Conditions',c.conditions_paiement],['🏦 Limite crédit',c.limite_credit?fmtInt(c.limite_credit)+' MAD':null],
     ['📝 Notes',c.notes],
   ].filter(([,v])=>v);
+  if (typeof clientActions === 'function') clientActions(c);
   const infosEl = el('dc-infos');
   if (infosEl) infosEl.innerHTML =
     `<div class="p-card-title">Informations</div>` +
@@ -302,7 +303,7 @@ function openDetailClient(id) {
     factEl.innerHTML = cFact.map(f=>`
       <div class="card" onclick="openDetail(${f.id})" style="margin-bottom:8px">
         <div class="card-ico" style="background:#E7F2EC">📄</div>
-        <div class="card-body"><div class="card-name">${escapeHTML(f.ref)}</div><div class="card-ref">${f.date_emission||''}</div></div>
+        <div class="card-body"><div class="card-name">${escapeHTML(f.ref)}</div><div class="card-ref">${dateCourte(f.date_emission)}</div></div>
         <div class="card-end"><div class="card-amt">${fmt(f.ttc)} MAD</div><div class="badge b-${f.statut}">${badgeF(f.statut)}</div></div>
       </div>`).join('') || '<div style="color:#66746D;font-size:13px;padding:8px 0">Aucune facture</div>';
   }
@@ -312,7 +313,7 @@ function openDetailClient(id) {
     devisEl.innerHTML = cDevis.map(d => `
       <div class="card" onclick="openDetailDevis(${d.id})" style="margin-bottom:8px">
         <div class="card-ico" style="background:#F7EFDC">📝</div>
-        <div class="card-body"><div class="card-name">${escapeHTML(d.ref)}</div><div class="card-ref">${d.date_emission||''}</div></div>
+        <div class="card-body"><div class="card-name">${escapeHTML(d.ref)}</div><div class="card-ref">${dateCourte(d.date_emission)}</div></div>
         <div class="card-end"><div class="card-amt">${fmt(d.ttc)} MAD</div><div class="badge b-${d.statut}">${badgeDV(d.statut)}</div></div>
       </div>`).join('') || '<div style="color:#66746D;font-size:13px;padding:8px 0">Aucun devis</div>';
   }
@@ -325,7 +326,7 @@ function openDetailClient(id) {
       return `
       <div class="card" style="margin-bottom:8px">
         <div class="card-ico" style="background:#EEF3E4">💰</div>
-        <div class="card-body"><div class="card-name">${escapeHTML(facLiee ? facLiee.ref : 'Facture #' + p.facture_id)}</div><div class="card-ref">${p.date || ''} · ${p.mode || ''}</div></div>
+        <div class="card-body"><div class="card-name">${escapeHTML(facLiee ? facLiee.ref : 'Facture #' + p.facture_id)}</div><div class="card-ref">${[dateCourte(p.date), p.mode].filter(Boolean).join(', ')}</div></div>
         <div class="card-end"><div class="card-amt" style="color:#6E8F4E">${fmt(p.montant||0)} MAD</div></div>
       </div>`;
     }).join('') || '<div style="color:#66746D;font-size:13px;padding:8px 0">Aucun paiement enregistré</div>';

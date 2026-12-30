@@ -321,6 +321,6 @@
 
   // ── Branchement au menu ───────────────────────────────────────────────────
   if (typeof enregistrerModule === 'function') {
-    enregistrerModule({ id: 'connexions', groupe: 'Gestion', libelle: 'Connexions', icone: 'link', ecran: 'connexions' });
+    enregistrerModule({ id: 'connexions', groupe: 'Bientôt disponible', libelle: 'Connexions', icone: 'link', ecran: 'connexions' });
   }
 })();

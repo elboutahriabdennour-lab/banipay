@@ -12,20 +12,19 @@ function _toucheMenuLateral(e) { if (e.key === 'Escape') fermerMenuLateral(); }
 //   enregistrerModule({ id:'stock', groupe:'Gestion', libelle:'Stock', icone:'package', ecran:'stock' });
 // Options : ecran (nom de l'écran) OU action (fonction) ; visible (fonction → true/false) ; complet:true (mode complet seulement).
 var TAFIR_MODULES = [
-  { id: 'mes-factures', groupe: 'Facturation', libelle: 'Factures', icone: 'receipt', ecran: 'mes-factures' },
-  { id: 'devis-list', groupe: 'Facturation', libelle: 'Devis', icone: 'file-pen', ecran: 'devis-list' },
-  { id: 'avoir-list', groupe: 'Facturation', libelle: 'Avoirs', icone: 'undo-2', ecran: 'avoir-list' },
-  { id: 'brouillons', groupe: 'Facturation', libelle: 'Brouillons', icone: 'file-stack', ecran: 'brouillons' },
-  { id: 'paiements', groupe: 'Facturation', libelle: 'Paiements', icone: 'banknote', ecran: 'historique-paiements' },
-  { id: 'clients', groupe: 'Gestion', libelle: 'Clients', icone: 'users', ecran: 'clients' },
-  { id: 'produits', groupe: 'Gestion', libelle: 'Produits', icone: 'package', ecran: 'produits' },
-  { id: 'creances', groupe: 'Facturation', libelle: 'Créances clients', icone: 'banknote', ecran: 'creances' },
+  { id: 'mes-factures', groupe: 'Au quotidien', libelle: 'Factures', icone: 'receipt', ecran: 'mes-factures' },
+  { id: 'devis-list', groupe: 'Au quotidien', libelle: 'Devis', icone: 'file-pen', ecran: 'devis-list' },
+  { id: 'clients', groupe: 'Au quotidien', libelle: 'Clients', icone: 'users', ecran: 'clients' },
+  { id: 'creances', groupe: 'Être payé', libelle: 'À encaisser', icone: 'calculator', ecran: 'creances' },
+  { id: 'paiements', groupe: 'Être payé', libelle: 'Paiements reçus', icone: 'banknote', ecran: 'historique-paiements' },
+  { id: 'avoir-list', groupe: 'Documents', libelle: 'Avoirs', icone: 'undo-2', ecran: 'avoir-list' },
+  { id: 'brouillons', groupe: 'Documents', libelle: 'Brouillons', icone: 'file-stack', ecran: 'brouillons' },
+  { id: 'produits', groupe: 'Documents', libelle: 'Produits', icone: 'package', ecran: 'produits' },
   { id: 'caisse', groupe: 'Bientôt disponible', libelle: 'Caisse', icone: 'banknote', ecran: 'caisse' },
   { id: 'stats', groupe: 'Bientôt disponible', libelle: 'Statistiques', icone: 'chart-column', ecran: 'stats' },
   { id: 'rapports', groupe: 'Bientôt disponible', libelle: 'Rapports', icone: 'clipboard-list', ecran: 'rapports' },
   { id: 'tva', groupe: 'Bientôt disponible', libelle: 'TVA', icone: 'calculator', ecran: 'tva' },
   { id: 'connexions', groupe: 'Bientôt disponible', libelle: 'Connexions', icone: 'link', ecran: 'connexions' },
-  { id: 'hub-ventes', groupe: 'Ventes et achats', libelle: 'Ventes', icone: 'banknote', action: function () { renderHubVentes(); goScreen('hub-ventes', null); } },
   { id: 'achats', groupe: 'Bientôt disponible', verrou: 'hub-achats', libelle: 'Achats', icone: 'shopping-cart', action: function () { loadAchats(); renderHubAchats(); goScreen('hub-achats', null); } },
   { id: 'fournisseurs', groupe: 'Bientôt disponible', verrou: 'fournisseurs', libelle: 'Fournisseurs', icone: 'users', action: function () { loadFournisseurs(); goScreen('fournisseurs', null); } },
   { id: 'releves', groupe: 'Bientôt disponible', libelle: 'Relevés bancaires', icone: 'banknote', ecran: 'releves' },
@@ -38,10 +37,11 @@ var TAFIR_MODULES = [
   { id: 'messagerie', groupe: 'Bientôt disponible', libelle: 'Messagerie', icone: 'message-circle', ecran: 'messages' },
   { id: 'annuaire', groupe: 'Bientôt disponible', libelle: 'Annuaire', icone: 'users', ecran: 'annuaire' },
   { id: 'marche', groupe: 'Bientôt disponible', libelle: 'Marché', icone: 'shopping-cart', ecran: 'marche' },
+  { id: 'profil', groupe: 'Compte', libelle: 'Mon entreprise', icone: 'house', ecran: 'profil' },
   { id: 'emploi', groupe: 'Compte', libelle: 'Recruter (stages et emplois)', icone: 'users', action: function () { ouvrirRecrutement(); } },
-  { id: 'abonnements-offres', groupe: 'Compte', libelle: 'Abonnements', icone: 'banknote', action: function () { window._retourMonForfait = 'dashboard'; goScreen('mon-forfait', null); } },
+  { id: 'abonnements-offres', groupe: 'Compte', libelle: 'Mon abonnement', icone: 'banknote', action: function () { window._retourMonForfait = 'dashboard'; goScreen('mon-forfait', null); } },
   { id: 'parametres', groupe: 'Compte', libelle: 'Paramètres', icone: 'settings', ecran: 'parametres' },
-  { id: 'support', groupe: 'Compte', libelle: 'Support', icone: 'message-circle', action: function () { window._retourSupport = 'dashboard'; goScreen('support', null); } },
+  { id: 'support', groupe: 'Compte', libelle: 'Aide', icone: 'message-circle', action: function () { window._retourSupport = 'dashboard'; goScreen('support', null); } },
   { id: 'test-creer', groupe: 'Compte', libelle: 'Créer l’entreprise de test', icone: 'package', visible: function () { return typeof _testActif === 'function' && _testActif(); }, action: function () { creerDonneesTest(); } },
   { id: 'test-suppr', groupe: 'Compte', libelle: 'Supprimer les données de test', icone: 'undo-2', visible: function () { return typeof _testActif === 'function' && _testActif(); }, action: function () { supprimerDonneesTest(); } }
 ];
@@ -71,6 +71,7 @@ function ouvrirMenuLateral(event) {
     if (!(m.groupe in index)) { index[m.groupe] = groupes.length; groupes.push([m.groupe, []]); }
     groupes[index[m.groupe]][1].push(m);
   });
+  groupes.sort(function (a, b) { return (a[0] === 'Bientôt disponible') - (b[0] === 'Bientôt disponible'); });
   var h = '';
   groupes.forEach(function (g) {
     var plus = g[0] === 'Bientôt disponible'; if (plus) h += '<details class="ml-plus"><summary>Bientôt disponible (' + g[1].length + ')</summary>'; h += '<div class="ml-titre"></div>';

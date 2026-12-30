@@ -37,8 +37,7 @@ function renderDevisList() {
       <div class="card-ico" style="background:${bgs[d.statut]||'#EAE4DA'}">${icons[d.statut]||'📝'}</div>
       <div class="card-body">
         <div class="card-name">${escapeHTML(d.client)}</div>
-        <div class="card-ref">${escapeHTML(d.ref)} · ${d.date_emission||''} · ${d.validite||30}j</div>
-        ${d.statut==='accepte'?'<div style="display:inline-block;background:#EEF3E4;color:#6E8F4E;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:600;margin-top:2px">✅ Accepté</div>':d.statut==='refuse'?'<div style="display:inline-block;background:#F5E4E1;color:#8E2E24;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:600;margin-top:2px">❌ Refusé</div>':''}
+        <div class="card-ref">${escapeHTML(d.ref)}<br>${dateCourte(d.date_emission)}</div>
       </div>
       <div class="card-end">
         <div class="card-amt">${fmt(d.ttc)} ${d.devise||'MAD'}</div>

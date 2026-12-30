@@ -34,7 +34,7 @@ function renderAccueilRecents() {
     var reste = Math.max(0, Number(f.ttc || 0) - Number(f.montant_recu || 0));
     return '<div class="rec-row" onclick="openDetail(' + valeurPourOnclick(f.id) + ')">' +
       '<div class="rec-main"><div class="rec-name">' + escapeHTML(f.client || '—') + '</div>' +
-      '<div class="rec-ref">' + escapeHTML(f.ref || '') + ' · ' + escapeHTML(f.date_emission || '') + '</div></div>' +
+      '<div class="rec-ref">' + escapeHTML(f.ref || '') + ', ' + dateCourte(f.date_emission) + '</div></div>' +
       '<div class="rec-end"><div class="rec-amt">' + fmt(f.ttc || 0) + ' ' + escapeHTML(f.devise || 'MAD') + '</div>' +
       '<span class="pill pill-' + escapeHTML(f.statut || '') + '">' + _statutLibelle(f.statut) + '</span></div></div>';
   }).join('');
@@ -54,7 +54,7 @@ function renderAccueilBonjour() {
   function brancher() {
     if (typeof renderDashboard !== 'function' || renderDashboard._refonte) return;
     var orig = renderDashboard;
-    window.renderDashboard = function () { var r = orig.apply(this, arguments); try { renderAccueilBonjour(); renderAccueilRecents(); } catch (e) { console.warn('refonte:', e); } return r; };
+    window.renderDashboard = function () { var r = orig.apply(this, arguments); try { renderAccueilBonjour(); renderAccueilRecents(); accueilAFaire(); accueilGraphique(); } catch (e) { console.warn('refonte:', e); } return r; };
     window.renderDashboard._refonte = true;
   }
   window.addEventListener('load', brancher);

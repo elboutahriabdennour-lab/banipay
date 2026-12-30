@@ -33,7 +33,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 <link rel="stylesheet" href="css/fonts.css?v=1">
 <link rel="stylesheet" href="css/style.css?v=20261230x">
 <link rel="stylesheet" href="css/icones.css?v=1">
-<link rel="stylesheet" href="css/refonte.css?v=20261230y">
+<link rel="stylesheet" href="css/refonte.css?v=20261231b">
 <style>
 #screen-comptable.active{display:flex!important;flex-direction:column}
 </style>
@@ -74,6 +74,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <button class="btn-primary" onclick="goScreen('nouvelle',null)">➕ Nouvelle facture</button>
     <button class="btn-secondary" onclick="goScreen('nouveau-devis',null)">📝 Devis</button>
   </div>
+  <div id="accueil-afaire"></div>
+  <div id="accueil-graphique"></div>
   <div class="dash-sec"><div class="dash-sec-t">Factures récentes</div><div class="dash-sec-a" onclick="goScreen('mes-factures',null)">Tout voir</div></div>
   <div id="accueil-recents"></div>
 
@@ -166,16 +168,13 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <span style="font-size:12px;font-weight:600;color:#8E2E24">🛒 Achats en attente</span>
     <span id="dashboard-achats-montant" style="font-size:15px;font-weight:800;color:#8E2E24">0 MAD</span>
   </div>
-  <div class="outil-liste" style="padding:12px 20px 10px"><input class="f-inp" id="facture-recherche" placeholder="🔍 Rechercher par référence ou client..." oninput="renderFactureList()"></div>
-  <div class="outil-liste" style="padding:0 20px 8px">
-    <select id="facture-tri" class="f-inp" onchange="renderFactureList()" style="font-size:12px">
+  <div class="outil-liste outils-l"><input class="f-inp" id="facture-recherche" placeholder="🔍 Rechercher par référence ou client..." oninput="renderFactureList()"><select aria-label="Trier" title="Trier" id="facture-tri" class="f-inp tri-c" onchange="renderFactureList()">
       <option value="defaut">Trier par... (plus récentes d'abord)</option>
       <option value="date-asc">📅 Date — plus ancienne d'abord</option>
       <option value="montant-desc">💰 Montant — du plus grand au plus petit</option>
       <option value="montant-asc">💰 Montant — du plus petit au plus grand</option>
       <option value="client-asc">🔤 Client — A à Z</option>
-    </select>
-  </div>
+    </select></div>
   <div class="filter-tabs outil-liste">
     <button class="ftab active" onclick="setFilter('toutes',this)">Toutes</button>
     <button class="ftab" onclick="setFilter('attente',this)">En attente</button>
@@ -234,13 +233,13 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 <script src="js/dictee-facture.js?v=1795015873"></script>
 <script src="js/export-ventes.js?v=1"></script>
 <script src="js/anti-doublons.js?v=20261230x"></script>
-<script src="js/menu-lateral.js?v=20261230x"></script>
-  <script src="js/nav.js?v=20261230x"></script>
+<script src="js/menu-lateral.js?v=20261231a"></script>
+  <script src="js/nav.js?v=20261231a"></script>
   <script src="js/marche.js?v=20261230x"></script>
   <script src="js/contrats.js?v=1789327380"></script>
-  <script src="js/factures.js?v=20261230x"></script>
-  <script src="js/devis.js?v=20261230x"></script>
-  <script src="js/clients.js?v=20261230x"></script>
+  <script src="js/factures.js?v=20261231a"></script>
+  <script src="js/devis.js?v=20261231a"></script>
+  <script src="js/clients.js?v=20261231a"></script>
   <script src="js/produits.js?v=20261230x"></script>
   <script src="js/pdf.js?v=20261230"></script>
   <script src="js/stats.js?v=20261230x"></script>
@@ -248,10 +247,10 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   <script src="js/delais-paiement.js?v=1"></script>
   <script src="js/rapports-perso.js?v=1"></script>
   <script src="js/envoi-email.js?v=1"></script>
-  <script src="js/connexions.js?v=1"></script>
+  <script src="js/connexions.js?v=20261231a"></script>
   <script src="js/code-barre.js?v=20261230x"></script>
   <script src="js/caisse.js?v=20261230x"></script>
-  <script src="js/creances.js?v=20261230x"></script>
+  <script src="js/creances.js?v=20261231a"></script>
   <script src="js/liaisons.js?v=20261230x"></script>
   <script src="js/metiers.js?v=4"></script>
   <script src="js/admin.js?v=20261230z"></script>
@@ -1115,16 +1114,13 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   </div>
   <div style="display:none" id="devis-total"></div>
   <div style="display:none" id="devis-sub"></div>
-  <div class="outil-liste" style="padding:12px 20px 10px"><input class="f-inp" id="devis-recherche" placeholder="🔍 Rechercher par référence ou client..." oninput="renderDevisList()"></div>
-  <div class="outil-liste" style="padding:0 20px 8px">
-    <select id="devis-tri" class="f-inp" onchange="renderDevisList()" style="font-size:12px">
+  <div class="outil-liste outils-l"><input class="f-inp" id="devis-recherche" placeholder="🔍 Rechercher par référence ou client..." oninput="renderDevisList()"><select aria-label="Trier" title="Trier" id="devis-tri" class="f-inp tri-c" onchange="renderDevisList()">
       <option value="defaut">Trier par... (plus récents d'abord)</option>
       <option value="date-asc">📅 Date — plus ancien d'abord</option>
       <option value="montant-desc">💰 Montant — du plus grand au plus petit</option>
       <option value="montant-asc">💰 Montant — du plus petit au plus grand</option>
       <option value="client-asc">🔤 Client — A à Z</option>
-    </select>
-  </div>
+    </select></div>
   <div class="filter-tabs outil-liste" style="padding-top:0">
     <button class="ftab active" onclick="filterDevis('tous',this)">Tous</button>
     <button class="ftab" onclick="filterDevis('envoye',this)">Envoyés</button>
@@ -1262,7 +1258,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <button class="back-btn" onclick="goScreen('dashboard',null)">←</button><div class="topbar-brand" style="flex:1;cursor:pointer" onclick="goScreen('dashboard',null)" data-brand>Ta<span>fir</span></div>
   </div>
   <div style="padding:12px 16px 40px;max-width:720px;margin:0 auto">
-    <div style="font-size:16px;font-weight:800;margin-bottom:10px">Créances clients</div>
+    
     <div id="creances-contenu"></div>
   </div>
 </div>
@@ -1294,7 +1290,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 <div class="screen" id="screen-produits">
   <div class="topbar">
     <button class="back-btn" onclick="goScreen('dashboard',null)">←</button><div class="topbar-brand" style="flex:1;cursor:pointer" onclick="goScreen('dashboard',null)" data-brand>Ta<span>fir</span></div><div class="topbar-right">
-      <span style="font-size:13px;color:rgba(255,255,255,0.8);cursor:pointer;padding:6px 12px;background:rgba(255,255,255,0.1);border-radius:20px" onclick="goScreen('nouveau-produit',null)">+ Ajouter</span>
+      <span style="font-size:13px;color:rgba(255,255,255,0.8);cursor:pointer;padding:6px 12px;background:rgba(255,255,255,0.1);border-radius:20px" onclick="goScreen('nouveau-produit',null)">+ Nouveau</span>
       
     </div>
   </div>
@@ -1302,24 +1298,11 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <span style="font-size:12px;font-weight:600;color:#55702E">📦 Valeur totale du stock</span>
     <span id="valeur-stock-montant" style="font-size:16px;font-weight:800;color:#55702E">0 MAD</span>
   </div>
-  <div class="sec-header" style="display:flex;justify-content:space-between;align-items:center">
-    <div class="sec-title">Articles (<span id="produits-count">0</span>)</div>
-    <div style="display:flex;gap:10px;align-items:center">
-      <label style="font-size:12px;font-weight:600;color:#fff;cursor:pointer;background:rgba(255,255,255,0.15);padding:5px 10px;border-radius:14px">📤 Import CSV<input type="file" accept=".csv" style="display:none" onchange="importerProduitsCSV(event)"></label>
-      <span onclick="exporterProduitsCSV()" style="font-size:12px;font-weight:600;color:#fff;cursor:pointer;background:rgba(255,255,255,0.15);padding:5px 10px;border-radius:14px">📥 Export CSV</span>
-    </div>
-  </div>
-  <div style="padding:8px 20px 0"><button onclick="telechargerTemplateProduitsCSV()" style="background:none;border:none;color:#66746D;font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit">Télécharger un modèle CSV vide</button></div>
-  <div class="outil-liste" style="padding:10px 20px 0"><div style="display:flex;gap:8px"><input class="f-inp" style="flex:1;min-width:0" id="search-produit-inp" placeholder="🔍 Nom, référence ou code-barres..." oninput="renderProduits()"><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px;font-weight:700;color:#1B5E4B" onclick="CB.scannerPourStock()">📷 Scanner<br>stock</button></div></div>
-  <div class="outil-liste" style="padding:8px 20px 0">
-    <select class="f-inp" id="produits-tri" onchange="renderProduits()">
+  <div class="outil-liste outils-l"><input class="f-inp" id="search-produit-inp" placeholder="Rechercher un produit" oninput="renderProduits()"></div>
+  <div class="outil-liste outils-l"><select class="f-inp" id="produits-tri" onchange="renderProduits()">
       <option value="defaut">🔤 Trier par nom (A à Z)</option>
       <option value="prix-desc">💰 Prix — du plus cher au moins cher</option>
-      <option value="stock-asc">📦 Stock — du plus bas au plus haut</option>
-    </select>
-  </div>
-  <div class="outil-liste" style="padding:8px 20px 0">
-    <select class="f-inp" id="filtre-categorie" onchange="renderProduits()">
+          </select><select class="f-inp" id="filtre-categorie" onchange="renderProduits()">
       <option value="tous">Toutes les catégories</option>
       <option value="produit">📦 Produit</option>
       <option value="service">⚙️ Service</option>
@@ -1327,8 +1310,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <option value="transport">🚛 Transport</option>
       <option value="materiaux">🧱 Matériaux</option>
       <option value="autre">📋 Autre</option>
-    </select>
-  </div>
+    </select></div>
+  <div class="ligne-fine"><span><b id="produits-count">0</b> au catalogue</span><label>Importer<input type="file" accept=".csv" hidden onchange="importerProduitsCSV(event)"></label><button type="button" onclick="telechargerTemplateProduitsCSV()">Modèle CSV</button><button type="button" onclick="exporterProduitsCSV()">Exporter</button></div>
   <div class="card-list" id="produits-list"></div>
   <div class="pb"></div>
 </div>
@@ -1907,12 +1890,11 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 <!-- DASHBOARD COMPTABLE -->
 <div class="screen" id="screen-historique-paiements">
   <div class="topbar">
-    <button class="back-btn" onclick="goScreen('detail',null)">←</button><div class="topbar-brand" style="flex:1;cursor:pointer" onclick="goScreen('dashboard',null)" data-brand>Ta<span>fir</span></div><div class="topbar-right"></div>
+    <button class="back-btn" onclick="goBack('dashboard')">←</button><div class="topbar-brand" style="flex:1;cursor:pointer" onclick="goScreen('dashboard',null)" data-brand>Ta<span>fir</span></div><div class="topbar-right"></div>
   </div>
-  <div class="sec-label">Historique des paiements</div>
   <div style="padding:0 20px 10px;font-size:13px;color:#5B6B64" id="hp-facture-info"></div>
-  <div class="card-list" id="hp-liste"></div>
-  <div style="padding:16px 20px">
+  <div class="card-list" id="hp-liste" style="padding-top:14px"></div>
+  <div style="padding:16px 20px" id="hp-ajouter">
     <button class="s-btn blue full" onclick="ouvrirPaiementPartiel(STATE.currentFacture?.id)">&#10133; Ajouter un paiement</button>
   </div>
   <div class="pb"></div>
@@ -1921,10 +1903,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 <!-- ===== BROUILLONS ===== -->
 <div class="screen" id="screen-brouillons">
   <div class="topbar">
-    <div class="topbar-brand" onclick="goScreen('profil',null)" style="cursor:pointer" data-brand>Ta<span>fir</span></div>
-    <div class="topbar-right">
-      <button class="back-btn" onclick="goScreen('profil',null)">&#8592;</button>
-    </div>
+    <button class="back-btn" onclick="goBack('dashboard')">&#8592;</button><div class="topbar-brand" onclick="goScreen('dashboard',null)" data-brand>Ta<span>fir</span></div><div class="topbar-right"></div>
   </div>
   <div class="sec-header">
     <div class="sec-title">Brouillons (<span id="brouillons-count">0</span>)</div>
@@ -2026,11 +2005,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 <!-- ===== PARAMETRES ===== -->
 <div class="screen" id="screen-parametres">
   <div class="topbar">
-    <div class="topbar-brand" onclick="goScreen('profil',null)" style="cursor:pointer" data-brand>Ta<span>fir</span></div>
-    <button class="topbar-save" onclick="sauvegarderParametres()">&#128190; Enregistrer</button>
-    <div class="topbar-right">
-      <button class="back-btn" onclick="goScreen('profil')">&#8592;</button>
-    </div>
+    <button class="back-btn" onclick="goScreen('profil')">&#8592;</button><div class="topbar-brand" onclick="goScreen('profil',null)" style="cursor:pointer" data-brand>Ta<span>fir</span></div>
+    <div class="topbar-right"><button class="topbar-save" onclick="sauvegarderParametres()">Enregistrer</button></div>
   </div>
   <div class="sec-label">Param&#232;tres</div>
   <div style="padding:0 20px">
@@ -2635,24 +2611,18 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="topbar-brand" style="flex:1;cursor:pointer" onclick="goScreen('dashboard',null)" data-brand>Ta<span>fir</span></div>
     <div class="topbar-right">
       
-      <button onclick="ouvrirScannerQR()" style="background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit">+ Ajouter</button>
+      <button onclick="goScreen('nouveau-client',null)">+ Nouveau</button>
     </div>
   </div>
-    <div style="padding:0 20px 12px;position:relative">
-      <input class="form-input" id="search-client-inp" placeholder="🔍 Rechercher un client (ou coller un lien/code)..." oninput="rechercherClientOuLien();document.getElementById('search-client-clear').style.display=this.value?'block':'none'" style="margin-top:12px">
-      <span id="search-client-clear" onclick="document.getElementById('search-client-inp').value='';renderClients();this.style.display='none'" style="display:none;position:absolute;right:32px;top:22px;color:#66746D;cursor:pointer;font-size:16px;padding:4px">✕</span>
-    </div>
-    <div class="outil-liste" style="padding:0 20px 10px">
-      <select id="clients-tri" class="form-input" onchange="renderClients()" style="font-size:12px">
+    <div class="outil-liste outils-l"><div style="position:relative;flex:1;min-width:0"><input class="form-input" id="search-client-inp" placeholder="Rechercher un client" oninput="rechercherClientOuLien();document.getElementById('search-client-clear').style.display=this.value?'block':'none'"><span id="search-client-clear" onclick="document.getElementById('search-client-inp').value='';renderClients();this.style.display='none'" style="display:none;position:absolute;right:10px;top:9px;color:#66746D;cursor:pointer;font-size:16px;padding:4px">✕</span></div><select aria-label="Trier" title="Trier" id="clients-tri" class="form-input tri-c" onchange="renderClients()">
         <option value="defaut">🔤 Trier par nom (A à Z)</option>
         <option value="ca-desc">💰 Trier par chiffre d'affaires (plus gros d'abord)</option>
-      </select>
-    </div>
+      </select></div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px 10px">
       <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted)">Clients (<span id="clients-count">0</span>)</div>
       <div style="display:flex;gap:10px;align-items:center">
         <span onclick="exporterClientsCSV()" style="font-size:12px;font-weight:500;color:#5B6B64;cursor:pointer">📥 Export CSV</span>
-        <div onclick="goScreen('nouveau-client',null)" style="font-size:12px;font-weight:500;color:var(--orange);cursor:pointer">+ Ajouter</div>
+        <span onclick="ouvrirScannerQR()" style="font-size:12px;font-weight:500;color:#5B6B64;cursor:pointer">Scanner un code</span>
       </div>
     </div>
     <div id="clients-list" style="padding:0 20px;display:flex;flex-direction:column;gap:8px"></div>
@@ -2707,6 +2677,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px" id="dc-meta"></div>
     </div>
     <div style="padding:16px">
+      <div class="dc-actions" id="dc-actions"></div>
       <div style="background:#fff;border-radius:12px;overflow:hidden;margin-bottom:10px;border:1px solid #EAE4DA" id="dc-infos"></div>
       <!-- Lien Tafir du client -->
       <div id="dc-lien-section" style="display:none;background:#E7F2EC;border-radius:12px;padding:12px 14px;margin-bottom:14px;border:1px solid #E8D9AE">
@@ -2723,10 +2694,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <div id="dc-devis"></div>
       <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin:16px 0 10px">Paiements reçus</div>
       <div id="dc-paiements"></div>
-      <button onclick="ouvrirMsgClient()" style="display:flex;align-items:center;gap:12px;background:#E7F2EC;border-radius:12px;padding:14px 16px;cursor:pointer;border:1px solid #E8D9AE;font-size:14px;font-weight:600;color:#1B5E4B;font-family:inherit;width:100%;margin-bottom:8px;margin-top:16px">💬 Envoyer un message</button>
-    <button onclick="goScreen('nouvelle',null);setTimeout(()=>{const el=document.getElementById('f-client');if(el)el.value=window._clientNom||'';},100)" style="display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:14px 16px;cursor:pointer;border:1px solid #EAE4DA;font-size:14px;font-weight:500;color:#1B5E4B;font-family:inherit;width:100%;text-align:left;margin-top:12px">
-        <div style="width:36px;height:36px;border-radius:10px;background:#E7F2EC;display:flex;align-items:center;justify-content:center">➕</div>Nouvelle facture pour ce client
-      </button>
+      
       <button onclick="supprimerClient(window._currentClientId)" style="display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:14px 16px;cursor:pointer;border:1px solid #EAE4DA;font-size:14px;font-weight:500;color:#B23A2E;font-family:inherit;width:100%;text-align:left;margin-top:8px">
         <div style="width:36px;height:36px;border-radius:10px;background:#F5E4E1;display:flex;align-items:center;justify-content:center">🗑️</div>Supprimer le client
       </button>
@@ -3320,12 +3288,16 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   <div class="nav-fab"><div class="fab" onclick="_ouvrirMenuNouveau()" aria-label="Nouveau"><i class="ic ic-plus"></i></div></div>
   <div class="nav-item" id="nav-devis" onclick="goScreen('devis-list',null)"><i class="ic ic-file-pen nav-ico"></i><div class="nav-lbl">Devis</div></div>
   <div class="nav-item" id="nav-clients" onclick="goScreen('clients',null)"><i class="ic ic-users nav-ico"></i><div class="nav-lbl">Clients</div></div>
-  <div class="nav-sep nav-desk">Gestion</div>
-  <div class="nav-item nav-desk" id="nav-produits" onclick="goScreen('produits',null)"><i class="ic ic-package nav-ico"></i><div class="nav-lbl">Produits</div></div>
+  <div class="nav-sep nav-desk">Être payé</div>
+  <div class="nav-item nav-desk" id="nav-creances" onclick="goScreen('creances',null)"><i class="ic ic-calculator nav-ico"></i><div class="nav-lbl">À encaisser</div></div>
+  <div class="nav-item nav-desk" id="nav-paiements" onclick="goScreen('historique-paiements',null)"><i class="ic ic-banknote nav-ico"></i><div class="nav-lbl">Paiements</div></div>
+  <div class="nav-sep nav-desk">Documents</div>
   <div class="nav-item nav-desk" id="nav-avoirs" onclick="goScreen('avoir-list',null)"><i class="ic ic-undo-2 nav-ico"></i><div class="nav-lbl">Avoirs</div></div>
   <div class="nav-item nav-desk" id="nav-brouillons" onclick="goScreen('brouillons',null)"><i class="ic ic-file-stack nav-ico"></i><div class="nav-lbl">Brouillons</div></div>
-  <div class="nav-item nav-desk" id="nav-creances" onclick="goScreen('creances',null)"><i class="ic ic-banknote nav-ico"></i><div class="nav-lbl">Créances</div></div>
-  <div class="nav-item nav-desk" id="nav-paiements" onclick="goScreen('historique-paiements',null)"><i class="ic ic-banknote nav-ico"></i><div class="nav-lbl">Paiements</div></div>
+  <div class="nav-item nav-desk" id="nav-produits" onclick="goScreen('produits',null)"><i class="ic ic-package nav-ico"></i><div class="nav-lbl">Produits</div></div>
+  <div class="nav-sep nav-desk">Plus</div>
+  <div class="nav-item nav-desk" id="nav-emploi" onclick="ouvrirRecrutement()"><i class="ic ic-users nav-ico"></i><div class="nav-lbl">Recruter</div></div>
+  <div class="nav-item nav-desk" id="nav-abonnements-offres" onclick="window._retourMonForfait='dashboard';goScreen('mon-forfait',null)"><i class="ic ic-banknote nav-ico"></i><div class="nav-lbl">Mon abonnement</div></div>
   <div class="nav-item nav-desk" id="nav-stats" onclick="goScreen('stats',null)"><i class="ic ic-chart-column nav-ico"></i><div class="nav-lbl">Statistiques</div></div>
   <div class="nav-item nav-desk" id="nav-rapports" onclick="goScreen('rapports',null)"><i class="ic ic-clipboard-list nav-ico"></i><div class="nav-lbl">Rapports</div></div>
   <div class="nav-item nav-desk" id="nav-connexions" onclick="goScreen('connexions',null)"><i class="ic ic-link nav-ico"></i><div class="nav-lbl">Connexions</div></div>
@@ -3333,8 +3305,6 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   <div class="nav-item nav-desk" id="nav-tva" onclick="goScreen('tva',null)"><i class="ic ic-calculator nav-ico"></i><div class="nav-lbl">TVA</div></div>
   <div class="nav-item nav-desk" id="nav-achats" onclick="loadAchats();renderHubAchats();goScreen('hub-achats',null)"><i class="ic ic-shopping-cart nav-ico"></i><div class="nav-lbl">Achats</div></div>
   <div class="nav-item nav-desk" id="nav-fournisseurs" onclick="loadFournisseurs();goScreen('fournisseurs',null)"><i class="ic ic-users nav-ico"></i><div class="nav-lbl">Fournisseurs</div></div>
-  <div class="nav-item nav-desk" id="nav-emploi" onclick="ouvrirRecrutement()"><i class="ic ic-users nav-ico"></i><div class="nav-lbl">Recruter</div></div>
-  <div class="nav-item nav-desk" id="nav-abonnements-offres" onclick="window._retourMonForfait='dashboard';goScreen('mon-forfait',null)"><i class="ic ic-banknote nav-ico"></i><div class="nav-lbl">Abonnements</div></div>
   <div class="nav-sep nav-desk nav-bientot" id="nav-bientot" role="button" tabindex="0" onclick="document.body.classList.toggle('bientot-ouvert')" onkeydown="if(event.key==='Enter')this.click()">Bientôt disponible</div>
   <div class="nav-item nav-desk" id="nav-releves" onclick="window._retourReleves='dashboard';loadReleves();goScreen('releves',null)"><i class="ic ic-banknote nav-ico"></i><div class="nav-lbl">Relevés</div></div>
   <div class="nav-item nav-desk" id="nav-tresorerie" onclick="goScreen('position-financiere',null)"><i class="ic ic-chart-column nav-ico"></i><div class="nav-lbl">Trésorerie</div></div>
@@ -3358,12 +3328,13 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="sheet-it" onclick="_allerCreer('nouveau-devis')"><div class="sheet-ico" style="background:var(--zellige-light)">📝</div><div><div class="sheet-n">Devis</div><div class="sheet-d">Proposer un prix avant de facturer</div></div></div>
     <div class="sheet-it" onclick="_allerCreer('nouveau-client')"><div class="sheet-ico" style="background:var(--plum-light)">👥</div><div><div class="sheet-n">Client</div><div class="sheet-d">Ajouter une fiche client</div></div></div>
     <div class="sheet-it" onclick="_allerCreer('avoir')"><div class="sheet-ico" style="background:var(--sauge-light)">↩️</div><div><div class="sheet-n">Avoir</div><div class="sheet-d">Corriger ou annuler une facture</div></div></div>
-    <div class="sheet-it" onclick="_allerCreerAchat()"><div class="sheet-ico" style="background:#F6E3E0">🛒</div><div><div class="sheet-n">Achat</div><div class="sheet-d">Enregistrer une facture fournisseur</div></div></div>
+    <div class="sheet-it" onclick="_allerCreer('nouveau-produit')"><div class="sheet-ico" style="background:var(--safran-light)">📦</div><div><div class="sheet-n">Produit ou service</div><div class="sheet-d">Le garder pour vos prochaines factures</div></div></div>
   </div>
 </div>
 <script src="js/brand.js?v=1"></script>
-<script src="js/refonte.js?v=1"></script>
-<script src="js/mode.js?v=4"></script>
+<script src="js/refonte.js?v=20261231a"></script>
+<script src="js/organisation.js?v=20261231a"></script>
+<script src="js/mode.js?v=20261231a"></script>
   <script src="js/bandeau-profil.js?v=20261225"></script>
 <script src="js/icones.js?v=1"></script>
 </body>
