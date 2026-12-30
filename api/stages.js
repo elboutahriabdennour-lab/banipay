@@ -29,6 +29,7 @@ function details(b, sens, type, mots) {
   poser('mode', MODES.indexOf(x.mode) >= 0 ? x.mode : ''); poser('remuneration', ligne(x.remuneration, 50));
   if (type === 'stage') poser('nature', M.NATURES.indexOf(x.nature) >= 0 ? x.nature : ''); else poser('contrat', M.CONTRATS.indexOf(x.contrat) >= 0 ? x.contrat : '');
   if (type === 'emploi') poser('experience', EXPERIENCES.indexOf(x.experience) >= 0 ? x.experience : '');
+  if (sens === 'demande') { poser('mobile', x.mobile === 'oui' ? 'oui' : ''); poser('ouvert', x.ouvert === 'oui' ? 'oui' : ''); }
   if (sens === 'offre') { poser('profil', O.corriger(bloc(x.profil, 900)).slice(0, 900)); poser('apropos', O.corriger(bloc(x.apropos, 500)).slice(0, 500)); const n = parseInt(x.places, 10); if (n >= 2 && n <= 50) d.places = n; }
   else poser('formation', O.corriger(ligne(x.formation, 90)).slice(0, 90));
   return d;
@@ -91,6 +92,25 @@ async function titulaire(jeton) {
   return u && u.id && emailOk(u.email) && !JETABLE.test(u.email) && (u.email_confirmed_at || u.confirmed_at) ? { email: u.email.toLowerCase() } : null;
 }
 
+// Mêmes contrôles pour publier et pour compléter. Rend { p } ou [code, message].
+async function controler(b) {
+    const sens = b.sens === 'offre' ? 'offre' : b.sens === 'demande' ? 'demande' : null, type = b.type === 'emploi' ? 'emploi' : b.type === 'stage' ? 'stage' : null;
+    const p = { sens: sens, type: type, titre: O.corriger(ligne(b.titre, 90)).slice(0, 90), nom: O.nom(ligne(b.nom, 80), sens), ville: ville(b.ville), metier: null, niveau: M.NIVEAUX.indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: dateOk(b.debut) ? b.debut : '', description: O.corriger(bloc(b.description, 1500)).slice(0, 1500), email: String(b.email || '').trim() };
+    const mots = await rpc('stage_mots_publics').catch(function () { return []; });
+    p.details = details(b, sens, type, mots);
+    const ecrit = beau(b.metier, 60), cm = corrige(mots, 'metier', ecrit), km = M.connu(ecrit);
+    if (ecrit.length >= 2) { p.metier = cm && METIERS.indexOf(cm.f) >= 0 ? cm.f : M.famille(ecrit); p.details.poste = cm ? cm.t : km ? km.t : ecrit; }
+    if (type === 'emploi' && p.details.contrat) p.duree = p.details.contrat + (M.TEMPORAIRES.indexOf(p.details.contrat) >= 0 && ligne(b.duree, 25) ? ', ' + ligne(b.duree, 25) : '');
+    if (!p.duree) return [400, type === 'stage' ? 'Choisissez la durée du stage.' : 'Choisissez le type de contrat.'];
+    if (!sens || !type || !p.metier || p.titre.length < 5 || p.nom.length < 2 || p.ville.length < 2) return [400, 'Complétez tous les champs demandés.'];
+    if (p.description.length < 30) return [400, 'Décrivez votre annonce en une ou deux phrases (30 caractères minimum).'];
+    if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
+    if (b.accord !== true) return [400, 'Cochez la case d\'accord pour publier.'];
+    if ([p.titre, p.nom, p.duree, p.description, p.details.remuneration, p.details.profil, p.details.apropos, p.details.formation, p.details.poste].concat(p.details.competences || []).some(function (t) { return t && coordonnees(t); })) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
+    if (O.suspecte([p.titre, p.description, p.details.profil, p.details.apropos].join('\n'))) return [400, 'Cette annonce parle d\'argent demandé au candidat ou d\'un gain facile. Ces annonces sont interdites sur Tafir. Retirez ce passage pour publier.'];
+    return { p: p };
+}
+
 const ACTIONS = {
   async compte(b, ip, jeton) {
     const t = await titulaire(jeton); if (!t) return [401, 'Connexion requise.'];
@@ -148,22 +168,21 @@ const ACTIONS = {
     await rpc('stage_compte_effacer', { p_secret: secret(), p_email: t.email });
     return [200, { ok: true }];
   },
+  // Compléter une annonce déjà publiée : quelques réponses à la fois, sans changer son lien.
+  async completer(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    const c = await rpc('stage_compte', { p_secret: secret(), p_email: t.email }), a = ((c || {}).annonces || []).find(function (x) { return x.jeton === b.jeton; }); if (!a) return [403, 'Cette annonce a été publiée avec un autre compte.'];
+    const n = b.champs && typeof b.champs === 'object' ? b.champs : {}, dx = Object.assign({}, a.details, n.details && typeof n.details === 'object' ? n.details : {});
+    const v = await controler({ sens: a.sens, type: a.type, titre: a.titre, nom: n.nom || a.nom, ville: a.ville, metier: (a.details || {}).poste || a.metier, niveau: n.niveau != null ? n.niveau : a.niveau, duree: n.duree || a.duree, debut: n.debut || a.debut || '', description: n.description || a.description, details: dx, email: t.email, accord: true });
+    if (Array.isArray(v)) return v;
+    const r = await rpc('stage_completer', { p_secret: secret(), p_jeton: a.jeton, p_email: t.email, p: v.p }).catch(function (e) { if (e.statut === 404) return 'ancien'; throw e; });
+    if (r === 'ancien') return [503, 'Cette fonction sera disponible dans quelques minutes.']; if (!r) return [404, 'Annonce introuvable.'];
+    if (b.fin === true && r.statut === 'publiee') await alerter(r.id); // les annonces devenues proches sont prévenues, une fois par jour au plus
+    delete r.id; return [200, { annonce: r }];
+  },
   async publier(b, ip, jeton) {
     const t = await titulaire(jeton); if (!t) return [401, CONNEXION]; b.email = t.email;
-    const sens = b.sens === 'offre' ? 'offre' : b.sens === 'demande' ? 'demande' : null, type = b.type === 'emploi' ? 'emploi' : b.type === 'stage' ? 'stage' : null;
-    const p = { sens: sens, type: type, titre: O.corriger(ligne(b.titre, 90)).slice(0, 90), nom: O.nom(ligne(b.nom, 80), sens), ville: ville(b.ville), metier: null, niveau: M.NIVEAUX.indexOf(Number(b.niveau)) >= 0 ? Number(b.niveau) : 0, duree: ligne(b.duree, 60), debut: dateOk(b.debut) ? b.debut : '', description: O.corriger(bloc(b.description, 1500)).slice(0, 1500), email: String(b.email || '').trim() };
-    const mots = await rpc('stage_mots_publics').catch(function () { return []; });
-    p.details = details(b, sens, type, mots);
-    const ecrit = beau(b.metier, 60), cm = corrige(mots, 'metier', ecrit), km = M.connu(ecrit);
-    if (ecrit.length >= 2) { p.metier = cm && METIERS.indexOf(cm.f) >= 0 ? cm.f : M.famille(ecrit); p.details.poste = cm ? cm.t : km ? km.t : ecrit; }
-    if (type === 'emploi' && p.details.contrat) p.duree = p.details.contrat + (M.TEMPORAIRES.indexOf(p.details.contrat) >= 0 && ligne(b.duree, 25) ? ', ' + ligne(b.duree, 25) : '');
-    if (!p.duree) return [400, type === 'stage' ? 'Choisissez la durée du stage.' : 'Choisissez le type de contrat.'];
-    if (!sens || !type || !p.metier || p.titre.length < 5 || p.nom.length < 2 || p.ville.length < 2) return [400, 'Complétez tous les champs demandés.'];
-    if (p.description.length < 30) return [400, 'Décrivez votre annonce en une ou deux phrases (30 caractères minimum).'];
-    if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
-    if (b.accord !== true) return [400, 'Cochez la case d\'accord pour publier.'];
-    if ([p.titre, p.nom, p.duree, p.description, p.details.remuneration, p.details.profil, p.details.apropos, p.details.formation, p.details.poste].concat(p.details.competences || []).some(function (t) { return t && coordonnees(t); })) return [400, 'Retirez les adresses e-mail, numéros de téléphone et liens : on vous contactera par le bouton de l\'annonce.'];
-    if (O.suspecte([p.titre, p.description, p.details.profil, p.details.apropos].join('\n'))) return [400, 'Cette annonce parle d\'argent demandé au candidat ou d\'un gain facile. Ces annonces sont interdites sur Tafir. Retirez ce passage pour publier.'];
+    const v = await controler(b); if (Array.isArray(v)) return v; const p = v.p, sens = p.sens;
     // Avec un compte, l'adresse est déjà vérifiée : pas d'e-mail de confirmation.
     const c = await rpc('stage_creer_compte', { p_secret: secret(), p_ip: ip, p: p }).catch(function (e) { if (e.statut === 404) return null; throw e; });
     if (c) {
@@ -181,7 +200,7 @@ const ACTIONS = {
     const r = await rpc('stage_ouvrir', { p_secret: secret(), p_jeton: String(b.jeton || '') });
     if (!r) return [404, 'Ce lien n\'est plus valable.'];
     if (r.neuf) { const l = nouveaux(r.annonce, await rpc('stage_mots_publics').catch(function () { return []; })); if (l.length) await rpc('stage_mots_noter', { p_secret: secret(), p: l }).catch(function () {}); }
-    if (r.neuf && r.annonce.statut === 'publiee' && b.email) { const of = r.annonce.sens === 'offre'; await envoyer(b.email, of ? 'Votre offre est en ligne' : 'Votre profil est en ligne', ['Bonjour,', '« ' + r.annonce.titre + ' » est en ligne pour 45 jours.', of ? 'À chaque candidature, vous recevez un e-mail avec le message et le CV. Vous retrouvez tout au même endroit, classé selon la correspondance avec votre offre.' : 'Vous recevez un e-mail quand un recruteur vous écrit, ou quand une offre correspond.', r.matchs.length ? r.matchs.length + (of ? ' profil' : ' offre') + (r.matchs.length > 1 ? 's correspondent' : ' correspond') + ' déjà.' : ''], [of ? 'Ouvrir mon offre' : 'Ouvrir mon profil', lienGerer(b.jeton)]).catch(function () {}); }
+    if (r.neuf && r.annonce.statut === 'publiee' && b.email) { const of = r.annonce.sens === 'offre'; await envoyer(b.email, of ? 'Votre offre est en ligne' : 'Votre profil est en ligne', ['Bonjour,', '« ' + r.annonce.titre + ' » est en ligne pour 45 jours.', of ? 'À chaque candidature, vous recevez un e-mail avec le message et le CV. Vous retrouvez tout au même endroit, classé selon la correspondance avec votre offre.' : 'Vous recevez un e-mail quand un recruteur vous écrit, ou quand une offre correspond.', r.matchs.length ? r.matchs.length + (of ? ' profil' : ' offre') + (r.matchs.length > 1 ? 's correspondent' : ' correspond') + ' déjà.' : '', 'Il manque des précisions ? Répondez à quelques questions dans l\'onglet « Compléter » : les rapprochements seront plus justes.'], [of ? 'Ouvrir mon offre' : 'Ouvrir mon profil', lienGerer(b.jeton)]).catch(function () {}); }
     // Une offre est en ligne tout de suite : les contrôles sont faits à la publication, sans relecture.
     if (r.neuf && r.annonce.sens === 'offre' && r.annonce.statut === 'publiee') { await alerter(r.annonce.id); await prevenirAbonnes(r.annonce.id, r.annonce); }
     if (r.neuf) await rpc('stage_base_annonce', { p_secret: secret(), p_jeton: String(b.jeton) }).catch(function () {});

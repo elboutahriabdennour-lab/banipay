@@ -5,7 +5,7 @@
   function etape(n) { try { window.va('pageview', { route: '/etape/' + n, path: '/etape/' + n }); } catch (e) {} }
   async function api(corps) {
     var r, d = {};
-    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && ['entreprise', 'publier', 'inscrire', 'contacter', 'vue', 'compte', 'candidatures', 'candidature_cv', 'candidature_etat', 'cv_liste', 'cv_garder', 'cv_effacer'].indexOf(corps.action) >= 0) h.Authorization = 'Bearer ' + s.t;
+    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && ['entreprise', 'publier', 'inscrire', 'contacter', 'vue', 'compte', 'candidatures', 'candidature_cv', 'candidature_etat', 'completer', 'cv_liste', 'cv_garder', 'cv_effacer'].indexOf(corps.action) >= 0) h.Authorization = 'Bearer ' + s.t;
     try { r = await fetch('/api/stages', { method: 'POST', headers: h, body: JSON.stringify(corps) }); d = await r.json(); } catch (e) { return { erreur: 'Connexion impossible. Vérifiez votre réseau puis réessayez.' }; }
     return r.ok ? d : { erreur: d.erreur || 'Un problème est survenu. Réessayez.' };
   }
@@ -14,7 +14,7 @@
 
   // Image de l'annonce (api/stages-image.js) : aperçu, puis partage ou téléchargement.
   function carteImage(slug, titre) {
-    var z = el('div', null, 'carte-image'), im = el('img'), d = el('div', null, 'duo'), u = '/carriere/image/' + slug + '.png?v=2'; im.src = u; im.alt = 'Image de l\'annonce : ' + titre; im.loading = 'lazy'; im.width = 1200; im.height = 630;
+    var z = el('div', null, 'carte-image'), im = el('img'), d = el('div', null, 'duo'), u = '/carriere/image/' + slug + '.png?v=2-' + String(titre || '').length; im.src = u; im.alt = 'Image de l\'annonce : ' + titre; im.loading = 'lazy'; im.width = 1200; im.height = 630;
     var b = el('button', 'Partager l\'image', 'b c'); b.type = 'button'; b.onclick = async function () { b.disabled = true; try { var f = new File([await (await fetch('/api/stages-image?slug=' + slug + '&f=carre')).blob()], 'tafir-' + slug + '.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: titre + '\n' + location.origin + '/carriere/a/' + slug }); else { var a = el('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); } } catch (e) {} b.disabled = false; };
     d.append(b); z.append(im, d); return z;
   }
@@ -382,16 +382,62 @@
       oublier(); etape('stage-publie'); if (r.compte) {
         var off = sens() === 'offre', lg = el('a', 'Gérer mon annonce', 'b'); lg.href = '/carriere/gerer.html#' + r.jeton; $('m-titre').textContent = off ? (r.statut === 'a_valider' ? 'Votre offre est enregistrée' : 'Votre offre est en ligne') : 'Votre recherche est en ligne';
         $('m-texte').textContent = r.statut === 'a_valider' ? 'Elle sera visible bientôt. Vous pouvez la suivre dans « Mon espace ».' : 'Elle est visible pendant 45 jours. Vous recevrez un e-mail quand ' + (off ? 'un profil' : 'une offre') + ' correspond.'; $('m-rien').replaceChildren(lg);
+        lg.className = 'b c';
         api({ action: 'compte' }).then(function (c) {
           var moi = (c.annonces || []).find(function (x) { return x.jeton === r.jeton; }); if (!moi) return;
+          if (moi.statut === 'publiee' && complet(moi) < 100) { var zq = el('section', null, 'boite'); zq.append(el('h2', off ? 'Aidez les bons candidats à vous trouver' : 'Aidez les recruteurs à vous trouver'), el('p', 'Quelques questions, une réponse d\'un geste. Passez celles que vous voulez.', 'st-aide')); $('m-partage').before(zq); questionner(zq, moi, r.jeton); }
           if (moi.statut === 'publiee') { var zs = $('m-partage'), zl = el('div', null, 'st-partage'); zl.dataset.url = location.origin + '/carriere/a/' + moi.slug; zl.dataset.titre = (off ? 'Nous recrutons : ' : 'Je cherche : ') + moi.titre + ', ' + moi.ville; partage(zl); zs.append(el('h2', 'Faites-la connaître'), carteImage(moi.slug, moi.titre), zl); }
           if (!moi.proches || !moi.proches.length) return;
           var n = moi.proches.length, zp = $('m-proches'); zp.append(el('h2', off ? (n > 1 ? n + ' profils correspondent déjà' : 'Un profil correspond déjà') : (n > 1 ? n + ' offres correspondent déjà' : 'Une offre correspond déjà')));
           moi.proches.slice(0, 5).forEach(function (m) { zp.append(proche(moi, m)); }); zp.hidden = false;
         });
-      } else $('p-mail').textContent = $('p-email').value.trim(); $('st-saisie').hidden = true; $('m-factures').hidden = !(sens() === 'offre' || $('p-contrat').value === 'Freelance ou mission' && !enStage()); $('m-cv').hidden = sens() === 'offre'; $('st-merci').hidden = false; window.scrollTo(0, 0);
+      } else $('p-mail').textContent = $('p-email').value.trim(); $('st-saisie').hidden = true; $('m-factures').hidden = !(sens() === 'offre' || $('p-contrat').value === 'Freelance ou mission' && !enStage()); $('m-cv').hidden = sens() === 'offre'; $('st-merci').hidden = false; $('st-apercu').hidden = true; window.scrollTo(0, 0);
     });
   }
+
+  // ── Compléter une annonce : une question à la fois, une réponse d'un geste, enregistrée tout de suite ──
+  function questions(a) {
+    var d = a.details || {}, o = a.sens === 'offre', em = a.type === 'emploi', Q = [], auto = /Écrivez-(nous|moi) pour en savoir plus/.test(a.description), dans = function (j) { var x = new Date(Date.now() + j * 864e5); return x.toISOString().slice(0, 10); };
+    var det = function (k) { return function (v) { var x = {}; x[k] = v; return { details: x }; }; }, un = function (k, t, l, fait, m) { Q.push({ k: k, t: t, l: l, fait: !!fait, m: m || det(k) }); };
+    if (o) Q.push({ k: 'nom', t: 'Quel est le nom de votre entreprise ?', aide: 'Les candidats répondent plus volontiers quand ils savent à qui.', texte: 80, fait: !/^Entreprise confidentielle$/.test(a.nom), m: function (v) { return { nom: v }; } });
+    if (em) un('contrat', o ? 'Quel contrat proposez-vous ?' : 'Quel contrat cherchez-vous ?', M.CONTRATS.slice(0, -1), d.contrat && d.contrat !== 'Contrat à convenir');
+    else un('duree', o ? 'Combien de temps dure le stage ?' : 'Quelle durée de stage cherchez-vous ?', M.DUREES.slice(1, -1), a.duree && a.duree !== 'Durée à convenir', function (v) { return { duree: v }; });
+    un('niveau', o ? 'Quel niveau d\'études faut-il au minimum ?' : 'Quel est votre niveau d\'études ?', (o ? [['Peu importe', 0]] : []).concat(M.NIVEAUX.filter(Boolean).map(function (n) { return [M.niveau(n), n]; })), a.niveau > 0, function (v) { return { niveau: v }; });
+    Q.push({ k: 'competences', t: o ? 'Que doit savoir faire la personne ?' : 'Que savez-vous faire ?', aide: 'Plusieurs réponses possibles, 8 au plus.', l: M.COMPETENCES, plus: 8, deja: d.competences || [], fait: (d.competences || []).length > 1, m: det('competences') });
+    if (em) un('experience', o ? 'Quelle expérience demandez-vous ?' : 'Quelle est votre expérience ?', o ? ['Débutant accepté', '1 à 2 ans', '3 à 5 ans', 'Plus de 5 ans'] : [['Je débute', 'Débutant accepté'], '1 à 2 ans', '3 à 5 ans', 'Plus de 5 ans'], d.experience);
+    un('remuneration', o ? 'Quelle rémunération proposez-vous ?' : 'Quelle rémunération souhaitez-vous ?', em ? ['Moins de 4 000 DH par mois', '4 000 à 6 000 DH par mois', '6 000 à 8 000 DH par mois', '8 000 à 12 000 DH par mois', 'Plus de 12 000 DH par mois', 'À négocier'] : ['Moins de 2 000 DH par mois', '2 000 à 3 000 DH par mois', 'Plus de 3 000 DH par mois', 'À négocier'].concat(o ? ['Stage non rémunéré'] : []), d.remuneration);
+    un('debut', o ? 'Quand commence le poste ?' : 'Quand pouvez-vous commencer ?', [['Tout de suite', dans(1)], ['Dans un mois', dans(30)], ['Dans deux mois', dans(60)], ['Dans trois mois ou plus', dans(95)]], a.debut, function (v) { return { debut: v }; });
+    if (!o) { un('mobile', 'Accepteriez-vous un poste dans une autre ville que ' + a.ville + ' ?', [['Oui, partout au Maroc', 'oui'], ['Non', '']], d.mobile || /^(Tout le Maroc|Télétravail)$/.test(a.ville)); un('ouvert', em ? 'Accepteriez-vous aussi un stage ?' : 'Accepteriez-vous aussi un emploi ?', [['Oui', 'oui'], ['Non', '']], d.ouvert); }
+    if (o) un('mode', 'Où travaille la personne ?', ['Sur place', 'Hybride', 'À distance'], d.mode);
+    Q.push({ k: 'langues', t: o ? 'Quelles langues faut-il parler ?' : 'Quelles langues parlez-vous ?', aide: 'Plusieurs réponses possibles.', l: ['Arabe', 'Français', 'Anglais', 'Espagnol'], plus: 4, deja: d.langues || [], fait: (d.langues || []).length, m: det('langues') });
+    if (o) Q.push({ k: 'missions', t: 'Que fera la personne ?', aide: 'Touchez les missions qui conviennent.', l: M.MISSIONS[a.metier] || M.MISSIONS['Autre métier'], plus: 6, deja: [], fait: !auto && a.description.length > 90, m: function (v) { return { description: (auto ? [] : [a.description]).concat(v.map(function (x) { return x + '.'; })).join('\n') }; } });
+    else Q.push({ k: 'formation', t: 'Quelle formation avez-vous suivie ?', aide: 'Exemple : licence en comptabilité, FSJES Agadir.', texte: 90, fait: d.formation, m: det('formation') });
+    return Q;
+  }
+  function complet(a) { var q = questions(a); return Math.round((3 + q.filter(function (x) { return x.fait; }).length) / (3 + q.length) * 100); }
+  function questionner(z, a, jeton, fini) {
+    var total = questions(a), reste = total.filter(function (q) { return !q.fait; }), n = 0, change = false, rep = 0;
+    var boite = el('div', null, 'quest'), info = el('p', '', 'st-msg'); info.setAttribute('role', 'status'); z.append(boite, info);
+    var bilan = async function () {
+      boite.replaceChildren(el('h3', rep ? 'Merci, votre annonce est plus claire' : 'Rien n\'a été changé'), el('p', 'Elle est complète à ' + complet(a) + ' %. Vous pouvez reprendre quand vous voulez dans « Mon espace ».', 'st-aide'));
+      if (change) { var r = await api({ action: 'completer', jeton: jeton, champs: {}, fin: true }); if (!r.erreur) a = Object.assign(a, r.annonce); } if (fini) fini(a, rep);
+    };
+    var suite = function () {
+      info.textContent = ''; if (n >= reste.length) return bilan(); var q = reste[n], j = el('div', null, 'jauge'), jb = el('div'), ji = el('i'), ch = el('div', null, 'choix-m'); ji.style.width = Math.round((3 + total.length - reste.length + n) / (3 + total.length) * 100) + '%'; jb.append(ji); j.append(jb);
+      var h = el('h3', q.t); h.tabIndex = -1; boite.replaceChildren(el('p', 'Question ' + (n + 1) + ' sur ' + reste.length, 'st-aide'), j, h); if (q.aide) boite.append(el('p', q.aide, 'st-aide'));
+      var envoyer = async function (v) {
+        boite.querySelectorAll('button').forEach(function (b) { b.disabled = true; }); var r = await api({ action: 'completer', jeton: jeton, champs: q.m(v) });
+        if (r.erreur) { boite.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); return dire(info, r.erreur, true); } a = Object.assign(a, r.annonce); change = true; rep++; n++; suite();
+      };
+      var bas = el('div', null, 'quest-b'), passer = el('button', 'Passer', 'texte-b'); passer.type = 'button'; passer.onclick = function () { n++; suite(); };
+      if (q.texte) { var i = el('input'); i.maxLength = q.texte; i.setAttribute('aria-label', q.t); var f = el('form'); f.onsubmit = function (e) { e.preventDefault(); if (i.value.trim().length < 2) return i.focus(); envoyer(i.value.trim()); }; var ok = el('button', 'Valider', 'b'); ok.type = 'submit'; bas.append(ok, passer); f.append(i, bas); boite.append(f); }
+      else if (q.plus) { var pris = q.deja.slice(); pris.filter(function (x) { return q.l.indexOf(x) < 0; }).concat(q.l).forEach(function (x) { var b = el('button', x); b.type = 'button'; b.setAttribute('aria-pressed', pris.indexOf(x) >= 0); b.onclick = function () { var k = pris.indexOf(x); if (k >= 0) pris.splice(k, 1); else if (pris.length < q.plus) pris.push(x); b.setAttribute('aria-pressed', pris.indexOf(x) >= 0); }; ch.append(b); }); var ok2 = el('button', 'Valider', 'b'); ok2.type = 'button'; ok2.onclick = function () { if (pris.length) envoyer(pris); else { n++; suite(); } }; bas.append(ok2, passer); boite.append(ch, bas); }
+      else { q.l.forEach(function (x) { var p = Array.isArray(x) ? x : [x, x], b = el('button', p[0]); b.type = 'button'; b.onclick = function () { b.setAttribute('aria-pressed', 'true'); if (p[1] === '' || (q.k === 'niveau' && !p[1])) { n++; return suite(); } envoyer(p[1]); }; ch.append(b); }); bas.append(passer); boite.append(ch, bas); }
+      if (n) h.focus({ preventScroll: true });
+    };
+    if (!reste.length) { boite.append(el('h3', 'Votre annonce est complète'), el('p', 'Rien à ajouter.', 'st-aide')); return; } suite();
+  }
+  window.TafirAnnonces.complet = complet;
 
   // ── Candidatures reçues : classées, avec les raisons, et traitées sur place ──
   async function candidatures(z, a, jeton) {
@@ -441,6 +487,15 @@
         var eux = pan(); eux.append(el('h2', offre ? 'Profils qui correspondent' : 'Offres qui correspondent')); if (!r.matchs.length) eux.append(el('p', 'Aucune correspondance pour l\'instant. Vous recevrez un e-mail dès qu\'il y en a une.', 'st-aide')); r.matchs.forEach(function (m) { eux.append(proche(a, m)); }); L.push(['proches', offre ? 'Profils proches' : 'Offres proches', r.matchs.length, eux]);
         var pb = pan(), pz = el('div', null, 'st-partage'); pz.dataset.url = location.origin + '/carriere/a/' + a.slug; pz.dataset.titre = (offre ? 'Offre : ' : 'Recherche : ') + a.titre + ', ' + a.ville; partage(pz); pb.append(el('h2', 'Partager'), el('p', offre ? 'Plus votre offre circule, plus vous recevez de candidatures.' : 'Envoyez votre profil à votre réseau.', 'st-aide'), pz, carteImage(a.slug, a.titre)); L.push(['partage', 'Partager', 0, pb]);
       }
+      if (enligne || a.statut === 'fermee') {
+        var pq = pan(), pc = complet(a); pq.append(el('h2', offre ? 'Compléter mon offre' : 'Compléter mon profil'), el('p', 'Complète à ' + pc + ' %. Plus elle est précise, plus les rapprochements sont justes. Le lien de l\'annonce ne change pas.', 'st-aide'));
+        if (T.connecte()) questionner(pq, Object.assign({}, a), jeton, function (x, rep) { if (rep) charger(); }); else pq.append(T.porte('Connectez-vous pour compléter', 'Avec le compte qui a publié l\'annonce.', '/carriere/gerer.html#' + jeton)); L.splice(Math.max(0, L.length - 1), 0, ['completer', 'Compléter', pc < 100 ? pc + ' %' : 0, pq]);
+      }
+      // Peu de correspondances : on montre aussi le même métier, avec ce qui diffère.
+      if (enligne && r.matchs.length < 3) donnees().then(function (x) {
+        var l = (x.annonces || []).filter(function (m) { return m.sens !== a.sens && m.metier === a.metier && !r.matchs.some(function (y) { return y.slug === m.slug; }); }).slice(0, 5); if (!l.length) return;
+        eux.append(el('h2', 'Même métier, à regarder aussi', 'aussi')); l.forEach(function (m) { var e = ecrire(m, '/carriere/a/' + m.slug), df = [M.zone(m.ville) !== M.zone(a.ville) && 'autre ville', m.type !== a.type && (m.type === 'stage' ? (offre ? 'cherche un stage' : 'c\'est un stage') : (offre ? 'cherche un emploi' : 'c\'est un emploi'))].filter(Boolean).join(', '); if (df) e.querySelector('.corps').append(el('span', 'Différence : ' + df, 'raison')); eux.append(e); });
+      });
       var gb = pan(), voirA = el('a', 'Voir comme les visiteurs', 'b c'); gb.append(el('h2', 'Gérer l\'annonce')); L.push(['gerer', 'Gérer', 0, gb]);
       var bs = el('div', null, 'duo'), faire = function (choix, txt, cl, conf) { var b = el('button', txt, 'b ' + cl); b.type = 'button'; b.onclick = async function () { if (conf && !confirm(conf)) return; b.disabled = true; var x = await api({ action: 'modifier', jeton: jeton, choix: choix }); if (x.erreur) { b.disabled = false; return dire(z, x.erreur, true); } if (x.statut === 'supprimee') return seul('Annonce supprimée', 'Vos informations ont été effacées.'); charger(); }; bs.append(b); };
       if (enligne) { voirA.href = '/carriere/a/' + a.slug; bs.append(voirA); faire('fermer', offre ? 'La place est prise' : 'J\'ai trouvé', 'c'); }
@@ -449,6 +504,7 @@
       faire('supprimer', 'Supprimer', 'r', 'Supprimer cette annonce et les informations liées ? C\'est définitif.');
       gb.append(bs, z); c.append(T.onglets(L));
       if (r.neuf) etape('stage-confirme');
+      try { if (sessionStorage.getItem('tafir_completer')) { sessionStorage.removeItem('tafir_completer'); var bo = $('ong-completer'); if (bo) bo.click(); } } catch (e) {}
     };
     charger();
   }

@@ -4,6 +4,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL || 'https://samojsvlfcrhdpspngsp.s
 const SUPABASE_ANON = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhbW9qc3ZsZmNyaGRwc3BuZ3NwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyODEwNTgsImV4cCI6MjA5Nzg1NzA1OH0.ulmUmEysD4BYZDFAtWADteuw6UUKwFCkD9ebLxoZS9w';
 const SITE = 'https://tafir.fr';
 const O = require('./_orthographe.js'), IMAGE = 2; // changer IMAGE quand le dessin change, pour que LinkedIn et WhatsApp reprennent la nouvelle
+function empreinte(a) { return require('crypto').createHash('sha1').update([a.titre, a.nom, a.duree, a.niveau, (a.details || {}).remuneration].join('|')).digest('hex').slice(0, 6); } // l'aperçu suit les corrections
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function json(o) { return JSON.stringify(o).replace(/</g, '\\u003c'); }
 async function rpc(nom, args) {
@@ -21,11 +22,11 @@ function page(o) {
   return '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(o.titre) + '</title>\n<meta name="description" content="' + esc(o.desc) + '">\n' +
     (o.noindex ? '<meta name="robots" content="noindex">\n' : '<link rel="canonical" href="' + esc(o.url) + '">\n') +
     '<meta name="theme-color" content="#0F1F1A">\n<meta property="og:type" content="website">\n<meta property="og:locale" content="fr_FR">\n<meta property="og:site_name" content="Tafir">\n<meta property="og:title" content="' + esc(o.titre) + '">\n<meta property="og:description" content="' + esc(o.desc) + '">\n<meta property="og:url" content="' + esc(o.url) + '">\n<meta property="og:image" content="' + esc(o.image || SITE + '/og-stages.jpg?v=4') + '">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n' +
-    '<link rel="icon" href="/favicon-32.png">\n<link rel="stylesheet" href="/css/fonts.css?v=1">\n<link rel="stylesheet" href="/css/stages.css?v=19">\n' +
+    '<link rel="icon" href="/favicon-32.png">\n<link rel="stylesheet" href="/css/fonts.css?v=1">\n<link rel="stylesheet" href="/css/stages.css?v=20">\n' +
     (o.ld ? '<script type="application/ld+json">' + json(o.ld) + '</script>\n' : '') +
     '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>\n<script defer src="/_vercel/insights/script.js"></script>\n<script defer src="/js/passages.js?v=1"></script>\n</head>\n<body>\n' +
     '<nav class="deux-tafir" aria-label="Les deux parties de Tafir"><div><a href="/">Factures et comptabilité</a><a href="/carriere" aria-current="true">Stages et emplois</a></div></nav>\n<header class="haut"><a class="logo" href="/carriere">Tafir<i>Emploi</i></a>' + RACCOURCIS(o.espace) + '</header>\n<main>\n' + o.corps + '\n</main>\n' +
-    '<footer class="pied"><nav aria-label="Pied de page"><a href="/carriere">Accueil</a><a href="/carriere/candidats">Offres</a><a href="/carriere/entreprises">Profils</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/modeles/">Modèles Excel</a><a href="/comptables.html">Espace comptable</a><a href="/carriere/cv.html">Créer un CV</a><a href="/">Factures et devis</a><a href="/carriere/conditions.html">Conditions d\'utilisation</a><a href="/legal.html#stages">Confidentialité</a><a href="https://www.linkedin.com/company/tafir/" target="_blank" rel="noopener">Suivre Tafir sur LinkedIn</a></nav><p>Tafir met en relation et ne recrute pas. Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>\n<script src="/js/compte.js?v=7"></script>\n<script src="/js/metiers.js?v=4"></script>\n<script src="/js/stages.js?v=22"></script>\n</body>\n</html>';
+    '<footer class="pied"><nav aria-label="Pied de page"><a href="/carriere">Accueil</a><a href="/carriere/candidats">Offres</a><a href="/carriere/entreprises">Profils</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/modeles/">Modèles Excel</a><a href="/comptables.html">Espace comptable</a><a href="/carriere/cv.html">Créer un CV</a><a href="/">Factures et devis</a><a href="/carriere/conditions.html">Conditions d\'utilisation</a><a href="/legal.html#stages">Confidentialité</a><a href="https://www.linkedin.com/company/tafir/" target="_blank" rel="noopener">Suivre Tafir sur LinkedIn</a></nav><p>Tafir met en relation et ne recrute pas. Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>\n<script src="/js/compte.js?v=7"></script>\n<script src="/js/metiers.js?v=4"></script>\n<script src="/js/stages.js?v=23"></script>\n</body>\n</html>';
 }
 
 function norme(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
@@ -134,7 +135,7 @@ const PREPARER = M.GUIDES;
 function pageAnnonce(a, toutes) {
   const url = SITE + '/carriere/a/' + a.slug, offre = a.sens === 'offre', d = det(a);
   const reste = Math.max(0, Math.ceil((new Date(a.expire_le) - Date.now()) / 864e5));
-  const faits = [['lieu', 'Ville', a.ville], ['niveau', 'Niveau', niveau(a)], ['duree', a.type === 'stage' ? 'Durée' : 'Contrat', a.duree], ['comptabilite', 'Type de stage', d.nature], ['date', 'Début', dateFr(a.debut)], ['argent', offre ? 'Rémunération' : 'Rémunération souhaitée', d.remuneration], ['mode', 'Lieu de travail', d.mode], ['experience', 'Expérience', d.experience], ['places', 'Postes', d.places], ['langues', 'Langues', (d.langues || []).join(', ')]].filter(function (f) { return f[2]; });
+  const faits = [['lieu', 'Ville', a.ville], ['niveau', 'Niveau', niveau(a)], ['duree', a.type === 'stage' ? 'Durée' : 'Contrat', a.duree], ['comptabilite', 'Type de stage', d.nature], ['date', 'Début', dateFr(a.debut)], ['argent', offre ? 'Rémunération' : 'Rémunération souhaitée', d.remuneration], ['mode', 'Lieu de travail', d.mode], ['experience', 'Expérience', d.experience], ['places', 'Postes', d.places], ['langues', 'Langues', (d.langues || []).join(', ')], ['lieu', 'Mobilité', d.mobile === 'oui' ? 'Partout au Maroc' : ''], ['mode', 'Ouvert à', d.ouvert === 'oui' ? 'Stage ou emploi' : '']].filter(function (f) { return f[2]; });
   const bloc = function (t, x) { return x ? '<section><h2>' + t + '</h2><p class="texte">' + esc(x) + '</p></section>' : ''; };
   const proches = (toutes || []).filter(function (x) { return x.slug !== a.slug && x.sens === a.sens && (x.metier === a.metier || x.ville === a.ville); }).sort(function (x, y) { return (y.metier === a.metier) - (x.metier === a.metier); }).slice(0, 3);
   const guides = PREPARER[a.metier];
@@ -150,7 +151,7 @@ function pageAnnonce(a, toutes) {
   if (ld && d.competences) ld.skills = d.competences.join(', ');
   if (ld && d.places) ld.totalJobOpenings = d.places;
   if (ld && a.ville === 'Télétravail') { ld.jobLocationType = 'TELECOMMUTE'; ld.applicantLocationRequirements = { '@type': 'Country', name: 'Maroc' }; }
-  return page({ titre: genre(a) + ' : ' + a.titre + ', ' + a.ville, desc: [a.nom, poste(a), niveau(a), a.duree].filter(Boolean).join(', ') + '. ' + a.description.replace(/\s+/g, ' ').slice(0, 110), url: url, corps: corps, ld: ld, espace: offre ? 'demande' : 'offre', noindex: !offre, image: SITE + '/carriere/image/' + a.slug + '.png?v=' + IMAGE });
+  return page({ titre: genre(a) + ' : ' + a.titre + ', ' + a.ville, desc: [a.nom, poste(a), niveau(a), a.duree].filter(Boolean).join(', ') + '. ' + a.description.replace(/\s+/g, ' ').slice(0, 110), url: url, corps: corps, ld: ld, espace: offre ? 'demande' : 'offre', noindex: !offre, image: SITE + '/carriere/image/' + a.slug + '.png?v=' + IMAGE + '-' + empreinte(a) });
 }
 
 const ESPACES = { candidats: 'demande', entreprises: 'offre' };
