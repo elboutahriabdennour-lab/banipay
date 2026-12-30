@@ -184,7 +184,7 @@
     var adapter = function () {
       var o = sens() === 'offre'; if ($('p-coller')) $('p-coller').hidden = !o;
       $('h-espace').textContent = o ? 'Espace entreprises' : 'Espace candidats'; $('h-titre').textContent = o ? 'Publiez votre offre' : 'Publiez votre recherche';
-      $('h-sous').textContent = o ? 'Gratuit. Plus elle est détaillée, plus les profils proposés sont justes.' : 'Gratuit. Seul votre prénom sera visible.';
+      $('h-sous').textContent = o ? 'Gratuit. Trois champs suffisent, le reste est facultatif.' : 'Gratuit. Trois champs suffisent. Seul votre prénom sera visible.';
       $('h-scene').classList.toggle('entr', o); $('m-suite').textContent = o ? 'Voir les profils disponibles' : 'Voir les offres en ligne'; $('m-suite').href = o ? '/carriere/entreprises' : '/carriere/candidats'; ici(sens());
       $('l-titre').textContent = o ? 'Titre de l\'offre' : 'Ce que vous cherchez';
       $('p-titre').placeholder = o ? 'Exemple : stagiaire en audit, 4 mois' : 'Exemple : étudiante en audit cherche un stage PFE';
@@ -272,14 +272,13 @@
         var c = el('label', null, 'st-case'), cb = el('input'); cb.type = 'checkbox'; cb.id = 'r-ok'; cb.checked = ok; cb.onchange = function () { ok = cb.checked; }; c.append(cb, el('span', 'Prévenez-moi par e-mail quand ' + (o ? 'un profil' : 'une offre') + ' correspond. Tafir garde pour cela mon nom, mon e-mail, ce métier et cette ville. Un e-mail par jour au plus, et je peux arrêter quand je veux.'));
         var partir = function (e) {
           if (me.trim().length < 2 || vi.trim().length < 2) { e.preventDefault(); e.stopImmediatePropagation(); (me.trim().length < 2 ? i : v).focus(); return dire(et, me.trim().length < 2 ? 'Choisissez un métier.' : 'Indiquez une ville.', true); }
-          var m = me.trim(), bas = m.charAt(0).toLowerCase() + m.slice(1), poste = M.connu(m) && M.connu(m).t !== M.connu(m).f || !M.connu(m); $('p-metier').value = m; $('p-ville').value = vi.trim();
-          if (!$('p-titre').value) $('p-titre').value = (o ? em ? poste ? m : 'Poste en ' + bas : poste ? 'Stagiaire ' + bas : 'Stagiaire en ' + bas : (em ? 'Cherche un poste' : 'Cherche un stage') + (poste ? ' : ' : ' en ') + bas).slice(0, 90);
+          var m = me.trim(); $('p-metier').value = m; $('p-ville').value = vi.trim(); if (!$('p-titre').value) $('p-titre').value = titreAuto(m, o, em);
           if (em) { if (!$('p-contrat').value) $('p-contrat').value = 'Contrat à convenir'; } else if (!$('p-duree-s').value) $('p-duree-s').value = 'Durée à convenir';
           garder(); try { var b = JSON.parse(localStorage.getItem(CLE)); b.rapide = { alerte: ok, sens: sens(), metier: M.famille(m), ville: vi.trim() }; localStorage.setItem(CLE, JSON.stringify(b)); } catch (x) {} etape('inscription-rapide');
         };
         var p = T.porte('Créez votre compte en un clic', 'Vous finissez votre ' + (o ? 'offre' : 'recherche') + ' juste après, déjà à moitié remplie.', ici0); p.querySelectorAll('button,a').forEach(function (b) { b.addEventListener('click', partir, true); });
         var autres = el('p', null, 'autres'), lien = function (t, f) { var b = el('button', t, 'texte-b'); b.type = 'button'; b.onclick = f; autres.append(b); };
-        if (o) lien('J\'ai déjà le texte de mon offre', function () { formulaire(true); $('p-coller').open = true; $('p-texte').focus(); }); lien('Écrire l\'annonce d\'abord', function () { if (me) $('p-metier').value = me; if (vi) $('p-ville').value = vi; formulaire(true); apercu(); $('p-titre').focus(); });
+        if (o) lien('J\'ai déjà le texte de mon offre', function () { formulaire(true); $('p-coller').open = true; $('p-texte').focus(); }); lien('Remplir toute l\'annonce', function () { if (me) $('p-metier').value = me; if (vi) $('p-ville').value = vi; formulaire(true); apercu(); $('p-titre').focus(); });
         z.append(li, ch, i, lv, v, c, et, p, autres);
       };
       formulaire(false); mettre();
@@ -288,7 +287,7 @@
       var q = repris.rapide, ent = q.sens === 'offre', p = $('p-compte'), txt = 'Votre compte est ouvert.'; $('p-brouillon').hidden = true;
       if (q.alerte) { var r = await api({ action: 'inscrire', sens: ent ? 'entreprise' : 'candidat', nom: (T.nom(s.u) || s.u.email.split('@')[0]).slice(0, 80), metier: q.metier, ville: q.ville, accord: true, infos: false }); txt += r.erreur ? ' Les alertes n\'ont pas pu être activées : réessayez depuis « Mon compte ».' : ' Vos alertes sont actives.'; if (!r.erreur) etape('stage-alerte-active'); }
       try { var b = JSON.parse(localStorage.getItem(CLE)); delete b.rapide; localStorage.setItem(CLE, JSON.stringify(b)); } catch (x) {}
-      p.replaceChildren(el('p', txt + (ent ? ' Il reste le nom de votre structure et les missions pour publier votre offre.' : ' Il reste deux phrases sur vous pour publier votre recherche.'))); p.hidden = false; repris.rapide = null;
+      p.replaceChildren(el('p', txt + (ent ? ' Il ne reste que le nom de votre structure pour publier. Le reste est facultatif.' : ' Vérifiez votre prénom, puis publiez. Le reste est facultatif.'))); p.hidden = false; repris.rapide = null;
     };
     T.session().catch(function () { return null; }).then(function (s) { connecter(s); if (s && repris && repris.rapide) return finir(s); if (!s && $('p-rapide') && !(repris && ($('p-desc').value || repris.pret)) && !new URLSearchParams(location.search).get('cv') && !$('p-titre').value.trim() || !s && repris && repris.rapide) rapide(); });
     // Phrases à cliquer pour décrire l'offre ou se présenter.
@@ -298,17 +297,23 @@
     };
     fp.addEventListener('change', idees); setTimeout(idees, 0);
     var signaler = function (i, m) { var x = $(i), p = el('p', m, 'err'); x.classList.add('manque'); x.setAttribute('aria-invalid', 'true'); p.id = 'e-' + i; x.setAttribute('aria-describedby', p.id); (i === 'p-ok' ? x.closest('label') : x).after(p); };
+    // Seuls le métier, la ville et le nom sont demandés. Le reste se complète tout seul, avec des informations déjà données.
+    var completer = function () {
+      var o = sens() === 'offre', em = fp.querySelector('input[name=type]:checked').value === 'emploi', m = $('p-metier').value.trim(), v = $('p-ville').value.trim(), n = $('p-nom').value.trim(); if (m.length < 2 || v.length < 2 || n.length < 2) return;
+      if ($('p-titre').value.trim().length < 5) $('p-titre').value = titreAuto(m, o, em);
+      if (em && !$('p-contrat').value) $('p-contrat').value = 'Contrat à convenir'; if (!em && !$('p-duree-s').value) $('p-duree-s').value = 'Durée à convenir';
+      var d = $('p-desc').value.trim(); if (d.length < 30) $('p-desc').value = (d ? d.replace(/[.\s]*$/, '. ') : '') + (o ? n + ' cherche ' + (em ? 'une personne pour ce poste' : 'un ou une stagiaire') + ' à ' + v + '. Écrivez-nous pour en savoir plus.' : 'Je cherche ' + (em ? 'un emploi' : 'un stage') + ' à ' + v + '. Écrivez-moi pour en savoir plus sur mon parcours.');
+      adapter(); apercu();
+    };
+    var titreAuto = function (m, o, em) { var bas = m.charAt(0).toLowerCase() + m.slice(1), c = M.connu(m), poste = !c || c.t !== c.f; return (o ? em ? poste ? m : 'Poste en ' + bas : poste ? 'Stagiaire ' + bas : 'Stagiaire en ' + bas : (em ? 'Cherche un poste' : 'Cherche un stage') + (poste ? ' : ' : ' en ') + bas).slice(0, 90); };
     var verifier = function () {
+      completer();
       fp.querySelectorAll('.err').forEach(function (x) { x.remove(); }); fp.querySelectorAll('.manque').forEach(function (x) { x.classList.remove('manque'); x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
       var o = sens() === 'offre', v = function (i) { return $(i).value.trim(); }, m = [];
-      if (v('p-titre').length < 5) m.push(['p-titre', 'Écrivez un titre d\'au moins 5 lettres.']);
       if (v('p-nom').length < 2) m.push(['p-nom', o ? 'Indiquez le nom du cabinet ou de l\'entreprise.' : 'Indiquez votre prénom.']);
       var em = fp.querySelector('input[name=type]:checked').value === 'emploi';
       if (v('p-metier').length < 2) m.push(['p-metier', 'Écrivez le métier.']);
-      if (!em && !v('p-duree-s')) m.push(['p-duree-s', 'Choisissez la durée du stage.']);
-      if (em && !v('p-contrat')) m.push(['p-contrat', 'Choisissez le type de contrat.']);
       if (v('p-ville').length < 2) m.push(['p-ville', 'Indiquez une ville.']);
-      if (v('p-desc').length < 30) m.push(['p-desc', 'Écrivez une ou deux phrases (30 caractères minimum).']);
       if (!$('p-ok').checked) m.push(['p-ok', 'Cochez cette case pour publier.']);
       m.sort(function (x, y) { return $(x[0]).compareDocumentPosition($(y[0])) & 4 ? -1 : 1; });
       m.forEach(function (x) { signaler(x[0], x[1]); });

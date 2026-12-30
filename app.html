@@ -242,7 +242,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   <script src="js/devis.js?v=20261225"></script>
   <script src="js/clients.js?v=178932738054"></script>
   <script src="js/produits.js?v=178932738054"></script>
-  <script src="js/pdf.js?v=1789327380"></script>
+  <script src="js/pdf.js?v=20261230"></script>
   <script src="js/stats.js?v=1789327380"></script>
   <script src="js/stats-utile.js?v=1"></script>
   <script src="js/delais-paiement.js?v=1"></script>
@@ -262,7 +262,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 <script src="js/achats.js?v=1789327380"></script>
 <script src="js/stock.js?v=1789327380"></script>
 <script src="js/finance.js?v=1789327380"></script>
-<script src="js/ubl.js?v=1789327380"></script>
+<script src="js/ubl.js?v=20261230"></script>
 <script src="js/relances.js?v=1789327380"></script>
 <!-- FIX (grand audit) : ces deux fichiers existaient déjà dans le
      projet, avec tout leur code fonctionnel, mais n'étaient jamais
@@ -648,10 +648,9 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
         <div style="padding:16px;font-size:13px;line-height:1.7;color:#14241F">
           <p style="margin-bottom:12px">Tafir est né d'un constat simple : trop de PME et TPE marocaines gèrent encore leurs factures, devis et TVA sur papier ou dans des tableurs, avec le temps perdu et les erreurs que ça entraîne.</p>
           <p style="margin-bottom:12px">Notre objectif est de rendre la facturation, la gestion des achats et le suivi comptable accessibles à toute entreprise marocaine, quelle que soit sa taille — sans jargon inutile, avec des outils pensés pour un usage quotidien réel : sur le terrain, au bureau, ou entre deux rendez-vous.</p>
-          <p>Tafir évolue en continu, avec un objectif clair : aider les entreprises marocaines à se préparer à une possible généralisation de la facturation électronique, tout en simplifiant leur gestion de tous les jours.</p>
+          <p>Tafir évolue en continu, avec un objectif clair : aider les entreprises marocaines à se préparer à la facture électronique, tout en simplifiant leur gestion de tous les jours.</p>
         </div>
       </div>
-      <div style="font-size:10px;color:#66746D;text-align:center;margin-top:16px">⚠️ Texte générique à personnaliser selon votre histoire réelle.</div>
     </div>
     <div class="pb"></div>
   </div>
@@ -947,7 +946,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="form-section"><div class="form-label">Note</div><textarea class="form-input" id="achat-note" rows="2" placeholder="Notes..."></textarea></div>
   </div>
   <div style="display:flex;gap:12px;padding:14px 20px 0">
-    <div style="flex:1;margin-bottom:14px"><div class="form-label">TVA %</div><select class="form-input" id="achat-tva-taux" onchange="calcAchatTotaux()"><option value="20">20%</option><option value="14">14%</option><option value="10">10%</option><option value="7">7%</option><option value="0">0%</option></select></div>
+    <div style="flex:1;margin-bottom:14px"><div class="form-label">TVA %</div><select class="form-input" id="achat-tva-taux" onchange="calcAchatTotaux()"><option value="20">20%</option><option value="14">14 % (ancien taux)</option><option value="10">10%</option><option value="7">7 % (ancien taux)</option><option value="0">0%</option></select></div>
   </div>
   <div class="form-section">
     <div class="form-label">Articles / prestations achetés</div>
@@ -1369,8 +1368,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="f-row">
       <div><label class="f-lbl">TVA (%)</label>
         <select id="p-tva" class="f-inp" onchange="calcPrixTTC()">
-          <option value="0">0%</option><option value="7">7%</option>
-          <option value="10">10%</option><option value="14">14%</option>
+          <option value="0">0%</option><option value="7">7 % (ancien taux)</option>
+          <option value="10">10%</option><option value="14">14 % (ancien taux)</option>
           <option value="20" selected>20%</option>
         </select>
       </div>
@@ -1524,7 +1523,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div style="font-size:10px;color:#66746D;margin-bottom:10px">Attribué par la DGI, chiffres uniquement.</div>
     <label class="f-lbl">ICE</label><input id="pe-ice" class="f-inp" inputmode="numeric" pattern="[0-9]{15}" maxlength="15" placeholder="15 chiffres exactement" style="margin-bottom:2px">
     <div style="font-size:10px;color:#66746D;margin-bottom:10px">Exactement 15 chiffres — c'est le format imposé par la DGI, sans exception.</div>
-    <label class="f-lbl">Patente</label><input id="pe-patente" class="f-inp" style="margin-bottom:10px">
+    <label class="f-lbl" for="pe-patente">Taxe professionnelle (ancienne patente)</label><input id="pe-patente" class="f-inp" style="margin-bottom:2px">
+    <div style="font-size:10px;color:#66746D;margin-bottom:10px">Ce numéro est demandé sur les factures. Il est sur votre avis d'imposition.</div>
     <label class="f-lbl">CNSS</label><input id="pe-cnss" class="f-inp" style="margin-bottom:10px">
     <label class="f-lbl">Banque</label><input id="pe-banque" class="f-inp" style="margin-bottom:10px">
     <label class="f-lbl">RIB / IBAN</label><input id="pe-rib" class="f-inp" style="margin-bottom:10px">
@@ -1981,8 +1981,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <div><label class="f-lbl">Prix HT (MAD)</label><input id="mp-prix" class="f-inp" type="number" oninput="calcPrixTTCModif()"></div>
       <div><label class="f-lbl">TVA (%)</label>
         <select id="mp-tva" class="f-inp" onchange="calcPrixTTCModif()">
-          <option value="0">0%</option><option value="7">7%</option>
-          <option value="10">10%</option><option value="14">14%</option>
+          <option value="0">0%</option><option value="7">7 % (ancien taux)</option>
+          <option value="10">10%</option><option value="14">14 % (ancien taux)</option>
           <option value="20" selected>20%</option>
         </select>
       </div>
@@ -2179,7 +2179,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <div class="p-card-title">🧬 Préparation à la facturation électronique</div>
       <div style="padding:14px 16px">
         <div id="dgi-readiness-status" style="font-size:12px;color:#5B6B64;margin-bottom:10px">Vérification...</div>
-        <div style="font-size:11px;color:#66746D;margin-bottom:10px">Une réforme est annoncée par la DGI (direction générale des impôts), sans date ni seuils officiellement publiés à ce jour. Export de préparation disponible dès maintenant (format UBL 2.1) — à ajuster dès la publication des spécifications définitives.</div>
+        <div style="font-size:11px;color:#66746D;margin-bottom:10px">À partir du 1er janvier 2027, la loi permet d'utiliser la facture électronique, sans l'imposer. Le seuil et le calendrier ne sont pas publiés. Vous n'avez rien à changer : gardez vos informations légales complètes et ajoutez l'ICE de vos clients professionnels. <a href="/actualites/facturation-electronique-maroc.html" target="_blank" rel="noopener" style="color:#1B5E4B">Lire le point complet</a></div>
         <button onclick="document.getElementById('pe-raison')?.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('pe-raison')?.focus()" style="width:100%;padding:10px;background:#F7EFDC;color:#B8860B;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Compléter mes informations légales</button>
       </div>
     </div>

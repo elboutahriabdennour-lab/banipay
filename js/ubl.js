@@ -1,8 +1,8 @@
 // ZELTO — ubl.js — Génération de factures structurées UBL 2.1
 // ============================================================
 // PRÉPARATION À LA FACTURATION ÉLECTRONIQUE DGI (Maroc) — une réforme
-// est annoncée par la DGI, mais sans date ni seuils officiellement
-// publiés à ce jour (vérifié août 2026). CE FICHIER EST UNE PRÉPARATION,
+// est ouverte par la loi de finances 2027 (art. 145-IX du CGI, BO n° 7568 bis) :
+// recours facultatif, seuil et date renvoyés à un texte non publié (vérifié le 30/12/2026). CE FICHIER EST UNE PRÉPARATION,
 // PAS UNE CONFORMITÉ GARANTIE — à ajuster dès la publication des
 // spécifications définitives.
 function _ubl_echap(s) {
@@ -109,8 +109,10 @@ function afficherStatutDGI() {
   const p = STATE.profil || {};
   const manquants = [];
   if (!p.ice) manquants.push('ICE');
-  if (!p.rc) manquants.push('RC');
+  const ae = p.forme === 'Auto-entrepreneur';
+  if (!ae && !p.rc) manquants.push('RC');
   if (!p.identifiant_fiscal) manquants.push('Identifiant fiscal');
+  if (!ae && !p.patente) manquants.push('Taxe professionnelle');
   if (!manquants.length) {
     el_status.innerHTML = '<span style="color:#6E8F4E;font-weight:600">✅ Informations légales complètes</span>';
   } else {

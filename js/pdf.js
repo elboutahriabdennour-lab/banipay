@@ -355,7 +355,7 @@ ${m.montrerSignature?`<div class="sig-zone">
   <div class="footer-brand">${m.montrerMarque?'Ta<span>fir</span>':''}</div>
   <div class="footer-center">
     ${m.pied?'<strong>'+escapeHTML(m.pied)+'</strong><br>':''}
-    ${[p.rc?'RC: '+escapeHTML(p.rc):'', p.identifiant_fiscal?'IF: '+escapeHTML(p.identifiant_fiscal):'', p.ice?'ICE: '+escapeHTML(p.ice):'', p.patente?'Pat: '+escapeHTML(p.patente):'', p.tel?'Tél. : '+escapeHTML(p.tel):'', p.email?'E-mail : '+escapeHTML(p.email):''].filter(Boolean).join(' · ')}
+    ${[p.rc?'RC: '+escapeHTML(p.rc):'', p.identifiant_fiscal?'IF: '+escapeHTML(p.identifiant_fiscal):'', p.ice?'ICE: '+escapeHTML(p.ice):'', p.patente?'TP: '+escapeHTML(p.patente):'', p.tel?'Tél. : '+escapeHTML(p.tel):'', p.email?'E-mail : '+escapeHTML(p.email):''].filter(Boolean).join(' · ')}
     ${p.adresse?'<br>'+escapeHTML(p.adresse||'')+(p.ville?', '+escapeHTML(p.ville):''):''}
   </div>
   <div class="footer-right" style="text-align:right">
