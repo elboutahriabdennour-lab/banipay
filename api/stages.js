@@ -92,6 +92,15 @@ async function titulaire(jeton) {
   return u && u.id && emailOk(u.email) && !JETABLE.test(u.email) && (u.email_confirmed_at || u.confirmed_at) ? { email: u.email.toLowerCase() } : null;
 }
 
+// Une adresse = un seul type de compte. Rend null si l'action est permise, sinon la réponse à renvoyer. Le premier usage fixe le type.
+async function reserve(t, voulu) {
+  const r = await rpc('stage_type', { p_secret: secret(), p_email: t.email, p_choix: null }).catch(function (e) { if (e.statut === 404) return null; throw e; });
+  if (!r || r.libre) return null;
+  if (!r.type) { await rpc('stage_type', { p_secret: secret(), p_email: t.email, p_choix: voulu === 'candidat' ? 'candidat' : 'entreprise' }); return null; }
+  if ((r.type === 'candidat') === (voulu === 'candidat')) return null;
+  return [403, voulu === 'candidat' ? 'Cette adresse est celle d\'un compte ' + (r.type === 'comptable' ? 'comptable' : 'entreprise') + '. Pour chercher un poste, créez un compte candidat avec une autre adresse e-mail.' : 'Cette adresse est celle d\'un compte candidat. Pour recruter, créez un compte avec une autre adresse e-mail.'];
+}
+
 // Mêmes contrôles pour publier et pour compléter. Rend { p } ou [code, message].
 async function controler(b) {
     const sens = b.sens === 'offre' ? 'offre' : b.sens === 'demande' ? 'demande' : null, type = b.type === 'emploi' ? 'emploi' : b.type === 'stage' ? 'stage' : null;
@@ -120,6 +129,12 @@ function pdfJoint(cv) {
 }
 
 const ACTIONS = {
+  // Type du compte connecté : candidat, entreprise ou comptable. Avec « choix », la personne le choisit.
+  async type(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    const r = await rpc('stage_type', { p_secret: secret(), p_email: t.email, p_choix: ['candidat', 'entreprise', 'comptable'].indexOf(b.choix) >= 0 ? b.choix : null }).catch(function (e) { if (e.statut === 404) return { type: null, libre: true, ancien: true }; throw e; });
+    return [200, r];
+  },
   // CV joint au profil public, par le candidat lui-même.
   async profil_cv(b, ip, jeton) {
     const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
@@ -130,7 +145,7 @@ const ACTIONS = {
     return r ? [200, r] : [403, 'Ce profil a été publié avec un autre compte.'];
   },
   async profil_cv_lire(b, ip, jeton) {
-    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION]; const no = await reserve(t, 'pro'); if (no) return no;
     const r = await rpc('stage_profil_cv_lire', { p_secret: secret(), p_slug: String(b.slug || '').slice(0, 120), p_email: t.email, p_lecteur: empreinte(secret() + '|cv|' + t.email).slice(0, 32) }).catch(function (e) { if (e.statut === 404) return null; throw e; });
     return r ? [200, r] : [404, 'Ce CV n\'est plus disponible.'];
   },
@@ -156,6 +171,7 @@ const ACTIONS = {
     const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
     let p = null;
     if (b.nom !== undefined) {
+      const no = await reserve(t, 'pro'); if (no) return no;
       p = { nom: ligne(b.nom, 80), ice: String(b.ice || '').replace(/\D/g, ''), site: ligne(b.site, 120) };
       if (p.nom.length < 2) return [400, 'Indiquez le nom de votre structure.']; if (p.ice.length !== 15) return [400, 'L\'ICE contient 15 chiffres.'];
     }
@@ -204,7 +220,7 @@ const ACTIONS = {
   },
   async publier(b, ip, jeton) {
     const t = await titulaire(jeton); if (!t) return [401, CONNEXION]; b.email = t.email;
-    const v = await controler(b); if (Array.isArray(v)) return v; const p = v.p, sens = p.sens;
+    const v = await controler(b); if (Array.isArray(v)) return v; const p = v.p, sens = p.sens, no = await reserve(t, sens === 'offre' ? 'pro' : 'candidat'); if (no) return no;
     // Avec un compte, l'adresse est déjà vérifiée : pas d'e-mail de confirmation.
     const c = await rpc('stage_creer_compte', { p_secret: secret(), p_ip: ip, p: p }).catch(function (e) { if (e.statut === 404) return null; throw e; });
     if (c) {
@@ -237,6 +253,7 @@ const ACTIONS = {
     if (!sens || p.nom.length < 2) return [400, sens === 'entreprise' ? 'Indiquez le nom de votre structure.' : 'Indiquez votre prénom.'];
     if (!emailOk(p.email)) return [400, 'Vérifiez votre adresse e-mail.'];
     if (b.accord !== true) return [400, 'Cochez la première case pour recevoir les alertes.'];
+    const no = await reserve(t, sens === 'candidat' ? 'candidat' : 'pro'); if (no) return no;
     const r = await rpc('stage_inscrire', { p_secret: secret(), p_ip: ip, p: p });
     await rpc('stage_inscription', { p_secret: secret(), p_jeton: r.jeton, p_choix: 'voir' });
     return [200, { ok: true, actif: true }];
@@ -266,6 +283,7 @@ const ACTIONS = {
       pieces = [{ filename: (ligne(b.cv.nom, 80).replace(/\.pdf$/i, '').replace(/[^A-Za-z0-9 _-]/g, '') || 'CV') + '.pdf', content: c }];
     }
     const slug = String(b.slug || '').slice(0, 120), a = O.annonce(await rpc('stages_detail', { p_slug: slug }).catch(function () { return null; })), offre = a && a.sens === 'offre';
+    if (a) { const no = await reserve(t, offre ? 'candidat' : 'pro'); if (no) return no; }
     const x = offre ? C.comparer(a, bloc((b.cv && b.cv.texte) || '', 15000)) : { score: null, bilan: {} };
     let r = null;
     if (offre) r = await rpc('stage_candidater', { p_secret: secret(), p_ip: ip, p_slug: slug, p_nom: nom, p_email: email, p_message: message, p_cv_nom: pieces ? pieces[0].filename : null, p_cv: pieces ? pieces[0].content : null, p_bilan: x.bilan, p_score: x.score }).catch(function (e) { if (e.statut === 404) return 'ancien'; throw e; });

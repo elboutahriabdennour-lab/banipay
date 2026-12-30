@@ -141,16 +141,16 @@
   }
 
   // Publier, écrire et recevoir des alertes demandent un compte. Sans connexion, le formulaire laisse la place à l'encart de connexion.
-  function reserver(f, titre, texte, retour, suite, pour) {
+  function reserver(f, titre, texte, retour, suite, pour, voulu) {
     if (!f) return; var fermer = function () { f.hidden = true; f.after(T.porte(titre, texte, retour, pour)); };
     if (!T.connecte()) return fermer();
-    T.session().catch(function () { return null; }).then(function (s) { if (s) suite(s); else fermer(); });
+    T.session().catch(function () { return null; }).then(function (s) { if (!s) return fermer(); suite(s); T.type().then(function (x) { if (T.refuse(x, voulu)) { f.hidden = true; f.after(T.autreCompte(x.type, retour)); } }); });
   }
   function adresse(id, s) { $(id).value = s.u.email; $(id).readOnly = true; }
   var ici0 = location.pathname + location.search;
   var surOffre = $('st-contact') && $('st-contact').dataset.sens === 'offre';
-  reserver($('st-contact'), surOffre ? 'Créez votre compte candidat pour postuler' : 'Connectez-vous pour écrire à ce candidat', surOffre ? 'Il est gratuit. Vous revenez ensuite ici pour envoyer votre message et votre CV. Déjà un compte ? Utilisez le même bouton.' : 'Un compte recruteur gratuit suffit. Votre message part ensuite directement au candidat.', location.pathname + (surOffre ? '' : location.search) + '#contact', function (s) { if (!surOffre && new URLSearchParams(location.search).get('cv') === 'demande' && !$('c-msg').value) $('c-msg').value = 'Bonjour, votre profil m\'intéresse. Pouvez-vous m\'envoyer votre CV ?'; adresse('c-email', s); if (!$('c-nom').value) $('c-nom').value = T.nom(s.u); preparerCv(); }, surOffre ? 'candidat' : 'recruteur');
-  reserver($('st-alertes'), 'Connectez-vous pour activer vos alertes', 'Un compte gratuit suffit.', location.pathname + '#alertes', function (s) { adresse('l-email', s); });
+  reserver($('st-contact'), surOffre ? 'Créez votre compte candidat pour postuler' : 'Connectez-vous pour écrire à ce candidat', surOffre ? 'Il est gratuit. Vous revenez ensuite ici pour envoyer votre message et votre CV. Déjà un compte ? Utilisez le même bouton.' : 'Un compte recruteur gratuit suffit. Votre message part ensuite directement au candidat.', location.pathname + (surOffre ? '' : location.search) + '#contact', function (s) { if (!surOffre && new URLSearchParams(location.search).get('cv') === 'demande' && !$('c-msg').value) $('c-msg').value = 'Bonjour, votre profil m\'intéresse. Pouvez-vous m\'envoyer votre CV ?'; adresse('c-email', s); if (!$('c-nom').value) $('c-nom').value = T.nom(s.u); preparerCv(); }, surOffre ? 'candidat' : 'recruteur', surOffre ? 'candidat' : 'pro');
+  reserver($('st-alertes'), 'Connectez-vous pour activer vos alertes', 'Un compte gratuit suffit.', location.pathname + '#alertes', function (s) { adresse('l-email', s); }, '', $('st-alertes') && $('st-alertes').dataset.sens === 'entreprise' ? 'pro' : 'candidat');
 
   // Candidature : un des CV de la personne (mis en PDF ici, sur son appareil) ou un PDF à elle.
   function script(u) { return new Promise(function (ok, ko) { var x = el('script'); x.src = u; x.onload = ok; x.onerror = ko; document.head.append(x); }); }
@@ -351,6 +351,12 @@
       try { var b = JSON.parse(localStorage.getItem(CLE)); delete b.rapide; localStorage.setItem(CLE, JSON.stringify(b)); } catch (x) {}
       p.replaceChildren(el('p', txt + (ent ? ' Il ne reste que le nom de votre structure pour publier. Le reste est facultatif.' : ' Vérifiez votre prénom, puis publiez. Le reste est facultatif.'))); p.hidden = false; repris.rapide = null;
     };
+    // Le type du compte décide : un candidat publie son profil, une entreprise ou un comptable publie une offre.
+    if (T.connecte()) T.type().then(function (x) {
+      if (x.libre || !x.type) return; var bon = x.type === 'candidat' ? 'demande' : 'offre';
+      if (!t && sens() !== bon) { fp.querySelector('input[value=' + bon + ']').checked = true; adapter(); apercu(); } $('p-qui').hidden = true;
+      if (sens() !== bon) { fp.hidden = true; $('p-compte').hidden = true; $('st-apercu').hidden = true; $('p-coller') && ($('p-coller').hidden = true); fp.after(T.autreCompte(x.type, ici0)); }
+    });
     T.session().catch(function () { return null; }).then(function (s) { connecter(s); if (s && repris && repris.rapide) return finir(s); if (!s && $('p-rapide') && !(repris && ($('p-desc').value || repris.pret)) && !new URLSearchParams(location.search).get('cv') && !$('p-titre').value.trim() || !s && repris && repris.rapide) rapide(); });
     // Phrases à cliquer pour décrire l'offre ou se présenter.
     var idees = function () {

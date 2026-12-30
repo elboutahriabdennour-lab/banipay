@@ -215,7 +215,7 @@ async function doSignup() {
     });
     const existeDeja = respExiste.ok ? await respExiste.json() : false;
     if (existeDeja) {
-      if (errEl) errEl.textContent = '❌ Cette adresse email est déjà utilisée par un autre compte (entreprise ou comptable) — connectez-vous plutôt, ou utilisez une autre adresse.';
+      if (errEl) errEl.textContent = '❌ Cette adresse email est déjà utilisée par un compte Tafir (candidat, entreprise ou comptable). Une adresse sert à un seul type de compte : connectez-vous, ou utilisez une autre adresse.';
       return;
     }
   } catch(eExiste) { /* si la vérification échoue, on laisse continuer normalement */ }
@@ -386,6 +386,8 @@ async function _continuerApresAuthentification(email, errEl, remember, silencieu
     }
     // Compte créé dans la partie carrière et qui ouvre le logiciel pour la première fois : on demande « entreprise ou cabinet »,
     // au lieu de le classer entreprise sans rien dire.
+    // Une adresse de candidat n'ouvre pas le logiciel : il faut un autre compte.
+    if (sb.user && typeof compteCandidat === 'function' && await compteCandidat(sb.user, sb.token)) { if (errEl) errEl.textContent = ''; return; }
     if (sb.user && typeof compteGoogleANouveau === 'function' && !(sb.user.user_metadata || {}).role && await compteGoogleANouveau(sb.user, sb.token)) await demanderTypeCompte(sb.user, sb.token);
     // Détecter le rôle depuis les metadata (défini à l'inscription)
     const metaRole = sb.user?.user_metadata?.role;

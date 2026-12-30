@@ -61,7 +61,23 @@
     ouvrir(debut || liste[0][0]); z.ouvrir = ouvrir; return z;
   }
 
+  // Type du compte, demandé une fois par page. « libre » : aucune restriction (administrateur, ou réponse impossible).
+  var leType = null;
+  async function demanderType(choix) {
+    try { var s = await session(); if (!s) return { libre: true }; var r = await fetch('/api/stages', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.t }, body: JSON.stringify({ action: 'type', choix: choix || '' }) }); return r.ok ? await r.json() : { libre: true }; } catch (e) { return { libre: true }; }
+  }
+  // Action réservée à un autre type de compte : il faut une autre adresse.
+  function autreCompte(type, u) {
+    var cand = type === 'candidat', d = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p'), b = document.createElement('button'), a = document.createElement('a'); d.className = 'porte-compte autre-compte';
+    h.textContent = 'Vous êtes connecté avec un compte ' + type; p.textContent = 'Une adresse e-mail sert à un seul type de compte. Pour ' + (cand ? 'recruter' : 'chercher un poste') + ', créez un compte ' + (cand ? 'entreprise' : 'candidat') + ' avec une autre adresse.';
+    b.type = 'button'; b.className = 'b'; b.textContent = 'Utiliser une autre adresse'; b.onclick = async function () { b.disabled = true; await window.TafirCompte.sortir(); location.href = window.TafirCompte.lien(u, cand ? 'recruteur' : 'candidat'); };
+    a.className = 'b c'; a.href = '/carriere/compte.html'; a.textContent = 'Revenir à mon espace'; d.append(h, p, b, a); return d;
+  }
+
   window.TafirCompte = {
+    type: function (choix) { if (choix) leType = null; return leType || (leType = demanderType(choix)); }, autreCompte: autreCompte,
+    // Vrai si ce compte ne peut pas faire l'action. voulu : 'candidat' ou 'pro'.
+    refuse: function (x, voulu) { return !!(x && !x.libre && x.type && (x.type === 'candidat') !== (voulu === 'candidat')); },
     porte: porte, onglets: onglets, G: G, jetable: function (e) { return JETABLE.test(e); },
     session: session, connecte: function () { return !!lire(); }, nom: nomDe, interne: interne, dansAppli: dansAppli,
     lien: function (u, pour) { return '/carriere/compte.html' + (u ? '?retour=' + encodeURIComponent(u) + (pour ? '&pour=' + pour : '') : ''); },

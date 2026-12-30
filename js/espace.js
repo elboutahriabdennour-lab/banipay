@@ -11,7 +11,16 @@
   function champ(id, texte, type, auto) { var l = el('label', texte), i = el('input'); l.htmlFor = i.id = id; i.type = type; i.autocomplete = auto; i.maxLength = 160; return [l, i]; }
   var mailOk = function (e) { return /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(e); };
   var mdpKo = function (m) { return m.length < 8 || !/[A-Z]/.test(m) || !/[0-9]/.test(m) ? 'Mot de passe : 8 caractères au moins, avec une majuscule et un chiffre.' : ''; };
-  function apres(u) { if (u || retour) location.replace(u || retour); else espace(); }
+  async function apres(u) { if (await T.session()) { var x = await T.type(); if (!x.libre && !x.type) return choisir(function () { apres(u); }); } if (u || retour) location.replace(u || retour); else espace(); }
+  var TYPES = { candidat: 'Compte candidat', entreprise: 'Compte entreprise', comptable: 'Compte comptable' };
+  // Première visite : une adresse e-mail sert à un seul type de compte.
+  function choisir(suite, actuel) {
+    tete('Vous êtes ?', 'Une adresse e-mail sert à un seul type de compte.'); var c = el('div', null, 'large ges simple'), d = el('div', null, 'departs'), p = msg();
+    [['candidat', 'Je cherche un stage ou un emploi', 'Postuler, publier mon profil, créer mon CV.'], ['entreprise', 'J\'ai une entreprise', 'Recruter, faire mes devis et mes factures.'], ['comptable', 'J\'ai un cabinet comptable', 'Recruter, suivre les factures de mes clients.']].forEach(function (x) {
+      var b = el('button', null, 'depart'); b.type = 'button'; b.dataset.type = x[0]; if (actuel === x[0]) b.setAttribute('aria-pressed', 'true'); b.append(el('b', x[1]), el('span', x[2])); b.onclick = async function () { d.querySelectorAll('button').forEach(function (y) { y.disabled = true; }); p.dire('Enregistrement…'); var r = await T.type(x[0]); if (!r.libre && !r.type) { d.querySelectorAll('button').forEach(function (y) { y.disabled = false; }); return p.dire('Un problème est survenu. Réessayez.', true); } suite(); }; d.append(b);
+    });
+    c.append(d, p, el('p', 'Pour un autre usage, créez un autre compte avec une autre adresse.', 'st-aide')); z.replaceChildren(c);
+  }
   var G = T.G;
 
   // Créer un compte ou se connecter
@@ -43,7 +52,7 @@
       etape('carriere-compte'); attente(e);
     };
     var d = el('div', null, 'pourquoi'), u = el('ul', null, 'conseils'); d.append(el('h2', 'À quoi sert le compte'));
-    ['Publier une recherche ou une offre.', 'Écrire à un candidat ou à un recruteur.', 'Télécharger vos CV, et les retrouver sur vos appareils.', 'Retrouver vos annonces et vos messages.', 'Le même compte sert aux factures et devis de Tafir.'].forEach(function (x) { u.append(el('li', x)); }); d.append(u);
+    ['Publier une recherche ou une offre.', 'Écrire à un candidat ou à un recruteur.', 'Télécharger vos CV, et les retrouver sur vos appareils.', 'Retrouver vos annonces et vos messages.', 'Une adresse e-mail sert à un seul type de compte : candidat, entreprise ou comptable.'].forEach(function (x) { u.append(el('li', x)); }); d.append(u);
     c.append(f, d); z.replaceChildren(c);
   }
   function attente(e, t) {
@@ -106,9 +115,10 @@
     var cvs = dist.map(function (x) { return { id: x.id, t: x.nom, d: true }; }); lc.forEach(function (x) { if (x && !cvs.some(function (y) { return y.id === x.id; })) cvs.push({ id: x.id, t: x.titre || x.poste || x.metier, d: false }); });
     var offres = r.annonces.filter(function (x) { return x.sens === 'offre'; }), dem = r.annonces.filter(function (x) { return x.sens === 'demande'; }), recrute = !!offres.length || r.alertes.some(function (x) { return x.sens === 'entreprise'; }), cherche = !!(dem.length || envoi.length || r.alertes.some(function (x) { return x.sens === 'candidat'; })), L = [];
 
+    var ty = await T.type(); if (!ty.libre && !ty.type) return choisir(espace); var estC = ty.type === 'candidat', estP = !!ty.type && !estC;
     // Rien encore : trois départs possibles, sans autre texte.
     if (!r.annonces.length && !envoi.length) {
-      var d0 = pan('Par quoi commencer ?'); d0.append(el('div', null, 'departs')); [['Je cherche un poste', 'Voir les offres et postuler avec mon CV.', '/carriere/candidats'], ['Je publie mon profil', 'Les recruteurs me trouvent, avec mon prénom seulement.', '/carriere/publier.html?type=demande'], ['Je recrute', 'Publier une offre et recevoir des CV.', '/carriere/publier.html?type=offre']].forEach(function (x) { var l = lien('', x[2], 'depart'); l.append(el('b', x[0]), el('span', x[1])); d0.lastChild.append(l); }); L.push(['debut', 'Commencer', 0, d0]);
+      var d0 = pan('Par quoi commencer ?'); d0.append(el('div', null, 'departs')); [['Je cherche un poste', 'Voir les offres et postuler avec mon CV.', '/carriere/candidats'], ['Je publie mon profil', 'Les recruteurs me trouvent, avec mon prénom seulement.', '/carriere/publier.html?type=demande'], ['Je recrute', 'Publier une offre et recevoir des CV.', '/carriere/publier.html?type=offre']].filter(function (x, i) { return estC ? i < 2 : estP ? i === 2 : true; }).forEach(function (x) { var l = lien('', x[2], 'depart'); l.append(el('b', x[0]), el('span', x[1])); d0.lastChild.append(l); }); L.push(['debut', 'Commencer', 0, d0]);
     }
     var fiche = function (x) {
       var offre = x.sens === 'offre', n = x.matchs, k = el('article', null, 'ma-fiche'), h = el('div', null, 'ma-tete'), g = el('div'), u = '/carriere/gerer.html#' + x.jeton, bas = el('div', null, 'duo');
@@ -131,19 +141,20 @@
       var pm = pan('Messages des recruteurs'); if (!mes.length) pm.append(el('p', 'Aucun message pour l\'instant. Vous serez prévenu par e-mail.', 'st-aide'));
       mes.forEach(function (x) { var k = x[1], d = el('article', null, 'mot'); d.append(el('b', k.nom), el('p', 'Le ' + new Date(k.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }), 'st-aide'), el('p', k.message, 'corps-mot'), lien('Répondre à ' + k.email, 'mailto:' + encodeURIComponent(k.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Votre message pour « ' + x[0].titre + ' »'))); pm.append(d); }); L.push(['messages', 'Messages', mes.length, pm]);
     }
-    if (!recrute || cherche || cvs.length) {
+    if ((!recrute && !estP) || cherche || cvs.length) {
       var pc = pan('Mes CV', 'Un CV par métier visé. Chacun reste sur votre appareil, sauf si vous l\'enregistrez dans votre compte.');
       cvs.forEach(function (x) { var l = lien('', '/carriere/cv.html#' + x.id, 'ma-ligne'), g = el('span'); g.append(el('b', x.t || 'CV')); l.append(g, el('em', x.d ? 'Dans mon compte' : 'Sur cet appareil', x.d ? 'st-publiee' : '')); pc.append(l); });
       pc.append(lien(cvs.length ? 'Créer un autre CV' : 'Créer un CV', '/carriere/cv.html', 'b' + (cvs.length ? ' c' : ''))); L.push(['cv', 'Mes CV', cvs.length, pc]);
     }
     var pa = pan('Mes alertes', 'Un e-mail quand une annonce paraît dans votre métier et votre ville.');
     r.alertes.forEach(function (x) { var l = lien('', '/carriere/alertes.html#' + x.jeton, 'ma-ligne'), g = el('span'); g.append(el('b', x.sens === 'entreprise' ? 'Nouveaux profils' : 'Nouvelles offres'), el('span', (x.metier || 'Tous les métiers') + ', ' + (x.ville || 'toutes les villes'))); l.append(g, el('em', 'Active', 'st-publiee')); pa.append(l); });
-    var da = el('div', null, 'duo'); if (!r.alertes.some(function (x) { return x.sens === 'candidat'; }) && (!recrute || cherche)) da.append(lien('Être prévenu des offres', '/carriere/candidats#alertes', 'b c')); if (!r.alertes.some(function (x) { return x.sens === 'entreprise'; }) && (recrute || !cherche)) da.append(lien('Être prévenu des profils', '/carriere/entreprises#alertes', 'b c')); pa.append(da); L.push(['alertes', 'Alertes', r.alertes.length, pa]);
+    var da = el('div', null, 'duo'); if (!estP && !r.alertes.some(function (x) { return x.sens === 'candidat'; }) && (!recrute || cherche)) da.append(lien('Être prévenu des offres', '/carriere/candidats#alertes', 'b c')); if (!estC && !r.alertes.some(function (x) { return x.sens === 'entreprise'; }) && (recrute || !cherche)) da.append(lien('Être prévenu des profils', '/carriere/entreprises#alertes', 'b c')); pa.append(da); L.push(['alertes', 'Alertes', r.alertes.length, pa]);
 
     // Réglages : badge, logiciel, déconnexion, effacement
     var f = pan('Réglages'), d = el('div', null, 'duo'), of = offres[0], ouvrir = function (b) { b.disabled = true; T.versLogiciel(of ? of.nom : '', of ? of.ville : '').finally(function () { b.disabled = false; }); };
     if (recrute) { var zb = el('div', null, 'sous-b'); f.append(zb); badge(zb, s, of); }
-    var lg = el('div', null, 'sous-b'); lg.append(el('h3', 'Devis et factures'), el('p', 'Le même compte ouvre le logiciel Tafir. Rien à recréer.', 'st-aide'), bt('Ouvrir le logiciel', 'c', ouvrir)); f.append(lg);
+    if (ty.type) { var zt = el('div', null, 'sous-b'); zt.append(el('h3', TYPES[ty.type]), el('p', estC ? 'Pour recruter ou faire des factures, créez un autre compte avec une autre adresse.' : 'Pour chercher un poste, créez un compte candidat avec une autre adresse.', 'st-aide')); if (ty.modifiable) zt.append(bt('Changer le type de compte', 'c', function () { choisir(espace, ty.type); })); f.append(zt); }
+    var lg = el('div', null, 'sous-b'); if (!estC) lg.append(el('h3', 'Devis et factures'), el('p', 'Le même compte ouvre le logiciel Tafir. Rien à recréer.', 'st-aide'), bt('Ouvrir le logiciel', 'c', ouvrir)); if (!estC) f.append(lg);
     d.append(bt('Me déconnecter', 'c', async function (b) { b.disabled = true; await T.sortir(); location.replace('/carriere'); }));
     if (r.annonces.length || r.alertes.length || dist.length) d.append(bt('Effacer mes annonces, alertes et CV', 'r', async function (b) { if (!confirm('Effacer toutes vos annonces, les messages reçus, vos alertes et les CV enregistrés dans votre compte ? C\'est définitif.')) return; b.disabled = true; var x = await serveur((await T.session()) || s, { action: 'compte_effacer' }); if (x.erreur) { b.disabled = false; return p.dire(x.erreur, true); } espace(); }));
     var sup = el('p', null, 'st-aide'); sup.append('Pour supprimer le compte lui-même, écrivez à ', lien('contact@tafir.fr', 'mailto:contact@tafir.fr?subject=Supprimer%20mon%20compte'), ' depuis cette adresse. Le compte sert aussi aux factures, si vous les utilisez.'); var cp = el('div', null, 'sous-b'); cp.append(el('h3', 'Mon compte'), d, p, sup); f.append(cp); L.push(['reglages', 'Réglages', 0, f]);

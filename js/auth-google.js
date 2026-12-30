@@ -57,6 +57,7 @@ async function finaliserConnexionOAuth(accessToken, refreshToken) {
     if (!r.ok || !u || !u.id) throw new Error('Connexion Google impossible');
     try { localStorage.setItem('bp_remember_v2', '1'); } catch (e) {}
     sb._setSession({ access_token: accessToken, refresh_token: refreshToken, user: u });
+    if (await compteCandidat(u, accessToken)) { chargementGoogle(false); return; }
     if (await compteGoogleANouveau(u, accessToken)) { chargementGoogle(false); await demanderTypeCompte(u, accessToken); chargementGoogle(true); }
     await apresConnexionVerifierTelephone();
     chargementGoogle(false);
@@ -67,6 +68,24 @@ async function finaliserConnexionOAuth(accessToken, refreshToken) {
   }
 }
 
+
+// ── Une adresse = un seul type de compte ────────────────────────────────
+// Vrai si cette adresse est celle d'un compte candidat : le logiciel reste fermé et la personne est orientée.
+// Sans réponse du serveur, rien n'est bloqué.
+async function typeCompte(tok, choix) {
+  try { var r = await fetch('/api/stages', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ action: 'type', choix: choix || '' }) }); return r.ok ? await r.json() : null; } catch (e) { return null; }
+}
+async function compteCandidat(u, tok) {
+  try { if (localStorage.getItem('tafir_type_ok') === u.id) return false; } catch (e) {}
+  var x = await typeCompte(tok); if (!x) return false;
+  if (x.type !== 'candidat') { window._typeCompte = x.type || ''; if (!x.ancien && (x.libre || x.type)) try { localStorage.setItem('tafir_type_ok', u.id); } catch (e) {} return false; }
+  var d = document.getElementById('compte-candidat'); if (d) return true; d = document.createElement('div'); d.id = 'compte-candidat';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0F1F1A;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  d.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:24px;color:#14241F"><div style="font-size:20px;font-weight:800">Cette adresse est celle d’un compte candidat</div><p id="cd-mail" style="font-size:14px;color:#4C5A53;margin:10px 0 0;overflow-wrap:anywhere"></p><p style="font-size:15px;line-height:1.5;margin:10px 0 18px">Une adresse e-mail sert à un seul type de compte. Pour vos factures ou votre cabinet, créez un compte avec une autre adresse.</p><button type="button" id="cd-autre" class="a-btn" style="border:0;border-radius:12px;background:#1B5E4B;color:#fff;font:inherit;font-weight:700;padding:14px;cursor:pointer;width:100%">Utiliser une autre adresse</button><a href="/carriere/compte.html" style="display:block;text-align:center;margin-top:14px;padding:8px;color:#1B5E4B;font-weight:700">Aller à mon espace candidat</a></div>';
+  document.body.appendChild(d); document.getElementById('cd-mail').textContent = u.email || '';
+  document.getElementById('cd-autre').onclick = async function () { this.disabled = true; try { await fetch(SUPABASE_URL + '/auth/v1/logout?scope=local', { method: 'POST', headers: _hdrG(tok) }); } catch (e) {} ['bp_t', 'bp_r', 'bp_u', 'bp_remember_v2', 'tafir_compte'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); location.replace('/app.html'); };
+  return true;
+}
 
 // ── Choix du type de compte à la première connexion Google ──────────────
 function _hdrG(tok) { return { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' }; }
@@ -128,7 +147,7 @@ function demanderTypeCompte(u, tok) {
       '<input id="cc-societe" type="text" maxlength="120" style="width:100%;box-sizing:border-box;margin-top:4px;padding:11px;border:1.5px solid #DDE3DA;border-radius:10px;font:inherit"></div>' +
       '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#4C5A53;margin-top:14px"><input type="checkbox" id="cc-cgu" style="margin-top:2px"><span>J’accepte les <a href="legal.html#cgu" target="_blank" style="color:#1B6B52">conditions d’utilisation</a> et la <a href="legal.html#confidentialite" target="_blank" style="color:#1B6B52">politique de confidentialité</a>.</span></label>' +
       '<div id="cc-err" style="color:#B3261E;font-size:13px;margin-top:8px;min-height:16px"></div>' +
-      '<button type="button" id="cc-ok" class="a-btn" style="margin-top:6px;width:100%">Continuer</button>' +
+      '<button type="button" id="cc-ok" class="a-btn" style="border:0;border-radius:12px;background:#1B5E4B;color:#fff;font:inherit;font-weight:700;padding:14px;cursor:pointer;margin-top:6px;width:100%">Continuer</button>' +
       ((u.user_metadata || {}).origine === 'carriere' ? '<div style="text-align:center;margin-top:12px;font-size:13.5px"><a href="/carriere/compte.html" style="color:#1B6B52">Revenir aux stages et emplois</a></div>' : '') + '</div>';
     document.body.appendChild(d);
     var role = '', venu = null;
@@ -144,6 +163,8 @@ function demanderTypeCompte(u, tok) {
     }
     document.getElementById('cc-ent').onclick = function () { pick('entreprise'); };
     document.getElementById('cc-cpt').onclick = function () { pick('comptable'); };
+    // Type déjà choisi côté Carrière : on ne le redemande pas.
+    if (window._typeCompte === 'entreprise' || window._typeCompte === 'comptable') { pick(window._typeCompte); document.getElementById(window._typeCompte === 'entreprise' ? 'cc-cpt' : 'cc-ent').style.display = 'none'; }
     document.getElementById('cc-ok').onclick = async function () {
       var err = document.getElementById('cc-err'), btn = this;
       if (!role) { err.textContent = 'Choisissez entreprise ou cabinet.'; return; }
@@ -160,6 +181,7 @@ function demanderTypeCompte(u, tok) {
         if (!r.ok || !nu || !nu.id) throw new Error('Enregistrement impossible');
         sb.user = nu;
         try { localStorage.setItem('bp_u', JSON.stringify(nu)); } catch (e) {}
+        await typeCompte(tok, role);
         d.remove(); resolve(true);
       } catch (e) { btn.disabled = false; err.textContent = 'Échec de l’enregistrement. Réessayez.'; }
     };
