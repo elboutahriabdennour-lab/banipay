@@ -89,6 +89,10 @@
       try { var s = await session(); if (!s || (k === 'carriere_le' && s.app)) return; var c = 'tafir_marque_' + k, x = lire(), id = (x && x.u && x.u.id) || ''; if (localStorage.getItem(c) === (id || '1')) return; var d = {}; d[k] = new Date().toISOString(); var r = await appel('user', { data: d }, s.t, 'PUT'); if (!r.ko) poser(c, id || '1'); } catch (e) {}
     },
     // Passer au logiciel de factures avec le même compte, sans se reconnecter. Le nom et la ville déjà donnés servent à remplir le profil.
+    // Chiffres et candidatures : la base répond seulement à un administrateur, null pour tous les autres.
+    adminTout: async function () {
+      try { var s = await session(); if (!s) return null; var r = await fetch(URL_B + '/rest/v1/rpc/admin_carriere', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + s.t, 'Content-Type': 'application/json' }, body: '{}' }), d = r.ok ? await r.json() : null; return d && Array.isArray(d.annonces) ? d : null; } catch (e) { return null; }
+    },
     // Vrai seulement pour un administrateur de Tafir. La base décide, pas cette page.
     admin: async function () {
       try { var s = await session(); if (!s) return false; var r = await fetch(URL_B + '/rest/v1/rpc/est_admin', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + s.t, 'Content-Type': 'application/json' }, body: '{}' }); return r.ok && (await r.json()) === true; } catch (e) { return false; }

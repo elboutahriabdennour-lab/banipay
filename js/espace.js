@@ -74,15 +74,33 @@
   }
   var ETAT = { a_confirmer: 'À confirmer', a_valider: 'Bientôt en ligne', publiee: 'En ligne', fermee: 'Fermée', refusee: 'Non publiée', expiree: 'Terminée' };
   function dit(n, un, des) { return n + ' ' + (n > 1 ? des : un); }
+  // Administrateur : combien de personnes ont vu et postulé, et qui, annonce par annonce.
+  function administrer(d, pan) {
+    var p = pan('Administration'), t = el('div', null, 'adm-n'), avec = 0, ETAPE = { nouveau: 'À traiter', retenu: 'Retenue', attente: 'En attente', refuse: 'Non retenue' }, jr = function (x) { return new Date(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
+    d.annonces.forEach(function (a) { if (a.sens === 'offre') avec += (a.gens || []).filter(function (g) { return g.cv; }).length; });
+    [[d.candidatures, 'Candidatures'], [avec, 'Avec un CV'], [d.vues, 'Vues des annonces'], [d.offres, 'Offres en ligne'], [d.profils, 'Profils en ligne'], [d.messages, 'Messages de recruteurs']].forEach(function (x) { var k = el('div'); k.append(el('b', String(x[0])), el('span', x[1])); t.append(k); }); p.append(t);
+    var bloc = function (titre, l, vide, of) {
+      p.append(el('h3', titre, 'adm-t')); if (!l.length) return p.append(el('p', vide, 'st-aide'));
+      l.forEach(function (a) {
+        var k = el('article', null, 'ma-fiche'), g = a.gens || [], cv = g.filter(function (x) { return x.cv; }).length, ligne = a.statut === 'publiee', h = el('h3'), n = a.contacts; if (ligne) h.append(lien(a.titre, '/carriere/a/' + a.slug)); else h.textContent = a.titre;
+        k.append(h, el('p', [a.nom, a.ville, ligne ? 'en ligne' : 'terminée'].join(', '), 'st-aide'), el('p', of ? (n ? dit(n, 'personne a postulé', 'personnes ont postulé') + ', dont ' + cv + ' avec un CV.' : 'Personne n\'a encore postulé.') : (n ? dit(n, 'recruteur a écrit.', 'recruteurs ont écrit.') : 'Aucun message de recruteur.') + (a.cv ? ' CV joint.' : ' Pas de CV.'), 'ma-m'), el('p', dit(a.vues.total, 'personne a vu cette annonce', 'personnes ont vu cette annonce') + ', dont ' + a.vues.semaine + ' ces 7 derniers jours.', 'st-aide'));
+        if (g.length) { var q = el('div', null, 'adm-g'); g.forEach(function (x) { var r = el('div', null, 'ma-ligne'), s = el('span'); s.append(el('b', x.nom), el('span', x.email), el('span', (of ? (x.cv ? 'Avec CV, ' : 'Sans CV, ') : '') + 'le ' + jr(x.le))); r.append(s); if (of) r.append(el('em', ETAPE[x.statut] || '', x.statut === 'retenu' ? 'st-publiee' : '')); q.append(r); }); k.append(q); }
+        p.append(k);
+      });
+    };
+    bloc('Qui a postulé', d.annonces.filter(function (a) { return a.sens === 'offre'; }), 'Aucune offre pour l\'instant.', true); bloc('Profils des candidats', d.annonces.filter(function (a) { return a.sens === 'demande'; }), 'Aucun profil pour l\'instant.', false);
+    var b = bt('Ouvrir toute l\'administration', 'c', function () { T.versLogiciel('', '', '/admin'); }); p.append(b); return p;
+  }
   async function espace() {
     var s = await T.session(); if (!s) return entree('entrer');
+    if (new URLSearchParams(location.search).get('admin')) { history.replaceState(null, '', location.pathname); if (await T.admin()) return T.versLogiciel('', '', '/admin'); }
     var nom = T.nom(s.u).split(' ')[0]; tete(nom ? 'Bonjour ' + nom : 'Mon espace', s.u.email);
     var c = el('div', null, 'large ges'); c.append(el('p', 'Chargement…', 'etat')); z.replaceChildren(c);
-    var tout = await Promise.all([serveur(s, { action: 'compte' }), serveur(s, { action: 'mes_candidatures' }), serveur(s, { action: 'cv_liste' })]), r = tout[0];
+    var tout = await Promise.all([serveur(s, { action: 'compte' }), serveur(s, { action: 'mes_candidatures' }), serveur(s, { action: 'cv_liste' }), T.adminTout()]), r = tout[0];
     if (r.statut === 401) { await T.sortir(); return entree('entrer', 'Votre connexion a expiré. Reconnectez-vous.'); }
     c.replaceChildren(); var p = msg(), pan = function (t, aide) { var x = el('section', null, 'pan'); if (t) x.append(el('h2', t)); if (aide) x.append(el('p', aide, 'st-aide')); return x; };
     if (r.erreur) { var q = pan(); q.append(el('p', r.erreur, 'st-msg ko'), bt('Réessayer', 'c', espace)); c.append(q); return; }
-    T.admin().then(function (oui) { if (!oui || !c.isConnected) return; var q = el('div', null, 'a-admin'); q.append(el('p', 'Vous êtes administrateur : annonces, candidatures, vues et inscrits.'), bt('Ouvrir l\'administration', '', function () { T.versLogiciel('', '', '/admin'); })); c.prepend(q); });
+    if (!tout[3]) T.admin().then(function (oui) { if (!oui || !c.isConnected) return; var q = el('div', null, 'a-admin'); q.append(el('p', 'Vous êtes administrateur : annonces, candidatures, vues et inscrits.'), bt('Ouvrir l\'administration', '', function () { T.versLogiciel('', '', '/admin'); })); c.prepend(q); });
     var A = window.TafirAnnonces, envoi = Array.isArray(tout[1].candidatures) ? tout[1].candidatures : [], dist = Array.isArray(tout[2].cv) ? tout[2].cv : [], lc = [];
     try { var v = JSON.parse(localStorage.getItem('tafir_cv') || 'null'); lc = Array.isArray(v) ? v : []; } catch (e) {}
     var cvs = dist.map(function (x) { return { id: x.id, t: x.nom, d: true }; }); lc.forEach(function (x) { if (x && !cvs.some(function (y) { return y.id === x.id; })) cvs.push({ id: x.id, t: x.titre || x.poste || x.metier, d: false }); });
@@ -129,6 +147,7 @@
     d.append(bt('Me déconnecter', 'c', async function (b) { b.disabled = true; await T.sortir(); location.replace('/carriere'); }));
     if (r.annonces.length || r.alertes.length || dist.length) d.append(bt('Effacer mes annonces, alertes et CV', 'r', async function (b) { if (!confirm('Effacer toutes vos annonces, les messages reçus, vos alertes et les CV enregistrés dans votre compte ? C\'est définitif.')) return; b.disabled = true; var x = await serveur((await T.session()) || s, { action: 'compte_effacer' }); if (x.erreur) { b.disabled = false; return p.dire(x.erreur, true); } espace(); }));
     var sup = el('p', null, 'st-aide'); sup.append('Pour supprimer le compte lui-même, écrivez à ', lien('contact@tafir.fr', 'mailto:contact@tafir.fr?subject=Supprimer%20mon%20compte'), ' depuis cette adresse. Le compte sert aussi aux factures, si vous les utilisez.'); var cp = el('div', null, 'sous-b'); cp.append(el('h3', 'Mon compte'), d, p, sup); f.append(cp); L.push(['reglages', 'Réglages', 0, f]);
+    if (tout[3]) L.unshift(['admin', 'Administration', 0, administrer(tout[3], pan)]);
     c.append(T.onglets(L));
   }
 
