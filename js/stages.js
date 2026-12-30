@@ -86,7 +86,7 @@
       volet.hidden = false;
       (pages[u] = pages[u] || fetch(u).then(function (r) { if (!r.ok) throw 0; return r.text(); })).then(function (h) {
         if (courant !== u) return; var d = new DOMParser().parseFromString(h, 'text/html'), a = d.querySelector('.fiche article'), t = d.querySelector('h1'), q = d.querySelector('.chez'), offre = c.dataset.sens === 'offre'; if (!a || !t) throw 0;
-        var tete = el('div', null, 'v-tete'), b = el('a', offre ? 'Répondre à cette offre' : 'Écrire à cette personne', 'b'), p = el('a', 'Ouvrir la page', 'b c'); b.href = u + '#contact'; p.href = u;
+        var tete = el('div', null, 'v-tete'), b = el('a', offre ? 'Postuler' : 'Écrire à cette personne', 'b'), p = el('a', 'Ouvrir la page', 'b c'); b.href = u + '#contact'; p.href = u;
         var duo = el('div', null, 'duo'); duo.append(b, p); tete.append(el('h2', t.textContent)); if (q) tete.append(document.importNode(q, true)); tete.append(duo);
         volet.replaceChildren(tete, document.importNode(a, true)); volet.scrollTop = 0; volet.querySelectorAll('.st-partage').forEach(partage);
         if (voulu) setTimeout(function () { if (courant === u && document.visibilityState === 'visible') api({ action: 'vue', slug: u.split('/').pop() }); }, 3000);
@@ -141,14 +141,15 @@
   }
 
   // Publier, écrire et recevoir des alertes demandent un compte. Sans connexion, le formulaire laisse la place à l'encart de connexion.
-  function reserver(f, titre, texte, retour, suite) {
-    if (!f) return; var fermer = function () { f.hidden = true; f.after(T.porte(titre, texte, retour)); };
+  function reserver(f, titre, texte, retour, suite, pour) {
+    if (!f) return; var fermer = function () { f.hidden = true; f.after(T.porte(titre, texte, retour, pour)); };
     if (!T.connecte()) return fermer();
     T.session().catch(function () { return null; }).then(function (s) { if (s) suite(s); else fermer(); });
   }
   function adresse(id, s) { $(id).value = s.u.email; $(id).readOnly = true; }
   var ici0 = location.pathname + location.search;
-  reserver($('st-contact'), 'Connectez-vous pour écrire', 'Un compte gratuit suffit. Votre message part ensuite directement à l\'auteur de l\'annonce.', location.pathname + '#contact', function (s) { adresse('c-email', s); if (!$('c-nom').value) $('c-nom').value = T.nom(s.u); preparerCv(); });
+  var surOffre = $('st-contact') && $('st-contact').dataset.sens === 'offre';
+  reserver($('st-contact'), surOffre ? 'Créez votre compte candidat pour postuler' : 'Connectez-vous pour écrire à ce candidat', surOffre ? 'Il est gratuit. Vous revenez ensuite ici pour envoyer votre message et votre CV. Déjà un compte ? Utilisez le même bouton.' : 'Un compte recruteur gratuit suffit. Votre message part ensuite directement au candidat.', location.pathname + '#contact', function (s) { adresse('c-email', s); if (!$('c-nom').value) $('c-nom').value = T.nom(s.u); preparerCv(); }, surOffre ? 'candidat' : 'recruteur');
   reserver($('st-alertes'), 'Connectez-vous pour activer vos alertes', 'Un compte gratuit suffit.', location.pathname + '#alertes', function (s) { adresse('l-email', s); });
 
   // Candidature : un des CV de la personne (mis en PDF ici, sur son appareil) ou un PDF à elle.
@@ -173,7 +174,7 @@
     var cv = null; try { cv = await lireCv(); } catch (e) { b.disabled = false; return dire(z, 'Le CV n\'a pas pu être préparé. Choisissez-en un autre, ou « Sans CV ».', true); }
     var r = await api({ action: 'contacter', cv: cv, slug: fc.dataset.slug, nom: $('c-nom').value, email: $('c-email').value, message: $('c-msg').value, accord: $('c-ok').checked, site: $('c-site').value });
     if (r.erreur) { b.disabled = false; return dire(z, r.erreur, true); }
-    dire(z, (cv ? 'Message et CV envoyés.' : 'Message envoyé.') + ' La réponse arrivera dans votre boîte e-mail.'); $('c-msg').value = ''; etape('stage-contact');
+    dire(z, (surOffre ? (cv ? 'Candidature envoyée, avec votre CV.' : 'Candidature envoyée, sans CV.') : 'Message envoyé.') + ' La réponse arrivera dans votre boîte e-mail.'); $('c-msg').value = ''; etape('stage-contact');
   });
 
   function ici(s) { ['offre', 'demande'].forEach(function (k) { var n = $('n-' + k); if (n) { if (k === s) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); } }); }

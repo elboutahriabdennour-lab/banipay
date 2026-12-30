@@ -1,6 +1,7 @@
 // Tafir — espace.js : page « Mon compte » de la partie Stages et emplois.
 (function () {
   var z = document.getElementById('compte-app'), T = window.TafirCompte, retour = T.interne(new URLSearchParams(location.search).get('retour') || '');
+  var pour = new URLSearchParams(location.search).get('pour');
   function el(t, x, c) { var e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }
   function bt(x, c, f) { var b = el('button', x, 'b ' + c); b.type = 'button'; b.onclick = function () { f(b); }; return b; }
   function lien(x, u, c) { var a = el('a', x, c); a.href = u; return a; }
@@ -16,7 +17,7 @@
   // Créer un compte ou se connecter
   function entree(mode, alerte, adresse) {
     var neuf = mode !== 'entrer', c = el('div', null, 'large acces'), f = el('form', null, 'boite'), p = msg(); f.noValidate = true;
-    tete(neuf ? 'Créez votre compte' : 'Connectez-vous', 'Gratuit. Vos annonces, vos messages et vos alertes au même endroit.');
+    tete(neuf ? 'Créez votre compte' + (pour === 'candidat' ? ' candidat' : pour === 'recruteur' ? ' recruteur' : '') : 'Connectez-vous', pour === 'candidat' ? 'Gratuit. Vous revenez ensuite à l\'offre pour postuler.' : pour === 'recruteur' ? 'Gratuit. Vous revenez ensuite au profil pour écrire au candidat.' : 'Gratuit. Vos annonces, vos messages et vos alertes au même endroit.');
     var s = el('div', null, 'seg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Créer un compte ou se connecter');
     [['Créer un compte', 'creer'], ['Se connecter', 'entrer']].forEach(function (x) { var b = el('button', x[0]); b.type = 'button'; b.setAttribute('aria-pressed', String(x[1] === (neuf ? 'creer' : 'entrer'))); b.onclick = function () { entree(x[1], '', i[1].value); }; s.append(b); });
     f.append(s);
