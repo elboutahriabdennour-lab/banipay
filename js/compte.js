@@ -53,8 +53,16 @@
     a.className = 'b' + (dansAppli() ? '' : ' c'); a.href = window.TafirCompte.lien(u, pour); a.textContent = 'Utiliser mon e-mail'; d.append(a); return d;
   }
 
+  // Onglets d'une page personnelle : un sujet à la fois. liste = [identifiant, titre, nombre, contenu].
+  function onglets(liste, debut) {
+    var z = document.createElement('div'), m = document.createElement('div'); m.className = 'ong'; m.setAttribute('role', 'tablist'); z.append(m);
+    var ouvrir = function (k) { liste.forEach(function (x) { var o = x[0] === k; x.b.setAttribute('aria-selected', o); x.b.tabIndex = o ? 0 : -1; x[3].hidden = !o; }); };
+    liste.forEach(function (x, i) { var b = x.b = document.createElement('button'); b.type = 'button'; b.id = 'ong-' + x[0]; b.setAttribute('role', 'tab'); b.append(x[1]); if (x[2]) { var n = document.createElement('span'); n.textContent = x[2]; b.append(n); } b.onclick = function () { ouvrir(x[0]); }; b.onkeydown = function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { var y = liste[(i + d + liste.length) % liste.length]; ouvrir(y[0]); y.b.focus(); } }; x[3].setAttribute('role', 'tabpanel'); x[3].setAttribute('aria-labelledby', b.id); m.append(b); z.append(x[3]); });
+    ouvrir(debut || liste[0][0]); z.ouvrir = ouvrir; return z;
+  }
+
   window.TafirCompte = {
-    porte: porte, G: G, jetable: function (e) { return JETABLE.test(e); },
+    porte: porte, onglets: onglets, G: G, jetable: function (e) { return JETABLE.test(e); },
     session: session, connecte: function () { return !!lire(); }, nom: nomDe, interne: interne, dansAppli: dansAppli,
     lien: function (u, pour) { return '/carriere/compte.html' + (u ? '?retour=' + encodeURIComponent(u) + (pour ? '&pour=' + pour : '') : ''); },
     google: function (u) { noterRetour(u); location.href = URL_B + '/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=' + adresseRetour(); },

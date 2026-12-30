@@ -1,4 +1,4 @@
-// Tafir — espace.js : page « Mon compte » de la partie Stages et emplois.
+// Tafir — espace.js : page « Mon espace » de la partie Stages et emplois.
 (function () {
   var z = document.getElementById('compte-app'), T = window.TafirCompte, retour = T.interne(new URLSearchParams(location.search).get('retour') || '');
   var pour = new URLSearchParams(location.search).get('pour');
@@ -57,6 +57,16 @@
     f.onsubmit = async function (e) { e.preventDefault(); if (mdpKo(m[1].value)) return p.dire(mdpKo(m[1].value), true); ok.disabled = true; var r = await T.motDePasse(m[1].value); ok.disabled = false; if (r.ko) return p.dire(r.ko, true); apres(); }; c.append(f); z.replaceChildren(c);
   }
 
+  // Badge « Entreprise vérifiée », pour qui publie des offres.
+  async function badge(z, s, o1) {
+    var re = await serveur(s, { action: 'entreprise' }); if (re.erreur) return; var E = re.entreprise; z.append(el('h3', 'Badge « Entreprise vérifiée »'));
+    if (E && E.statut !== 'refusee') return z.append(el('p', E.statut === 'verifiee' ? 'Votre structure « ' + E.nom + ' » est vérifiée. Le badge apparaît sur les offres publiées à ce nom.' : 'Demande reçue pour « ' + E.nom + ' ». Nous contrôlons l\'ICE, puis nous vous écrivons.', 'st-aide'));
+    var fe = el('form', null, 'st-deux verifier'), ze = msg(); fe.noValidate = true; if (E) z.append(el('p', 'La vérification n\'a pas abouti. Corrigez les informations et renvoyez-les.', 'st-msg ko'));
+    z.append(el('p', 'Il rassure les candidats. Il suffit du nom exact et de l\'ICE de votre structure.', 'st-aide'));
+    var q = [['e-nom', 'Nom de la structure', 'text', o1 ? o1.nom : ''], ['e-ice', 'ICE (15 chiffres)', 'text', ''], ['e-site', 'Site ou page LinkedIn (facultatif)', 'text', '']].map(function (y) { var d = el('div'), a = champ(y[0], y[1], y[2], 'off'); a[1].value = y[3]; if (y[0] === 'e-ice') a[1].inputMode = 'numeric'; d.append(a[0], a[1]); fe.append(d); return a[1]; }), be = el('button', 'Demander le badge', 'b c'); be.type = 'submit'; var de = el('div', null, 'pleine'); de.append(be, ze); fe.append(de);
+    fe.onsubmit = async function (ev) { ev.preventDefault(); be.disabled = true; var x = await serveur((await T.session()) || s, { action: 'entreprise', nom: q[0].value, ice: q[1].value, site: q[2].value }); be.disabled = false; if (x.erreur) return ze.dire(x.erreur, true); z.replaceChildren(); badge(z, s, o1); }; z.append(fe);
+  }
+
   // Mon compte
   async function serveur(s, corps) {
     var r, d = {}; try { r = await fetch('/api/stages', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.t }, body: JSON.stringify(corps) }); d = await r.json(); } catch (e) { return { erreur: 'Connexion impossible. Vérifiez votre réseau puis réessayez.' }; }
@@ -66,67 +76,56 @@
   function dit(n, un, des) { return n + ' ' + (n > 1 ? des : un); }
   async function espace() {
     var s = await T.session(); if (!s) return entree('entrer');
-    var nom = T.nom(s.u).split(' ')[0]; tete(nom ? 'Bonjour ' + nom : 'Mon compte', s.u.email);
+    var nom = T.nom(s.u).split(' ')[0]; tete(nom ? 'Bonjour ' + nom : 'Mon espace', s.u.email);
     var c = el('div', null, 'large ges'); c.append(el('p', 'Chargement…', 'etat')); z.replaceChildren(c);
-    var r = await serveur(s, { action: 'compte' });
+    var tout = await Promise.all([serveur(s, { action: 'compte' }), serveur(s, { action: 'mes_candidatures' }), serveur(s, { action: 'cv_liste' })]), r = tout[0];
     if (r.statut === 401) { await T.sortir(); return entree('entrer', 'Votre connexion a expiré. Reconnectez-vous.'); }
-    c.replaceChildren(); var p = msg();
-    var pub = el('div', null, 'duo'); pub.append(lien('Publier une recherche', '/carriere/publier.html?type=demande', 'b'), lien('Publier une offre', '/carriere/publier.html?type=offre', 'b c')); c.append(pub);
-    if (r.erreur) { var q = el('div', null, 'bloc'); q.append(el('p', r.erreur, 'st-msg ko'), bt('Réessayer', 'c', espace)); c.append(q); }
-    else {
-      var a = el('section', null, 'bloc'); a.append(el('h2', 'Mes annonces')); c.append(a);
-      if (!r.annonces.length) a.append(el('p', 'Vous n\'avez pas encore d\'annonce. Une fois publiée, elle apparaît ici avec les correspondances.', 'st-aide'));
-      var mes = [];
-      var A = window.TafirAnnonces, tot = { v: 0, m: 0, c: 0 };
-      r.annonces.forEach(function (x) {
-        var offre = x.sens === 'offre', n = x.matchs, k = el('article', null, 'ma-carte'), l = lien('', '/carriere/gerer.html#' + x.jeton, 'ma-ligne'), g = el('span');
-        g.append(el('b', x.titre), el('span', (offre ? 'Offre' : 'Recherche') + ', ' + x.ville)); l.append(g, el('em', ETAT[x.statut] || '', 'st-' + x.statut)); k.append(l);
-        if (offre && x.messages.length) { var tc = lien('Voir et traiter ' + (x.messages.length > 1 ? 'les ' + x.messages.length + ' candidatures' : 'la candidature'), '/carriere/gerer.html#' + x.jeton, 'b'); k.append(tc); }
-        if (x.vues && x.statut !== 'a_valider' && x.statut !== 'a_confirmer') k.append(el('p', A.vues(x.vues), 'consulte'));
-        if (x.proches && x.proches.length) {
-          k.append(el('h3', offre ? dit(n, 'profil correspond', 'profils correspondent') : dit(n, 'offre correspond', 'offres correspondent')));
-          x.proches.slice(0, 3).forEach(function (m) { k.append(A.proche(x, m)); });
-          if (n > 3) k.append(lien('Voir les ' + n + ' correspondances', '/carriere/gerer.html#' + x.jeton));
-        } else if (x.statut === 'publiee') k.append(el('p', 'Pas encore de correspondance. Un e-mail vous prévient dès qu\'il y en a une.', 'st-aide'));
-        a.append(k); tot.v += (x.vues || {}).total || 0; tot.m += n; tot.c += x.messages.length; x.messages.forEach(function (q) { mes.push([x, q]); });
-      });
-      if (r.annonces.length) {
-        var ch = document.getElementById('c-chiffres'); ch.replaceChildren(); ch.hidden = false;
-        (r.annonces[0].vues ? [[tot.v, tot.v > 1 ? 'consultations' : 'consultation']] : []).concat([[tot.m, tot.m > 1 ? 'correspondances' : 'correspondance'], [tot.c, tot.c > 1 ? 'messages reçus' : 'message reçu']]).forEach(function (y) { var d = el('div'); d.append(el('dt', y[1]), el('dd', String(y[0]))); ch.append(d); });
-      }
-      var b = el('section', null, 'bloc'); b.append(el('h2', 'Messages reçus')); c.append(b); mes.sort(function (x, y) { return new Date(y[1].le) - new Date(x[1].le); });
-      if (!mes.length) b.append(el('p', 'Aucun message pour l\'instant.', 'st-aide'));
-      mes.forEach(function (x) { var k = x[1], d = el('article', null, 'mot'); d.append(el('b', k.nom), el('p', 'Pour « ' + x[0].titre + ' », le ' + new Date(k.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }), 'st-aide'), el('p', k.message, 'corps-mot'), lien('Répondre à ' + k.email, 'mailto:' + encodeURIComponent(k.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Votre message pour « ' + x[0].titre + ' »'))); b.append(d); });
-      var e = el('section', null, 'bloc'); e.append(el('h2', 'Mes alertes')); c.append(e);
-      r.alertes.forEach(function (x) { var l = lien('', '/carriere/alertes.html#' + x.jeton, 'ma-ligne'), g = el('span'); g.append(el('b', x.sens === 'entreprise' ? 'Nouveaux profils' : 'Nouvelles offres'), el('span', (x.metier || 'Tous les métiers') + ', ' + (x.ville || 'toutes les villes'))); l.append(g, el('em', 'Active', 'st-publiee')); e.append(l); });
-      if (!r.alertes.length) { var n = el('p', null, 'st-aide'); n.append('Aucune alerte. ', lien('Être prévenu des offres', '/carriere/candidats#alertes'), ' ou ', lien('des nouveaux profils', '/carriere/entreprises#alertes'), '.'); e.append(n); }
+    c.replaceChildren(); var p = msg(), pan = function (t, aide) { var x = el('section', null, 'pan'); if (t) x.append(el('h2', t)); if (aide) x.append(el('p', aide, 'st-aide')); return x; };
+    if (r.erreur) { var q = pan(); q.append(el('p', r.erreur, 'st-msg ko'), bt('Réessayer', 'c', espace)); c.append(q); return; }
+    var A = window.TafirAnnonces, envoi = Array.isArray(tout[1].candidatures) ? tout[1].candidatures : [], dist = Array.isArray(tout[2].cv) ? tout[2].cv : [], lc = [];
+    try { var v = JSON.parse(localStorage.getItem('tafir_cv') || 'null'); lc = Array.isArray(v) ? v : []; } catch (e) {}
+    var cvs = dist.map(function (x) { return { id: x.id, t: x.nom, d: true }; }); lc.forEach(function (x) { if (x && !cvs.some(function (y) { return y.id === x.id; })) cvs.push({ id: x.id, t: x.titre || x.poste || x.metier, d: false }); });
+    var offres = r.annonces.filter(function (x) { return x.sens === 'offre'; }), dem = r.annonces.filter(function (x) { return x.sens === 'demande'; }), recrute = !!offres.length || r.alertes.some(function (x) { return x.sens === 'entreprise'; }), cherche = !!(dem.length || envoi.length || r.alertes.some(function (x) { return x.sens === 'candidat'; })), L = [];
+
+    // Rien encore : trois départs possibles, sans autre texte.
+    if (!r.annonces.length && !envoi.length) {
+      var d0 = pan('Par quoi commencer ?'); d0.append(el('div', null, 'departs')); [['Je cherche un poste', 'Voir les offres et postuler avec mon CV.', '/carriere/candidats'], ['Je publie mon profil', 'Les recruteurs me trouvent, avec mon prénom seulement.', '/carriere/publier.html?type=demande'], ['Je recrute', 'Publier une offre et recevoir des CV.', '/carriere/publier.html?type=offre']].forEach(function (x) { var l = lien('', x[2], 'depart'); l.append(el('b', x[0]), el('span', x[1])); d0.lastChild.append(l); }); L.push(['debut', 'Commencer', 0, d0]);
     }
-    // Badge « Entreprise vérifiée », pour qui publie des offres.
-    if (!r.erreur && (r.annonces.some(function (x) { return x.sens === 'offre'; }) || r.alertes.some(function (x) { return x.sens === 'entreprise'; }))) {
-      var re = await serveur(s, { action: 'entreprise' });
-      if (!re.erreur) { var en = el('section', null, 'bloc'), E = re.entreprise; en.append(el('h2', 'Badge « Entreprise vérifiée »')); c.append(en);
-        if (E && E.statut !== 'refusee') en.append(el('p', E.statut === 'verifiee' ? 'Votre structure « ' + E.nom + ' » est vérifiée. Le badge apparaît sur les offres publiées à ce nom.' : 'Demande reçue pour « ' + E.nom + ' ». Nous contrôlons l\'ICE, puis nous vous écrivons.', 'etat'));
-        else {
-          var fe = el('form', null, 'st-deux verifier'), ze = msg(), o1 = r.annonces.find(function (x) { return x.sens === 'offre'; }); fe.noValidate = true; if (E) en.append(el('p', 'La vérification n\'a pas abouti. Corrigez les informations et renvoyez-les.', 'st-msg ko'));
-          en.append(el('p', 'Un badge rassure les candidats. Il suffit du nom exact et de l\'ICE de votre structure.', 'st-aide'));
-          var q = [['e-nom', 'Nom de la structure', 'text', o1 ? o1.nom : ''], ['e-ice', 'ICE (15 chiffres)', 'text', ''], ['e-site', 'Site ou page LinkedIn (facultatif)', 'text', '']].map(function (y) { var d = el('div'), a = champ(y[0], y[1], y[2], 'off'); a[1].value = y[3]; if (y[0] === 'e-ice') a[1].inputMode = 'numeric'; d.append(a[0], a[1]); fe.append(d); return a[1]; }), be = el('button', 'Demander le badge', 'b c'); be.type = 'submit'; var de = el('div', null, 'pleine'); de.append(be, ze); fe.append(de);
-          fe.onsubmit = async function (ev) { ev.preventDefault(); be.disabled = true; var x = await serveur((await T.session()) || s, { action: 'entreprise', nom: q[0].value, ice: q[1].value, site: q[2].value }); be.disabled = false; if (x.erreur) return ze.dire(x.erreur, true); espace(); }; en.append(fe);
-        } }
+    var fiche = function (x) {
+      var offre = x.sens === 'offre', n = x.matchs, k = el('article', null, 'ma-fiche'), h = el('div', null, 'ma-tete'), g = el('div'), u = '/carriere/gerer.html#' + x.jeton, bas = el('div', null, 'duo');
+      g.append(el('h3', x.titre), el('p', x.ville + (x.statut === 'publiee' && x.vues ? '. ' + A.vues(x.vues) : ''), 'st-aide')); h.append(g, el('em', ETAT[x.statut] || '', 'st-' + x.statut)); k.append(h);
+      if (offre && x.messages.length) bas.append(lien('Traiter ' + (x.messages.length > 1 ? 'les ' + x.messages.length + ' candidatures' : 'la candidature'), u, 'b'));
+      else if (offre) k.append(el('p', 'Pas encore de candidature. Un e-mail vous prévient à chaque réponse.', 'st-aide'));
+      if (n) k.append(el('p', (offre ? dit(n, 'profil correspond', 'profils correspondent') : dit(n, 'offre correspond', 'offres correspondent')) + ' à cette annonce.', 'ma-m'));
+      bas.append(lien(n && !(offre && x.messages.length) ? (offre ? 'Voir les profils' : 'Voir les offres') : 'Gérer', u, offre && x.messages.length ? 'b c' : 'b')); k.append(bas); return k;
+    };
+    if (offres.length) { var po = pan('Mes offres'); offres.forEach(function (x) { po.append(fiche(x)); }); po.append(lien('Publier une autre offre', '/carriere/publier.html?type=offre', 'b c')); L.push(['offres', 'Mes offres', offres.length, po]); }
+    if (envoi.length) {
+      var pe = pan('Mes candidatures', 'Un recruteur peut vous répondre par e-mail à tout moment.'); envoi.forEach(function (x) { var l = lien('', x.enligne ? '/carriere/a/' + x.slug : '#', 'ma-ligne'), g = el('span'); if (!x.enligne) l.removeAttribute('href'); g.append(el('b', x.titre), el('span', [x.chez, x.ville, 'le ' + new Date(x.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })].join(', '))); l.append(g, el('em', x.reponse === 'retenu' ? 'Retenue' : x.reponse === 'refuse' ? 'Non retenue' : x.enligne ? 'Envoyée' : 'Offre terminée', x.reponse === 'retenu' ? 'st-publiee' : '')); pe.append(l); }); L.push(['envoi', 'Mes candidatures', envoi.length, pe]);
     }
-    // Passage vers le logiciel : mis en avant pour qui recrute, une ligne discrète pour les candidats.
-    var recrute = !r.erreur && (r.annonces.some(function (x) { return x.sens === 'offre'; }) || r.alertes.some(function (x) { return x.sens === 'entreprise'; })), of = !r.erreur && r.annonces.find(function (x) { return x.sens === 'offre'; });
-    var ouvrir = function (b) { b.disabled = true; T.versLogiciel(of ? of.nom : '', of ? of.ville : '').finally(function () { b.disabled = false; }); };
-    if (recrute) { var lg = el('section', null, 'bloc'); lg.append(el('h2', 'Vos devis et vos factures'), el('p', 'Le même compte ouvre le logiciel Tafir : devis, factures, clients, et un accès pour votre comptable. Rien à recréer.', 'st-aide'), bt('Ouvrir le logiciel', 'c', ouvrir)); c.append(lg); }
-    // Mes CV : ceux de cet appareil et ceux enregistrés dans le compte.
-    var cv = el('section', null, 'bloc'), lc = []; c.append(cv); try { var v = JSON.parse(localStorage.getItem('tafir_cv') || 'null'); lc = Array.isArray(v) ? v : []; } catch (e) {}
-    var rc = await serveur(s, { action: 'cv_liste' }), dist = Array.isArray(rc.cv) ? rc.cv : [], tous = dist.map(function (x) { return { id: x.id, t: x.nom, d: true }; }); lc.forEach(function (x) { if (x && !tous.some(function (y) { return y.id === x.id; })) tous.push({ id: x.id, t: x.titre || x.poste || x.metier, d: false }); });
-    cv.append(el('h2', 'Mes CV'), el('p', 'Un CV par métier visé. Chacun reste sur votre appareil, sauf si vous l\'enregistrez dans votre compte.', 'st-aide'));
-    tous.forEach(function (x) { var l = lien('', '/carriere/cv.html#' + x.id, 'ma-ligne'), g = el('span'); g.append(el('b', x.t || 'CV')); l.append(g, el('em', x.d ? 'Dans mon compte' : 'Sur cet appareil', x.d ? 'st-publiee' : '')); cv.append(l); });
-    cv.append(lien(tous.length ? 'Créer un autre CV' : 'Créer un CV', '/carriere/cv.html', 'b c'));
-    var f = el('section', null, 'bloc'); f.append(el('h2', 'Mon compte')); var d = el('div', null, 'duo');
-    if (!recrute) d.append(bt('Ouvrir le logiciel de factures', 'c', ouvrir)); d.append(bt('Me déconnecter', 'c', async function (b) { b.disabled = true; await T.sortir(); location.replace('/carriere'); }));
-    if (!r.erreur && (r.annonces.length || r.alertes.length || dist.length)) d.append(bt('Effacer mes annonces, alertes et CV', 'r', async function (b) { if (!confirm('Effacer toutes vos annonces, les messages reçus, vos alertes et les CV enregistrés dans votre compte ? C\'est définitif.')) return; b.disabled = true; var x = await serveur((await T.session()) || s, { action: 'compte_effacer' }); if (x.erreur) { b.disabled = false; return p.dire(x.erreur, true); } espace(); }));
-    var sup = el('p', null, 'st-aide'); sup.append('Pour supprimer le compte lui-même, écrivez à ', lien('contact@tafir.fr', 'mailto:contact@tafir.fr?subject=Supprimer%20mon%20compte'), ' depuis cette adresse. Le compte sert aussi aux factures, si vous les utilisez.'); f.append(d, p, sup); c.append(f);
+    if (dem.length) { var pr = pan('Mon profil public'); dem.forEach(function (x) { pr.append(fiche(x)); }); L.push(['profil', 'Mon profil', 0, pr]); }
+    var mes = []; dem.forEach(function (x) { x.messages.forEach(function (q) { mes.push([x, q]); }); }); mes.sort(function (x, y) { return new Date(y[1].le) - new Date(x[1].le); });
+    if (dem.length) {
+      var pm = pan('Messages des recruteurs'); if (!mes.length) pm.append(el('p', 'Aucun message pour l\'instant. Vous serez prévenu par e-mail.', 'st-aide'));
+      mes.forEach(function (x) { var k = x[1], d = el('article', null, 'mot'); d.append(el('b', k.nom), el('p', 'Le ' + new Date(k.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }), 'st-aide'), el('p', k.message, 'corps-mot'), lien('Répondre à ' + k.email, 'mailto:' + encodeURIComponent(k.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Votre message pour « ' + x[0].titre + ' »'))); pm.append(d); }); L.push(['messages', 'Messages', mes.length, pm]);
+    }
+    if (!recrute || cherche || cvs.length) {
+      var pc = pan('Mes CV', 'Un CV par métier visé. Chacun reste sur votre appareil, sauf si vous l\'enregistrez dans votre compte.');
+      cvs.forEach(function (x) { var l = lien('', '/carriere/cv.html#' + x.id, 'ma-ligne'), g = el('span'); g.append(el('b', x.t || 'CV')); l.append(g, el('em', x.d ? 'Dans mon compte' : 'Sur cet appareil', x.d ? 'st-publiee' : '')); pc.append(l); });
+      pc.append(lien(cvs.length ? 'Créer un autre CV' : 'Créer un CV', '/carriere/cv.html', 'b' + (cvs.length ? ' c' : ''))); L.push(['cv', 'Mes CV', cvs.length, pc]);
+    }
+    var pa = pan('Mes alertes', 'Un e-mail quand une annonce paraît dans votre métier et votre ville.');
+    r.alertes.forEach(function (x) { var l = lien('', '/carriere/alertes.html#' + x.jeton, 'ma-ligne'), g = el('span'); g.append(el('b', x.sens === 'entreprise' ? 'Nouveaux profils' : 'Nouvelles offres'), el('span', (x.metier || 'Tous les métiers') + ', ' + (x.ville || 'toutes les villes'))); l.append(g, el('em', 'Active', 'st-publiee')); pa.append(l); });
+    var da = el('div', null, 'duo'); if (!r.alertes.some(function (x) { return x.sens === 'candidat'; }) && (!recrute || cherche)) da.append(lien('Être prévenu des offres', '/carriere/candidats#alertes', 'b c')); if (!r.alertes.some(function (x) { return x.sens === 'entreprise'; }) && (recrute || !cherche)) da.append(lien('Être prévenu des profils', '/carriere/entreprises#alertes', 'b c')); pa.append(da); L.push(['alertes', 'Alertes', r.alertes.length, pa]);
+
+    // Réglages : badge, logiciel, déconnexion, effacement
+    var f = pan('Réglages'), d = el('div', null, 'duo'), of = offres[0], ouvrir = function (b) { b.disabled = true; T.versLogiciel(of ? of.nom : '', of ? of.ville : '').finally(function () { b.disabled = false; }); };
+    if (recrute) { var zb = el('div', null, 'sous-b'); f.append(zb); badge(zb, s, of); }
+    var lg = el('div', null, 'sous-b'); lg.append(el('h3', 'Devis et factures'), el('p', 'Le même compte ouvre le logiciel Tafir. Rien à recréer.', 'st-aide'), bt('Ouvrir le logiciel', 'c', ouvrir)); f.append(lg);
+    d.append(bt('Me déconnecter', 'c', async function (b) { b.disabled = true; await T.sortir(); location.replace('/carriere'); }));
+    if (r.annonces.length || r.alertes.length || dist.length) d.append(bt('Effacer mes annonces, alertes et CV', 'r', async function (b) { if (!confirm('Effacer toutes vos annonces, les messages reçus, vos alertes et les CV enregistrés dans votre compte ? C\'est définitif.')) return; b.disabled = true; var x = await serveur((await T.session()) || s, { action: 'compte_effacer' }); if (x.erreur) { b.disabled = false; return p.dire(x.erreur, true); } espace(); }));
+    var sup = el('p', null, 'st-aide'); sup.append('Pour supprimer le compte lui-même, écrivez à ', lien('contact@tafir.fr', 'mailto:contact@tafir.fr?subject=Supprimer%20mon%20compte'), ' depuis cette adresse. Le compte sert aussi aux factures, si vous les utilisez.'); var cp = el('div', null, 'sous-b'); cp.append(el('h3', 'Mon compte'), d, p, sup); f.append(cp); L.push(['reglages', 'Réglages', 0, f]);
+    c.append(T.onglets(L));
   }
 
   (async function () {

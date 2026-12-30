@@ -96,6 +96,11 @@ const ACTIONS = {
     const t = await titulaire(jeton); if (!t) return [401, 'Connexion requise.'];
     return [200, await rpc('stage_compte', { p_secret: secret(), p_email: t.email })];
   },
+  async mes_candidatures(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, 'Connexion requise.'];
+    const l = await rpc('stage_mes_candidatures', { p_secret: secret(), p_email: t.email }).catch(function (e) { if (e.statut === 404) return []; throw e; });
+    return [200, { candidatures: l.map(function (x) { return Object.assign(x, { chez: O.nom(x.chez, 'offre'), titre: O.corriger(x.titre) }); }) }];
+  },
   // Une personne a regardé une annonce. Les empreintes changent d'une annonce à l'autre : elles ne permettent pas de suivre quelqu'un.
   async vue(b, ip, jeton, agent) {
     if (!agent || /bot|crawl|spider|preview|headless|facebookexternalhit|whatsapp\//i.test(agent)) return [200, { ok: true }];
@@ -290,7 +295,7 @@ module.exports = async function handler(req, res) {
     const r = await ACTIONS[b.action](b, ip, jeton, String(req.headers['user-agent'] || '').slice(0, 300));
     return res.status(r[0]).json(typeof r[1] === 'string' ? { erreur: r[1] } : r[1]);
   } catch (e) {
-    if (/limite_compte/.test(e.message)) return res.status(429).json({ erreur: 'Vous avez atteint la limite de 10 annonces. Fermez ou supprimez une annonce dans « Mon compte ».' });
+    if (/limite_compte/.test(e.message)) return res.status(429).json({ erreur: 'Vous avez atteint la limite de 10 annonces. Fermez ou supprimez une annonce dans « Mon espace ».' });
     if (/ice_invalide/.test(e.message)) return res.status(400).json({ erreur: 'Vérifiez le nom et l\'ICE (15 chiffres).' });
     if (/cv_limite/.test(e.message)) return res.status(429).json({ erreur: 'Votre compte garde déjà 12 CV. Retirez-en un pour continuer.' });
     if (/cv_invalide/.test(e.message)) return res.status(400).json({ erreur: 'Ce CV est trop lourd pour être enregistré. Essayez une photo plus légère.' });
