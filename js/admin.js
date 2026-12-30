@@ -20,6 +20,12 @@
     });
   }
 
+  // Au chargement, l'application revient seule à l'accueil : on rouvre l'administration pendant dix secondes, sauf si la personne a déjà touché l'écran.
+  function tenir() {
+    var fin = Date.now() + 10000, touche = false, stop = function () { touche = true; }; ['pointerdown', 'keydown'].forEach(function (x) { window.addEventListener(x, stop, { once: true, capture: true }); });
+    goScreen('admin', null);
+    var t = setInterval(function () { var a = document.querySelector('.screen.active'); if (touche || Date.now() > fin) return clearInterval(t); if (a && a.id === 'screen-dashboard') goScreen('admin', null); }, 400);
+  }
   // Sur l'accueil, l'administrateur voit tout de suite son accès.
   function porte() {
     var a = document.getElementById('dash-admin'), h = document.querySelector('#screen-dashboard .dash-hello'); if (!window._estAdmin) { if (a) a.remove(); return; } if (a || !h) return;
@@ -38,7 +44,7 @@
     var n = document.getElementById('nav-admin');
     if (n) n.style.display = window._estAdmin ? '' : 'none';
     // Adresse directe tafir.fr/admin : l’écran s’ouvre après la connexion, seulement pour un administrateur.
-    try { if (sessionStorage.getItem('tafir_admin')) { sessionStorage.removeItem('tafir_admin'); if (window._estAdmin) goScreen('admin', null); } } catch (x) {}
+    try { if (sessionStorage.getItem('tafir_admin')) { sessionStorage.removeItem('tafir_admin'); if (window._estAdmin) tenir(); } } catch (x) {}
   }
   try { if (new URLSearchParams(location.search).get('ecran') === 'admin') sessionStorage.setItem('tafir_admin', '1'); } catch (x) {}
   setInterval(verifier, 2500);
