@@ -89,16 +89,20 @@
       try { var s = await session(); if (!s || (k === 'carriere_le' && s.app)) return; var c = 'tafir_marque_' + k, x = lire(), id = (x && x.u && x.u.id) || ''; if (localStorage.getItem(c) === (id || '1')) return; var d = {}; d[k] = new Date().toISOString(); var r = await appel('user', { data: d }, s.t, 'PUT'); if (!r.ko) poser(c, id || '1'); } catch (e) {}
     },
     // Passer au logiciel de factures avec le même compte, sans se reconnecter. Le nom et la ville déjà donnés servent à remplir le profil.
-    versLogiciel: async function (nom, ville) {
+    // Vrai seulement pour un administrateur de Tafir. La base décide, pas cette page.
+    admin: async function () {
+      try { var s = await session(); if (!s) return false; var r = await fetch(URL_B + '/rest/v1/rpc/est_admin', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + s.t, 'Content-Type': 'application/json' }, body: '{}' }); return r.ok && (await r.json()) === true; } catch (e) { return false; }
+    },
+    versLogiciel: async function (nom, ville, page) {
       if (window.tafirPassage) window.tafirPassage('logiciel');
-      var s = await session(); if (!s) { location.href = '/app.html'; return; }
+      var s = await session(); if (!s) { location.href = page || '/app.html'; return; }
       if (nom) poser('tafir_vers_logiciel', { nom: String(nom).slice(0, 120), ville: String(ville || '').slice(0, 60), email: s.u.email, quand: Date.now() });
       if (!s.app) {
         var autre = lireJ('bp_u'); if (localStorage.getItem('bp_remember_v2') === '1' && autre && autre.email && autre.email !== s.u.email && !confirm('Le logiciel est déjà ouvert avec ' + autre.email + '. L\'ouvrir avec ' + s.u.email + ' à la place ?')) return;
-        var u = await appel('user', null, s.t, 'GET'); if (u.ko || !u.id) { location.href = '/app.html'; return; }
+        var u = await appel('user', null, s.t, 'GET'); if (u.ko || !u.id) { location.href = page || '/app.html'; return; }
         poser('bp_t', s.t); poser('bp_r', s.r); poser('bp_u', u); poser('bp_remember_v2', '1'); poser('tafir_compte', null); // une seule session : sinon les deux s'annulent
       }
-      location.href = '/app.html';
+      location.href = page || '/app.html';
     },
     sortir: async function () { var s = lire(); var l = lireJ('tafir_cv'); if (Array.isArray(l) && l.some(function (c) { return c && c.compte; })) poser('tafir_cv', l.filter(function (c) { return c && !c.compte; })); // les CV du compte ne restent pas sur un appareil partagé
       if (s) { await appel('logout?scope=local', null, s.t); oublier(s.app); } }

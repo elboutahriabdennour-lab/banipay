@@ -3,11 +3,16 @@
 // (aucun nom, aucun email, aucune facture). Ce fichier ne contient aucun secret.
 (function () {
   window._estAdmin = false;
-  var _verifie = null, _donnees = null, _chargement = false;
+  var _essais = 0, _verifie = null, _donnees = null, _chargement = false;
 
   function e(s) { return escapeHTML(String(s == null ? '' : s)); }
   function nb(n) { return Number(n || 0).toLocaleString('fr-FR'); }
-  function appel(fn, corps) {
+  async function appel(fn, corps, encore) {
+    var r = await envoi(fn, corps);
+    if (r.status === 401 && !encore && sb.refreshSession) { try { await sb.refreshSession(); } catch (x) { return r; } return appel(fn, corps, true); }
+    return r;
+  }
+  function envoi(fn, corps) {
     return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + sb.token, 'Content-Type': 'application/json' },
@@ -15,14 +20,21 @@
     });
   }
 
+  // Sur l'accueil, l'administrateur voit tout de suite son accès.
+  function porte() {
+    var a = document.getElementById('dash-admin'), h = document.querySelector('#screen-dashboard .dash-hello'); if (!window._estAdmin) { if (a) a.remove(); return; } if (a || !h) return;
+    a = document.createElement('button'); a.type = 'button'; a.id = 'dash-admin'; a.innerHTML = '<span><b>Administration</b><small>Annonces, candidatures, vues et inscrits</small></span><span aria-hidden="true">›</span>'; a.onclick = function () { goScreen('admin', null); }; h.after(a);
+  }
   // Vérifie une seule fois par compte si l'utilisateur est administrateur, puis affiche l'entrée de menu.
   async function verifier() {
     if (!sb || !sb.user || !sb.token || _verifie === sb.user.id) return;
     _verifie = sb.user.id;
+    window._estAdmin = false;
     try {
-      var r = await appel('est_admin');
-      window._estAdmin = r.ok && (await r.json()) === true;
-    } catch (x) { window._estAdmin = false; }
+      var r = await appel('est_admin'); if (!r.ok) throw 0;
+      window._estAdmin = (await r.json()) === true;
+    } catch (x) { if (++_essais < 5) _verifie = null; return; } // réseau coupé ou session expirée : on réessaie
+    _essais = 0; porte();
     var n = document.getElementById('nav-admin');
     if (n) n.style.display = window._estAdmin ? '' : 'none';
     // Adresse directe tafir.fr/admin : l’écran s’ouvre après la connexion, seulement pour un administrateur.
@@ -33,7 +45,7 @@
 
   // ── Onglets : chaque bloc est rangé d’après son titre ──
   var ONGLETS = { jour: 'À traiter', gens: 'Personnes', carriere: 'Carrière', envois: 'Messages', chiffres: 'Chiffres', acces: 'Accès' }, _onglet = 'jour', _afaire = {},
-    RANGE = { 'À traiter': 'jour', 'Ce qui s’est passé': 'jour', 'Qui utilise quoi': 'gens', 'À faire': 'gens', 'Voir les personnes': 'gens', 'Stages et emplois': 'carriere', 'Entreprises à vérifier': 'carriere', 'Candidats sans CV': 'carriere', 'Mots à vérifier': 'carriere', 'LinkedIn': 'envois', 'E-mails de la plateforme': 'envois', 'Base de contacts': 'envois', 'Prospection par email': 'envois', 'Administrateurs': 'acces' };
+    RANGE = { 'Vue d’ensemble': 'jour', 'À traiter': 'jour', 'Ce qui s’est passé': 'jour', 'Qui utilise quoi': 'gens', 'À faire': 'gens', 'Voir les personnes': 'gens', 'Stages et emplois': 'carriere', 'Entreprises à vérifier': 'carriere', 'Candidats sans CV': 'carriere', 'Mots à vérifier': 'carriere', 'LinkedIn': 'envois', 'E-mails de la plateforme': 'envois', 'Base de contacts': 'envois', 'Prospection par email': 'envois', 'Administrateurs': 'acces' };
   function ranger() {
     var box = document.getElementById('ad-contenu'); if (!box) return;
     box.querySelectorAll('.cx-bloc').forEach(function (b) { var t = b.querySelector('h3'); b.hidden = (RANGE[t && t.textContent] || 'chiffres') !== _onglet; });
@@ -108,19 +120,40 @@
   function postSemaine(l) {
     return (l.length > 1 ? l.length + ' offres' : 'Une offre') + ' en comptabilité, finance et audit au Maroc cette semaine :\n\n' + l.map(function (a) { return '• ' + a.titre + ', ' + a.nom + ', ' + a.ville + ' (' + (a.type === 'stage' ? 'stage' : 'emploi') + ', ' + a.duree + ')'; }).join('\n') + '\n\nPour répondre et joindre votre CV :\nhttps://tafir.fr/carriere/candidats\n\nVous recrutez ? Publiez votre offre gratuitement : https://tafir.fr/recruter\n\n#Maroc #Stage #Emploi #Comptabilite';
   }
+  var _groupe = 'offre', LIB = { a_valider: 'À publier', publiee: 'En ligne', fermee: 'Fermée', refusee: 'Retirée', expiree: 'Terminée' }, SUITE = { nouveau: 'À traiter', retenu: 'Retenue', attente: 'En attente', refuse: 'Non retenue' };
+  function groupe(a) { return a.statut === 'publiee' || a.statut === 'a_valider' ? a.sens : 'fin'; }
+  function resume(c) {
+    var z = document.getElementById('ad-resume'); if (!z) return;
+    var t = function (n, l, note, va, g) { return '<button class="ad-tuile" data-aller="' + va + '" data-g="' + (g || '') + '"><span class="ad-val">' + nb(n) + '</span><span class="ad-lib">' + l + '</span><span class="ad-note">' + note + '</span></button>'; }, u = (_donnees || {}).utilisateurs || {};
+    z.innerHTML = '<div class="cx-bloc ad-nu"><h3>Vue d’ensemble</h3>' + (!c ? '<div class="cx-note">Lancez le fichier SQL 092 (tout en un) dans Supabase, puis revenez ici.</div>' : '<div class="ad-tuiles">' + t(c.vues, 'Vues des annonces', nb(c.vues_semaine) + ' ces 7 jours', 'carriere', 'offre') + t(c.candidatures, 'Candidatures', nb(c.candidats) + (c.candidats > 1 ? ' personnes' : ' personne'), 'carriere', 'offre') + t(c.offres, 'Offres en ligne', 'Voir les offres', 'carriere', 'offre') + t(c.profils, 'Profils en ligne', nb(c.cv_joints) + ' avec un CV', 'carriere', 'demande') + t(c.messages, 'Messages de recruteurs', 'reçus par les profils', 'carriere', 'demande') + t(u.total, 'Comptes créés', nb(u.sept_jours) + ' ces 7 jours', 'gens') + '</div><div class="cx-note" style="margin-top:10px">Une personne compte une seule fois par annonce. Vos visites, une fois connecté, ne sont pas comptées.</div>') + '</div>';
+    z.querySelectorAll('[data-aller]').forEach(function (b) { b.onclick = function () { if (b.dataset.g) { _groupe = b.dataset.g; trier(); } ouvrirOnglet(b.dataset.aller); }; }); ranger();
+  }
+  function trier() { document.querySelectorAll('#ad-stages [data-gr]').forEach(function (x) { x.hidden = x.dataset.gr !== _groupe; }); document.querySelectorAll('#ad-stages [data-choix-g]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.choixG === _groupe); }); }
+  // Pour chaque annonce : qui l'a vue, qui a écrit, et où en est chaque candidature.
+  function suivi(a) {
+    if (!a.vues) return ''; var of = a.sens === 'offre', v = a.vues, c = function (n, l) { return '<div><b>' + nb(n) + '</b><span>' + l + '</span></div>'; }, jr = function (d) { return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
+    return '<div class="ad-suivi">' + c(v.total, 'Vues') + c(v.semaine, 'Ces 7 jours') + c(a.contacts, of ? (a.contacts > 1 ? 'Candidatures' : 'Candidature') : (a.contacts > 1 ? 'Messages' : 'Message')) + (of ? c(a.matchs, a.matchs > 1 ? 'Profils proches' : 'Profil proche') : c(a.lectures, 'CV ouvert')) + '</div>' +
+      (v.total && (v.entreprises || v.candidats) ? '<div class="cx-note">Parmi les vues : ' + nb(v.entreprises) + ' par des recruteurs, ' + nb(v.candidats) + ' par des candidats.</div>' : '') + (of ? '' : '<div class="cx-note">' + (a.cv ? 'CV joint au profil.' : 'Pas encore de CV.') + '</div>') +
+      (a.gens && a.gens.length ? '<details class="ad-gens"><summary>' + (of ? 'Voir qui a postulé' : 'Voir qui a écrit') + ' (' + nb(a.gens.length) + ')</summary>' + a.gens.map(function (g) { return '<div class="ad-ligne"><span style="min-width:0;overflow-wrap:anywhere"><b>' + e(g.nom) + '</b><br><small>' + e(g.email) + '</small>' + (of ? '<br><small>' + (g.cv ? 'Avec CV' : 'Sans CV') + (g.score == null ? '' : ', correspondance ' + nb(g.score) + ' sur 100') + (g.vu ? ', vue par le recruteur' : ', pas encore ouverte') + '</small>' : '') + '</span><small style="text-align:right;white-space:nowrap">' + e(jr(g.le)) + (of ? '<br>' + e(SUITE[g.statut] || '') : '') + '</small></div>'; }).join('') + '</details>' : '');
+  }
   async function renderStages() {
     var z = document.getElementById('ad-stages'); if (!z) return;
     var d = null;
     try { var r = await appel('stage_admin_liste'); if (r.ok) d = await r.json(); } catch (x) {}
     if (!d) { z.innerHTML = '<div class="cx-bloc"><h3>Stages et emplois</h3><div class="cx-note">Pas encore installé : lancez le SQL 071 dans Supabase, puis revenez ici.</div></div>'; ranger(); return; }
+    var tt = null; try { var rt = await appel('admin_carriere'); if (rt.ok) tt = await rt.json(); } catch (x) {}
+    if (tt) d.annonces = tt.annonces; resume(tt);
     var h = '<div class="cx-bloc"><h3>Stages et emplois</h3>';
     if (!d.actif) h += '<div class="cx-note">Dernière étape : activez la plateforme. À refaire seulement si vous changez la clé Resend.</div><button class="ad-maj" data-st="activer">Activer la plateforme</button>';
-    h += '<div class="ad-ligne"><span>Offres en ligne</span><b>' + nb(d.offres) + '</b></div><div class="ad-ligne"><span>Recherches en ligne</span><b>' + nb(d.demandes) + '</b></div><div class="ad-ligne"><span>Prises de contact</span><b>' + nb(d.contacts) + '</b></div>';
+    if (!tt) h += '<div class="ad-ligne"><span>Offres en ligne</span><b>' + nb(d.offres) + '</b></div><div class="ad-ligne"><span>Recherches en ligne</span><b>' + nb(d.demandes) + '</b></div><div class="ad-ligne"><span>Prises de contact</span><b>' + nb(d.contacts) + '</b></div>';
+    var ng = function (k) { return d.annonces.filter(function (a) { return groupe(a) === k; }).length; };
+    h += '<div class="ad-choix">' + [['offre', 'Offres'], ['demande', 'Profils'], ['fin', 'Terminées']].map(function (x) { return '<button class="ftab" data-choix-g="' + x[0] + '">' + x[1] + ' (' + ng(x[0]) + ')</button>'; }).join('') + '</div>' + ['offre', 'demande', 'fin'].filter(function (k) { return !ng(k); }).map(function (k) { return '<div class="cx-note" data-gr="' + k + '">Rien ici pour l’instant.</div>'; }).join('');
     var fam = (window.TafirMetiers || { FAMILLES: [] }).FAMILLES, choixFam = function (v, k) { return '<select ' + k + ' style="padding:8px;border:1px solid #DDE3DA;border-radius:8px;max-width:100%">' + fam.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + e(x) + '</option>'; }).join('') + '</select>'; }, champ = function (v, k, l) { return '<label style="display:block;font-size:12px;margin-top:8px">' + l + '<input ' + k + ' value="' + e(v) + '" style="display:block;width:100%;padding:9px;border:1px solid #DDE3DA;border-radius:8px;font-size:15px"></label>'; };
     d.annonces.forEach(function (a, i) {
-      h += '<div style="border-top:1px solid #DDE3DA;padding:12px 0;margin-top:8px"><b>' + e(a.titre) + '</b><div class="cx-note">' + (a.sens === 'offre' ? 'Offre' : 'Recherche') + ', ' + e(a.type) + ', ' + e(a.nom) + ', ' + e(a.ville) + ', ' + e(a.email) + '<br>' + nb(a.matchs) + ' correspondance(s), ' + nb(a.contacts) + ' contact(s)</div>' +
-        (a.statut === 'a_valider' ? '<div style="white-space:pre-line;font-size:13px;margin:8px 0">' + e([a.description, detailsTexte(a), (a.details || {}).profil && 'Profil : ' + a.details.profil, (a.details || {}).apropos && 'À propos : ' + a.details.apropos].filter(Boolean).join('\n\n')) + '</div><button class="ad-maj" data-st="publier" data-i="' + i + '">Publier</button> <button class="ad-maj" data-st="refuser" data-i="' + i + '">Refuser</button>'
-          : (a.sens === 'offre' ? '<button class="ad-maj" data-st="post" data-i="' + i + '">Publier sur LinkedIn</button> <a class="ad-maj" style="display:inline-block;text-decoration:none" href="/api/stages-image?slug=' + e(a.slug) + '&f=carre&fichier=1" download>Télécharger l’image</a> <button class="ad-maj" data-st="lien" data-i="' + i + '">Copier le lien</button> ' : '') + '<button class="ad-maj" data-st="refuser" data-i="' + i + '">Retirer</button>') + ' <button class="ad-maj" data-st="corriger" data-i="' + i + '">Corriger</button><div data-corr="' + i + '" hidden>' + champ(a.titre, 'data-k="titre" maxlength="90"', 'Titre') + champ((a.details || {}).poste || a.metier, 'data-k="poste" maxlength="60"', 'Métier affiché') + '<label style="display:block;font-size:12px;margin:8px 0">Domaine<br>' + choixFam(a.metier, 'data-k="metier"') + '</label>' + champ(a.ville, 'data-k="ville" maxlength="50"', 'Ville') + '<button class="ad-maj" data-st="enregistrer" data-i="' + i + '">Enregistrer</button></div></div>';
+      var fini = groupe(a) === 'fin';
+      h += '<div data-gr="' + groupe(a) + '" style="border-top:1px solid #DDE3DA;padding:14px 0;margin-top:8px"><b>' + (fini ? e(a.titre) : '<a href="/carriere/a/' + e(a.slug) + '" target="_blank" rel="noopener" style="color:#1B5E4B">' + e(a.titre) + '</a>') + '</b><div class="cx-note">' + (LIB[a.statut] ? LIB[a.statut] + '. ' : '') + (a.sens === 'offre' ? 'Offre' : 'Recherche') + ', ' + e(a.type) + ', ' + e(a.nom) + ', ' + e(a.ville) + ', ' + e(a.email) + (a.vues ? '' : '<br>' + nb(a.matchs) + ' correspondance(s), ' + nb(a.contacts) + ' contact(s)') + '</div>' + suivi(a) +
+        (fini ? '</div>' : a.statut === 'a_valider' ? '<div style="white-space:pre-line;font-size:13px;margin:8px 0">' + e([a.description, detailsTexte(a), (a.details || {}).profil && 'Profil : ' + a.details.profil, (a.details || {}).apropos && 'À propos : ' + a.details.apropos].filter(Boolean).join('\n\n')) + '</div><button class="ad-maj" data-st="publier" data-i="' + i + '">Publier</button> <button class="ad-maj" data-st="refuser" data-i="' + i + '">Refuser</button>'
+          : (a.sens === 'offre' ? '<button class="ad-maj" data-st="post" data-i="' + i + '">Publier sur LinkedIn</button> <a class="ad-maj" style="display:inline-block;text-decoration:none" href="/api/stages-image?slug=' + e(a.slug) + '&f=carre&fichier=1" download>Télécharger l’image</a> <button class="ad-maj" data-st="lien" data-i="' + i + '">Copier le lien</button> ' : '') + '<button class="ad-maj" data-st="refuser" data-i="' + i + '">Retirer</button>') + (fini ? '' : ' <button class="ad-maj" data-st="corriger" data-i="' + i + '">Corriger</button><div data-corr="' + i + '" hidden>' + champ(a.titre, 'data-k="titre" maxlength="90"', 'Titre') + champ((a.details || {}).poste || a.metier, 'data-k="poste" maxlength="60"', 'Métier affiché') + '<label style="display:block;font-size:12px;margin:8px 0">Domaine<br>' + choixFam(a.metier, 'data-k="metier"') + '</label>' + champ(a.ville, 'data-k="ville" maxlength="50"', 'Ville') + '<button class="ad-maj" data-st="enregistrer" data-i="' + i + '">Enregistrer</button></div></div>');
     });
     var sem = d.annonces.filter(function (a) { return a.sens === 'offre' && a.statut === 'publiee' && Date.now() - new Date(a.publiee_le) < 7 * 864e5; }).slice(0, 12);
     h += '</div><div class="cx-bloc"><h3>LinkedIn</h3><div class="cx-note">« Publier sur LinkedIn » copie le texte, puis ouvre LinkedIn avec l’image de l’offre. Collez le texte, choisissez la page Tafir et publiez.</div>' + (sem.length ? '<button class="ad-maj" data-st="semaine">Publier la sélection de la semaine (' + nb(sem.length) + ')</button>' : '<div class="cx-note">Aucune offre publiée ces 7 derniers jours.</div>');
@@ -137,7 +170,7 @@
     try { var rb = await appel('stage_base_liste'); if (rb.ok) base = await rb.json(); } catch (x) {}
     var nbs = function (s) { return nb((base || []).filter(function (c) { return c.sens === s; }).length); };
     h += '</div><div class="cx-bloc"><h3>Base de contacts</h3>' + (base ? '<div class="ad-ligne"><span>Entreprises et cabinets</span><b>' + nbs('entreprise') + '</b></div><div class="ad-ligne"><span>Candidats</span><b>' + nbs('candidat') + '</b></div><div class="ad-ligne"><span>Acceptent vos nouveautés</span><b>' + nb(base.filter(function (c) { return c.infos; }).length) + '</b></div><div class="cx-note">Seules les personnes qui ont donné leur accord et confirmé leur e-mail sont ici. Pour une campagne, écrivez uniquement à celles qui acceptent les nouveautés, et téléchargez la liste à nouveau avant chaque envoi : certaines se désinscrivent.</div><button class="ad-maj" data-st="csv-infos">Télécharger la liste pour une campagne</button> <button class="ad-maj" data-st="csv">Télécharger toute la base</button>' : '<div class="cx-note">Lancez le SQL 074 dans Supabase, puis revenez ici.</div>');
-    z.innerHTML = h + '</div>';
+    z.innerHTML = h + '</div>'; trier(); z.querySelectorAll('[data-choix-g]').forEach(function (b) { b.onclick = function () { _groupe = b.dataset.choixG; trier(); }; });
     _afaire.activer = d.actif ? 0 : 1; _afaire.annonces = d.annonces.filter(function (a) { return a.statut === 'a_valider'; }).length; _afaire.entreprises = (ent || []).filter(function (x) { return x.statut === 'attente'; }).length; _afaire.sanscv = (scv || []).length; _afaire.emails = env && env.jour >= env.plafond * .8 ? 1 : 0;
     aTraiter();
     z.querySelectorAll('[data-st]').forEach(function (b) {
@@ -232,7 +265,7 @@
          '<div class="cx-note" style="margin-top:8px">Seulement les personnes ayant demandé à être prévenues.</div></div>';
     if (sansChiffres) h = '<div class="cx-bloc"><h3>Chiffres</h3><div class="cx-note">Impossible de charger les chiffres. Vérifiez votre connexion, puis touchez Actualiser.</div></div>';
     _afaire = {};
-    box.innerHTML = '<div class="ad-onglets">' + Object.keys(ONGLETS).map(function (k) { return '<button class="ftab" data-onglet="' + k + '">' + ONGLETS[k] + '</button>'; }).join('') + '</div><div id="ad-afaire"></div><div id="ad-journal"></div><div id="ad-usage"></div><div id="ad-stages"></div>' + h + '<div id="ad-acces"></div><button class="ad-maj" onclick="renderAdmin()">Actualiser</button>';
+    box.innerHTML = '<div class="ad-onglets">' + Object.keys(ONGLETS).map(function (k) { return '<button class="ftab" data-onglet="' + k + '">' + ONGLETS[k] + '</button>'; }).join('') + '</div><div id="ad-resume"></div><div id="ad-afaire"></div><div id="ad-journal"></div><div id="ad-usage"></div><div id="ad-stages"></div>' + h + '<div id="ad-acces"></div><button class="ad-maj" onclick="renderAdmin()">Actualiser</button>';
     box.querySelectorAll('[data-onglet]').forEach(function (b) { b.onclick = function () { ouvrirOnglet(b.dataset.onglet); }; });
     ranger();
     renderJournal();

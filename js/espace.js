@@ -82,6 +82,7 @@
     if (r.statut === 401) { await T.sortir(); return entree('entrer', 'Votre connexion a expiré. Reconnectez-vous.'); }
     c.replaceChildren(); var p = msg(), pan = function (t, aide) { var x = el('section', null, 'pan'); if (t) x.append(el('h2', t)); if (aide) x.append(el('p', aide, 'st-aide')); return x; };
     if (r.erreur) { var q = pan(); q.append(el('p', r.erreur, 'st-msg ko'), bt('Réessayer', 'c', espace)); c.append(q); return; }
+    T.admin().then(function (oui) { if (!oui || !c.isConnected) return; var q = el('div', null, 'a-admin'); q.append(el('p', 'Vous êtes administrateur : annonces, candidatures, vues et inscrits.'), bt('Ouvrir l\'administration', '', function () { T.versLogiciel('', '', '/admin'); })); c.prepend(q); });
     var A = window.TafirAnnonces, envoi = Array.isArray(tout[1].candidatures) ? tout[1].candidatures : [], dist = Array.isArray(tout[2].cv) ? tout[2].cv : [], lc = [];
     try { var v = JSON.parse(localStorage.getItem('tafir_cv') || 'null'); lc = Array.isArray(v) ? v : []; } catch (e) {}
     var cvs = dist.map(function (x) { return { id: x.id, t: x.nom, d: true }; }); lc.forEach(function (x) { if (x && !cvs.some(function (y) { return y.id === x.id; })) cvs.push({ id: x.id, t: x.titre || x.poste || x.metier, d: false }); });
