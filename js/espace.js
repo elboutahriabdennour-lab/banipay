@@ -99,6 +99,18 @@
       r.alertes.forEach(function (x) { var l = lien('', '/carriere/alertes.html#' + x.jeton, 'ma-ligne'), g = el('span'); g.append(el('b', x.sens === 'entreprise' ? 'Nouveaux profils' : 'Nouvelles offres'), el('span', (x.metier || 'Tous les métiers') + ', ' + (x.ville || 'toutes les villes'))); l.append(g, el('em', 'Active', 'st-publiee')); e.append(l); });
       if (!r.alertes.length) { var n = el('p', null, 'st-aide'); n.append('Aucune alerte. ', lien('Être prévenu des offres', '/carriere/candidats#alertes'), ' ou ', lien('des nouveaux profils', '/carriere/entreprises#alertes'), '.'); e.append(n); }
     }
+    // Badge « Entreprise vérifiée », pour qui publie des offres.
+    if (!r.erreur && (r.annonces.some(function (x) { return x.sens === 'offre'; }) || r.alertes.some(function (x) { return x.sens === 'entreprise'; }))) {
+      var re = await serveur(s, { action: 'entreprise' });
+      if (!re.erreur) { var en = el('section', null, 'bloc'), E = re.entreprise; en.append(el('h2', 'Badge « Entreprise vérifiée »')); c.append(en);
+        if (E && E.statut !== 'refusee') en.append(el('p', E.statut === 'verifiee' ? 'Votre structure « ' + E.nom + ' » est vérifiée. Le badge apparaît sur les offres publiées à ce nom.' : 'Demande reçue pour « ' + E.nom + ' ». Nous contrôlons l\'ICE, puis nous vous écrivons.', 'etat'));
+        else {
+          var fe = el('form', null, 'st-deux verifier'), ze = msg(), o1 = r.annonces.find(function (x) { return x.sens === 'offre'; }); fe.noValidate = true; if (E) en.append(el('p', 'La vérification n\'a pas abouti. Corrigez les informations et renvoyez-les.', 'st-msg ko'));
+          en.append(el('p', 'Un badge rassure les candidats. Il suffit du nom exact et de l\'ICE de votre structure.', 'st-aide'));
+          var q = [['e-nom', 'Nom de la structure', 'text', o1 ? o1.nom : ''], ['e-ice', 'ICE (15 chiffres)', 'text', ''], ['e-site', 'Site ou page LinkedIn (facultatif)', 'text', '']].map(function (y) { var d = el('div'), a = champ(y[0], y[1], y[2], 'off'); a[1].value = y[3]; if (y[0] === 'e-ice') a[1].inputMode = 'numeric'; d.append(a[0], a[1]); fe.append(d); return a[1]; }), be = el('button', 'Demander le badge', 'b c'); be.type = 'submit'; var de = el('div', null, 'pleine'); de.append(be, ze); fe.append(de);
+          fe.onsubmit = async function (ev) { ev.preventDefault(); be.disabled = true; var x = await serveur((await T.session()) || s, { action: 'entreprise', nom: q[0].value, ice: q[1].value, site: q[2].value }); be.disabled = false; if (x.erreur) return ze.dire(x.erreur, true); espace(); }; en.append(fe);
+        } }
+    }
     // Mes CV : ceux de cet appareil et ceux enregistrés dans le compte.
     var cv = el('section', null, 'bloc'), lc = []; c.append(cv); try { var v = JSON.parse(localStorage.getItem('tafir_cv') || 'null'); lc = Array.isArray(v) ? v : []; } catch (e) {}
     var rc = await serveur(s, { action: 'cv_liste' }), dist = Array.isArray(rc.cv) ? rc.cv : [], tous = dist.map(function (x) { return { id: x.id, t: x.nom, d: true }; }); lc.forEach(function (x) { if (x && !tous.some(function (y) { return y.id === x.id; })) tous.push({ id: x.id, t: x.titre || x.poste || x.metier, d: false }); });

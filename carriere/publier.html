@@ -10,11 +10,11 @@
 <meta property="og:description" content="Publiez gratuitement une offre de stage ou d'emploi en comptabilité, finance ou audit au Maroc, ou votre recherche, en deux minutes.">
 <meta property="og:url" content="https://tafir.fr/carriere/publier.html">
 <meta property="og:site_name" content="Tafir">
-<meta property="og:image" content="https://tafir.fr/og-stages.jpg?v=3">
+<meta property="og:image" content="https://tafir.fr/og-stages.jpg?v=4">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-32.png">
 <link rel="stylesheet" href="/css/fonts.css?v=1">
-<link rel="stylesheet" href="/css/stages.css?v=14">
+<link rel="stylesheet" href="/css/stages.css?v=15">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -27,6 +27,10 @@
 <div id="st-saisie">
 <p class="brouillon" id="p-brouillon" hidden>Votre brouillon a été repris. <button type="button" id="p-vider">Recommencer à zéro</button></p>
 <div class="avec-compte" id="p-compte" hidden></div>
+<details class="partie plus coller" id="p-coller" hidden><summary>Vous avez déjà le texte de l'offre ? Collez-le</summary>
+<label for="p-texte">Votre offre, comme sur WhatsApp, LinkedIn ou un e-mail</label><textarea id="p-texte" rows="7" maxlength="8000"></textarea>
+<p class="st-aide">Le formulaire se remplit tout seul. Les téléphones, e-mails et liens sont retirés : les candidats vous écrivent par Tafir.</p>
+<button class="b" type="button" id="p-lire">Remplir mon annonce</button><p class="st-msg" id="p-lu" role="status"></p></details>
 <form id="st-publier" novalidate>
 <section class="partie"><h2>L'essentiel</h2>
 <fieldset class="st-choix" id="p-qui"><legend>Vous êtes</legend>
@@ -48,12 +52,14 @@
 <section class="partie"><h2>Votre annonce en détail</h2>
 <label for="p-desc" id="l-desc">Description</label><textarea id="p-desc" rows="6" maxlength="1500"></textarea>
 <p class="st-aide">Sans e-mail, téléphone ni lien : on vous contactera par le bouton de l'annonce.</p>
+</section>
+<details class="partie plus" id="p-detail"><summary>Compétences, date, salaire (facultatif)</summary>
+<p class="st-aide">Plus vous en dites, plus les correspondances sont justes.</p>
 <div data-pour="offre"><label for="p-profil">Le profil recherché (facultatif)</label><textarea id="p-profil" rows="4" maxlength="900" placeholder="Formation, qualités, logiciels déjà utilisés."></textarea></div>
 <div data-pour="demande"><label for="p-formation">Votre formation (facultatif)</label><input id="p-formation" maxlength="90" placeholder="Exemple : master CCA, dernière année"></div>
 <fieldset class="coches"><legend id="l-comp">Compétences</legend><p class="st-aide">Choisissez-en 8 au plus. Elles servent à trouver vos correspondances.</p><div><label><input type="checkbox" name="comp" value="Excel">Excel</label><label><input type="checkbox" name="comp" value="Saisie comptable">Saisie comptable</label><label><input type="checkbox" name="comp" value="Rapprochement bancaire">Rapprochement bancaire</label><label><input type="checkbox" name="comp" value="Déclaration de TVA">Déclaration de TVA</label><label><input type="checkbox" name="comp" value="États de synthèse">États de synthèse</label><label><input type="checkbox" name="comp" value="Paie">Paie</label><label><input type="checkbox" name="comp" value="CNSS">CNSS</label><label><input type="checkbox" name="comp" value="Audit légal">Audit légal</label><label><input type="checkbox" name="comp" value="Contrôle interne">Contrôle interne</label><label><input type="checkbox" name="comp" value="Reporting">Reporting</label><label><input type="checkbox" name="comp" value="Budget">Budget</label><label><input type="checkbox" name="comp" value="IFRS">IFRS</label><label><input type="checkbox" name="comp" value="Sage">Sage</label><label><input type="checkbox" name="comp" value="SAP">SAP</label><label><input type="checkbox" name="comp" value="Odoo">Odoo</label><label><input type="checkbox" name="comp" value="Power BI">Power BI</label><label><input type="checkbox" name="comp" value="Relance clients">Relance clients</label><label><input type="checkbox" name="comp" value="Rédaction juridique">Rédaction juridique</label></div><div class="ajout-comp"><input id="p-autre" maxlength="40" list="competences" aria-label="Autre compétence" placeholder="Autre compétence"><datalist id="competences"></datalist><button type="button" class="petit-b" id="p-plus">Ajouter</button></div></fieldset>
 <fieldset class="coches"><legend>Langues de travail</legend><div><label><input type="checkbox" name="langue" value="Arabe">Arabe</label><label><input type="checkbox" name="langue" value="Français">Français</label><label><input type="checkbox" name="langue" value="Anglais">Anglais</label><label><input type="checkbox" name="langue" value="Espagnol">Espagnol</label></div></fieldset>
-</section>
-<details class="partie plus"><summary>Date, salaire et autres précisions (facultatif)</summary>
+
 <div class="st-deux">
 <div><label for="p-debut">Début souhaité</label><input id="p-debut" type="date"></div>
 <div><label for="p-mode">Lieu de travail</label><select id="p-mode"><option value="">Non précisé</option><option>Sur place</option><option>Hybride</option><option>À distance</option></select></div>
@@ -63,17 +69,18 @@
 </div>
 <div data-pour="offre"><label for="p-apropos">À propos de votre structure</label><textarea id="p-apropos" rows="3" maxlength="500" placeholder="Activité, taille de l'équipe, type de clients."></textarea></div>
 </details>
-<section class="partie"><h2>Votre e-mail</h2>
-<label for="p-email">Adresse e-mail</label><input id="p-email" type="email" maxlength="160" autocomplete="email"><p class="st-aide" id="aide-email">C'est l'adresse de votre compte. Jamais affichée sur le site, elle reçoit les réponses.</p>
+<section class="partie"><h2>Dernière étape</h2>
+<div id="z-email" hidden><label for="p-email">Adresse e-mail</label><input id="p-email" type="email" maxlength="160" autocomplete="email"><p class="st-aide" id="aide-email">C'est l'adresse de votre compte. Jamais affichée sur le site, elle reçoit les réponses.</p></div>
 <input class="st-piege" id="p-site" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="st-case"><input type="checkbox" id="p-ok"><span><span id="p-ok-txt"></span> J'accepte les <a href="/carriere/conditions.html">conditions d'utilisation</a>.</span></label>
 <label class="st-case"><input type="checkbox" id="p-infos"><span>J'accepte aussi que Tafir garde mes coordonnées pour me prévenir des nouvelles annonces et me présenter ses nouveautés (facultatif). <a href="/legal.html#stages">En savoir plus</a></span></label>
-<button class="b" type="submit">Publier mon annonce</button>
+<button class="b" type="submit" id="p-go">Publier mon annonce</button>
 <p class="st-msg" id="p-etat" role="status"></p></section>
 </form></div>
 <div id="st-merci" class="simple" hidden>
 <h2 id="m-titre">Regardez vos e-mails</h2>
 <p class="sous" id="m-texte">Nous avons envoyé un lien à <strong id="p-mail"></strong>. Cliquez dessus pour confirmer votre annonce.</p>
+<div id="m-partage"></div>
 <div id="m-proches" class="m-proches" hidden></div>
 <p id="m-rien">Rien reçu après quelques minutes ? Vérifiez le dossier des indésirables.</p>
 <p id="m-factures" hidden>Vous facturez aussi vos clients ? L'autre partie de Tafir sert à faire vos <a href="/">devis et factures</a>.</p>
@@ -85,9 +92,10 @@
 <div class="jauge"><div><i id="v-jauge"></i></div><p id="v-conseil"></p></div>
 <p>Elle reste en ligne 45 jours. Vous pourrez la fermer ou la supprimer quand vous voulez.</p></aside></div>
 </main>
-<footer class="pied"><nav aria-label="Pied de page"><a href="/carriere">Toutes les annonces</a><a href="/carriere/candidats">Espace candidats</a><a href="/carriere/entreprises">Espace entreprises</a><a href="/carriere/cv.html">Créer un CV</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/comptables.html">Espace comptable</a><a href="/">Factures et devis</a><a href="/carriere/conditions.html">Conditions d'utilisation</a><a href="/legal.html#stages">Confidentialité</a></nav><p>Tafir met en relation et ne recrute pas. Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>
+<footer class="pied"><nav aria-label="Pied de page"><a href="/carriere">Toutes les annonces</a><a href="/carriere/candidats">Espace candidats</a><a href="/carriere/entreprises">Espace entreprises</a><a href="/carriere/cv.html">Créer un CV</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/comptables.html">Espace comptable</a><a href="/">Factures et devis</a><a href="/carriere/conditions.html">Conditions d'utilisation</a><a href="/legal.html#stages">Confidentialité</a><a href="https://www.linkedin.com/company/tafir/" target="_blank" rel="noopener">Suivre Tafir sur LinkedIn</a></nav><p>Tafir met en relation et ne recrute pas. Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>
 <script src="/js/compte.js?v=3"></script>
 <script src="/js/metiers.js?v=3"></script>
-<script src="/js/stages.js?v=13"></script>
+<script src="/js/coller.js?v=1"></script>
+<script src="/js/stages.js?v=14"></script>
 </body>
 </html>

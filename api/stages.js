@@ -104,6 +104,25 @@ const ACTIONS = {
     return [200, { ok: true }];
   },
   // CV enregistrés dans le compte, seulement à la demande de la personne.
+  // Badge « Entreprise vérifiée » : la personne donne l'ICE, l'administrateur contrôle.
+  async entreprise(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    let p = null;
+    if (b.nom !== undefined) {
+      p = { nom: ligne(b.nom, 80), ice: String(b.ice || '').replace(/\D/g, ''), site: ligne(b.site, 120) };
+      if (p.nom.length < 2) return [400, 'Indiquez le nom de votre structure.']; if (p.ice.length !== 15) return [400, 'L\'ICE contient 15 chiffres.'];
+    }
+    const r = await rpc('stage_entreprise', { p_secret: secret(), p_email: t.email, p: p });
+    if (p && r.statut === 'attente') await envoyer(CONTACT, 'Entreprise à vérifier : ' + p.nom, [p.nom + ' demande le badge « Entreprise vérifiée ».', 'ICE : ' + p.ice + '\nCompte : ' + t.email + (p.site ? '\nSite : ' + p.site : '')], ['Ouvrir l\'administration', SITE + '/app.html']).catch(function () {});
+    return [200, { entreprise: r }];
+  },
+  async verifier(b, ip, jeton) {
+    if (!jeton) return [401, 'Connexion requise.'];
+    const a = b.choix === 'verifiee' || b.choix === 'refusee' ? b.choix : null; if (!a) return [400, 'Demande incorrecte.'];
+    const r = await rpc('stage_admin_entreprise', { p_email: String(b.email || ''), p_action: a }, jeton); if (!r) return [404, 'Entreprise introuvable.'];
+    if (a === 'verifiee') await envoyer(r.email, 'Votre entreprise est vérifiée', ['Bonjour,', 'Le badge « Entreprise vérifiée » apparaît maintenant sur les offres que vous publiez au nom de ' + r.nom + '.'], ['Publier une offre', SITE + '/recruter']).catch(function () {});
+    return [200, { ok: true }];
+  },
   async cv_liste(b, ip, jeton) {
     const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
     return [200, { cv: await rpc('stage_cv_liste', { p_secret: secret(), p_email: t.email }) }];
@@ -239,6 +258,7 @@ module.exports = async function handler(req, res) {
     return res.status(r[0]).json(typeof r[1] === 'string' ? { erreur: r[1] } : r[1]);
   } catch (e) {
     if (/limite_compte/.test(e.message)) return res.status(429).json({ erreur: 'Vous avez atteint la limite de 10 annonces. Fermez ou supprimez une annonce dans « Mon compte ».' });
+    if (/ice_invalide/.test(e.message)) return res.status(400).json({ erreur: 'Vérifiez le nom et l\'ICE (15 chiffres).' });
     if (/cv_limite/.test(e.message)) return res.status(429).json({ erreur: 'Votre compte garde déjà 12 CV. Retirez-en un pour continuer.' });
     if (/cv_invalide/.test(e.message)) return res.status(400).json({ erreur: 'Ce CV est trop lourd pour être enregistré. Essayez une photo plus légère.' });
     if (/trop_attente/.test(e.message)) return res.status(429).json({ erreur: 'Trois annonces attendent déjà votre confirmation. Ouvrez les e-mails reçus et cliquez sur le lien, en regardant aussi dans les indésirables.' });

@@ -4,7 +4,7 @@
   var app = document.getElementById('cv-app');
   var CLE = 'tafir_cv', MAX = 12;
   var TM = window.TafirMetiers, METIERS = TM.FAMILLES;
-  var COULEURS = [['#2340D9', 'Bleu cobalt'], ['#14194A', 'Bleu nuit'], ['#A3243B', 'Grenade'], ['#0E6B57', 'Vert'], ['#6A2C70', 'Prune'], ['#C2410C', 'Terre'], ['#3B4252', 'Ardoise']];
+  var COULEURS = [['#1B5E4B', 'Vert Tafir'], ['#0F1F1A', 'Noir'], ['#2340D9', 'Bleu cobalt'], ['#14194A', 'Bleu nuit'], ['#A3243B', 'Grenade'], ['#0E6B57', 'Vert'], ['#6A2C70', 'Prune'], ['#C2410C', 'Terre'], ['#3B4252', 'Ardoise']];
   var MODELES = window.TafirModeles; // js/cv-modeles.js
   var FAMILLES = { moderne: ['Moderne', 'inter-400', 'inter-700', 'gabarito-800'], ronde: ['Ronde', 'poppins-400', 'poppins-700', 'poppins-700'], nette: ['Nette', 'montserrat-400', 'montserrat-700', 'montserrat-800'], elegante: ['Élégante', 'lora-400', 'lora-700', 'lora-700'], livre: ['Livre', 'garamond-400', 'garamond-700', 'garamond-700'], presse: ['Presse', 'worksans-400', 'worksans-700', 'playfair-700'], douce: ['Douce', 'nunito-400', 'nunito-700', 'nunito-800'], travail: ['Bureau', 'worksans-400', 'worksans-700', 'worksans-700'], etroite: ['Étroite', 'barlow-400', 'barlow-600', 'barlow-800'], slab: ['Machine', 'slab-400', 'slab-700', 'slab-700'] };
   var RUBRIQUES = { profil: 'Profil', exp: 'Expériences', form: 'Formation', comp: 'Compétences', langues: 'Langues', interets: 'Centres d\'intérêt' }, COTE = ['comp', 'langues', 'interets'];

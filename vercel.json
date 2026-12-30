@@ -1,5 +1,9 @@
 {
   "functions": {
+    "api/stages-image.js": {
+      "maxDuration": 30,
+      "includeFiles": "api/_rendu/**"
+    },
     "api/*.js": {
       "maxDuration": 30
     }
@@ -96,9 +100,23 @@
       "source": "/carrieres",
       "destination": "/carriere",
       "permanent": true
+    },
+    {
+      "source": "/recruter",
+      "destination": "/carriere/publier.html?type=offre",
+      "permanent": false
+    },
+    {
+      "source": "/candidat",
+      "destination": "/carriere/publier.html?type=demande",
+      "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/carriere/image/:slug.png",
+      "destination": "/api/stages-image?slug=:slug"
+    },
     {
       "source": "/comptables",
       "destination": "/comptables.html"
