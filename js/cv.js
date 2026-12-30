@@ -1,26 +1,12 @@
 // Tafir Emploi — cv.js : atelier de CV. Tout reste sur l'appareil (localStorage) : rien n'est envoyé à Tafir.
 // Un seul moteur de mise en page produit une liste de tracés, dessinée en SVG (aperçu) et en PDF (fichier) : les deux sont identiques.
 (function () {
-  var app = document.getElementById('cv-app'); if (!app) return;
+  var app = document.getElementById('cv-app');
   var CLE = 'tafir_cv', MAX = 12;
   var TM = window.TafirMetiers, METIERS = TM.FAMILLES;
   var COULEURS = [['#2340D9', 'Bleu cobalt'], ['#14194A', 'Bleu nuit'], ['#A3243B', 'Grenade'], ['#0E6B57', 'Vert'], ['#6A2C70', 'Prune'], ['#C2410C', 'Terre'], ['#3B4252', 'Ardoise']];
-  // Un modèle est une combinaison : colonne, fond de colonne, en-tête, titres, motif. Tous passent par le même moteur (composer).
-  var MODELES = {
-    zellige: { nom: 'Zellige', cote: 'g', fond: 'plein', tete: 'corps', titres: 'simple', motif: 'colonne', police: 'moderne', couleur: '#2340D9', niv: 'points' },
-    rabat: { nom: 'Rabat', cote: 'd', fond: 'non', tete: 'bande', titres: 'simple', motif: 'damier', police: 'moderne', couleur: '#A3243B', niv: 'barres' },
-    registre: { nom: 'Registre', cote: 'n', tete: 'corps', titres: 'trait', motif: 'non', police: 'nette', couleur: '#14194A', niv: 'texte' },
-    atlas: { nom: 'Atlas', cote: 'd', fond: 'clair', tete: 'corps', titres: 'barre', motif: 'non', police: 'ronde', couleur: '#0E6B57', niv: 'barres' },
-    majorelle: { nom: 'Majorelle', cote: 'g', fond: 'clair', tete: 'bande', titres: 'etoile', motif: 'non', police: 'ronde', couleur: '#2340D9', niv: 'points' },
-    medina: { nom: 'Médina', cote: 'n', tete: 'centre', titres: 'trait', motif: 'cadre', police: 'elegante', couleur: '#6A2C70', niv: 'texte' },
-    agenda: { nom: 'Agenda', cote: 'n', tete: 'corps', titres: 'barre', motif: 'non', police: 'moderne', couleur: '#C2410C', niv: 'texte', dates: true },
-    khatam: { nom: 'Khatam', cote: 'g', fond: 'non', tete: 'bande', titres: 'etoile', motif: 'coin', police: 'moderne', couleur: '#0E6B57', niv: 'points', photo: 'etoile' },
-    contraste: { nom: 'Contraste', cote: 'd', fond: 'nuit', tete: 'corps', titres: 'etiquette', motif: 'colonne', police: 'nette', couleur: '#C2410C', niv: 'barres' },
-    sobre: { nom: 'Sobre', cote: 'd', fond: 'trait', tete: 'corps', titres: 'simple', motif: 'non', police: 'elegante', couleur: '#3B4252', niv: 'texte' },
-    faience: { nom: 'Faïence', cote: 'd', fond: 'non', tete: 'corps', titres: 'trait', motif: 'haut', police: 'moderne', couleur: '#6A2C70', niv: 'points' },
-    affiche: { nom: 'Affiche', cote: 'g', fond: 'non', tete: 'affiche', titres: 'etiquette', motif: 'non', police: 'nette', couleur: '#2340D9', niv: 'barres' }
-  };
-  var FAMILLES = { moderne: ['Moderne', 'inter-400', 'inter-700', 'gabarito-800'], ronde: ['Ronde', 'poppins-400', 'poppins-700', 'poppins-700'], nette: ['Nette', 'montserrat-400', 'montserrat-700', 'montserrat-800'], elegante: ['Élégante', 'lora-400', 'lora-700', 'lora-700'] };
+  var MODELES = window.TafirModeles; // js/cv-modeles.js
+  var FAMILLES = { moderne: ['Moderne', 'inter-400', 'inter-700', 'gabarito-800'], ronde: ['Ronde', 'poppins-400', 'poppins-700', 'poppins-700'], nette: ['Nette', 'montserrat-400', 'montserrat-700', 'montserrat-800'], elegante: ['Élégante', 'lora-400', 'lora-700', 'lora-700'], livre: ['Livre', 'garamond-400', 'garamond-700', 'garamond-700'], presse: ['Presse', 'worksans-400', 'worksans-700', 'playfair-700'], douce: ['Douce', 'nunito-400', 'nunito-700', 'nunito-800'], travail: ['Bureau', 'worksans-400', 'worksans-700', 'worksans-700'], etroite: ['Étroite', 'barlow-400', 'barlow-600', 'barlow-800'], slab: ['Machine', 'slab-400', 'slab-700', 'slab-700'] };
   var RUBRIQUES = { profil: 'Profil', exp: 'Expériences', form: 'Formation', comp: 'Compétences', langues: 'Langues', interets: 'Centres d\'intérêt' }, COTE = ['comp', 'langues', 'interets'];
   // Propositions par métier : des exemples à adapter, jamais insérés sans un clic.
   var IDEES = {
@@ -50,11 +36,11 @@
     c = c && typeof c === 'object' ? c : {};
     var liste = function (l, champs) { return (Array.isArray(l) ? l : []).slice(0, 15).map(function (x) { var o = {}; champs.forEach(function (k) { o[k] = s(x && x[k], k === 'missions' ? 1500 : 120); }); return o; }); };
     var m = Object.prototype.hasOwnProperty.call(MODELES, c.modele) ? c.modele : 'zellige', M = MODELES[m], parmi = function (v, l, d) { return l.indexOf(v) >= 0 ? v : d; };
-    var o = { id: s(c.id, 30) || id(), metier: parmi(c.metier, METIERS, 'Comptabilité'), poste: s(c.poste, 60), modele: m, couleur: /^#[0-9a-f]{6}$/i.test(c.couleur || '') ? c.couleur : M.couleur, police: parmi(c.police, Object.keys(FAMILLES), M.police), niv: parmi(c.niv, ['texte', 'points', 'barres'], M.niv), taille: parmi(c.taille, [.92, 1, 1.08], 1), air: parmi(c.air, [.8, 1, 1.25], 1), forme: parmi(c.forme, ['carre', 'rond', 'etoile'], M.photo || 'carre'),
+    var o = { id: /^[a-z0-9]{4,30}$/.test(c.id || '') ? c.id : id(), metier: parmi(c.metier, METIERS, 'Comptabilité'), poste: s(c.poste, 60), modele: m, couleur: /^#[0-9a-f]{6}$/i.test(c.couleur || '') ? c.couleur : M.couleur, police: parmi(c.police, Object.keys(FAMILLES), M.police), niv: parmi(c.niv, ['texte', 'points', 'barres'], M.niv), taille: parmi(c.taille, [.92, 1, 1.08], 1), air: parmi(c.air, [.8, 1, 1.25], 1), forme: parmi(c.forme, ['carre', 'rond', 'etoile'], M.photo || 'carre'),
       prenom: s(c.prenom, 40), nom: s(c.nom, 50), titre: s(c.titre, 80), email: s(c.email, 120), tel: s(c.tel, 30), ville: s(c.ville, 60), lien: s(c.lien, 120), photo: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.photo || '') ? c.photo : '',
       profil: s(c.profil, 900), exp: liste(c.exp, ['poste', 'lieu', 'dates', 'missions']), form: liste(c.form, ['diplome', 'ecole', 'dates']), langues: s(c.langues, 200), interets: s(c.interets, 200),
       comp: (Array.isArray(c.comp) ? c.comp : []).map(function (x) { return { n: s(typeof x === 'string' ? x : x && x.n, 50), v: Math.min(5, Math.max(1, Math.round(Number(x && x.v)) || 3)) }; }).slice(0, 20),
-      libres: (Array.isArray(c.libres) ? c.libres : []).slice(0, 6).map(function (x) { return { id: 'l' + s(x && x.id, 12).replace(/[^a-z0-9]/gi, ''), titre: s(x && x.titre, 50), texte: s(x && x.texte, 1200) }; }), titres: {}, ordre: [], importe: c.importe === true };
+      libres: (Array.isArray(c.libres) ? c.libres : []).slice(0, 6).map(function (x) { return { id: 'l' + s(x && x.id, 12).replace(/[^a-z0-9]/gi, ''), titre: s(x && x.titre, 50), texte: s(x && x.texte, 1200) }; }), titres: {}, ordre: [], importe: c.importe === true, compte: c.compte === true, maj: Math.max(0, Number(c.maj) || 0) };
     Object.keys(RUBRIQUES).forEach(function (k) { if (c.titres && s(c.titres[k], 40)) o.titres[k] = s(c.titres[k], 40); });
     var toutes = Object.keys(RUBRIQUES).concat(o.libres.map(function (x) { return x.id; }));
     (Array.isArray(c.ordre) ? c.ordre : []).concat(toutes).forEach(function (k) { if (toutes.indexOf(k) >= 0 && o.ordre.indexOf(k) < 0) o.ordre.push(k); });
@@ -71,6 +57,7 @@
   function polices(fam) { return Promise.all(FAMILLES[fam].slice(1).map(function (n) { return chargees[n] || (chargees[n] = new FontFace('CV' + n, 'url(/fonts/cv/' + n + '.ttf)').load().then(function (x) { document.fonts.add(x); }).catch(function () { delete chargees[n]; })); })); }
   var fam = 'moderne'; // famille en cours de mesure
   function net(t) { return String(t || '').replace(/[\u00a0\u2009\u202f\t]/g, ' ').replace(/\u2011/g, '-').replace(/[^\n\u0020-\u007e\u00a1-\u017e\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20ac]/g, ''); }
+  var OEIL = { livre: 1.1, etroite: 1.05 }; // polices au dessin plus petit
   function large(t, f, z) { ctx.font = '100px CV' + FAMILLES[fam][{ n: 1, g: 2, t: 3 }[f]]; return ctx.measureText(t).width / 100 * z * MM; }
   function couper(t, f, z, w) {
     var L = [];
@@ -98,12 +85,21 @@
 
   function composer(cv) {
     fam = cv.police;
-    var M = MODELES[cv.modele], P = [], base = cv.couleur, C = lisible(base), E = '#14194A', G = '#4A5070', S = cv.taille, A = cv.air, vide = !cv.prenom && !cv.nom, partie = 'vous';
+    var M = MODELES[cv.modele], P = [], base = cv.couleur, C = lisible(base), E = '#14194A', G = '#4A5070', S = cv.taille * (OEIL[cv.police] || 1), A = cv.air, vide = !cv.prenom && !cv.nom, partie = 'vous';
     var fondCote = M.fond === 'plein' ? base : M.fond === 'nuit' ? '#14194A' : M.fond === 'clair' ? mix(base, '#FFFFFF', .88) : '', encreCote = M.fond === 'plein' ? surFond(base) : M.fond === 'nuit' ? '#FFFFFF' : E;
     var nom = net(vide ? 'Prénom Nom' : (cv.prenom + ' ' + cv.nom).trim()), titre = net(cv.titre || IDEES[cv.metier].titre || metierDe(cv));
     var contacts = [cv.tel, cv.email, cv.ville, cv.lien].map(net).filter(function (x) { return x.trim(); }); if (!contacts.length) contacts = ['Téléphone', 'E-mail', 'Ville'];
     var ton = [mix(base, '#FFFFFF', .16), mix(base, '#000000', .2), mix(base, '#FFFFFF', .36), base];
     var sx = M.cote === 'g' ? 0 : 142, haut = 0, decor = function (n) {
+      if (M.papier) mettre(n, { k: 'r', x: 0, y: 0, w: 210, h: 297, c: mix(base, '#FFFFFF', .93) });
+      if (M.motif === 'bord') mettre(n, { k: 'r', x: 0, y: 0, w: 7, h: 297, c: base });
+      if (M.motif === 'bordzellige') for (var bz = 0; bz < 33; bz++) carreau(P[n], 0, bz * 9, 9, bz, ton);
+      if (M.motif === 'pied') for (var pz = 0; pz < 27; pz++) carreau(P[n], pz * 8, 289, 8, pz, ton);
+      if (M.motif === 'angle') { mettre(n, { k: 'p', p: [[210, 0], [210, 34], [150, 0]], c: base }); mettre(n, { k: 'p', p: [[210, 0], [210, 18], [178, 0]], c: ton[1] }); mettre(n, { k: 'p', p: [[0, 297], [0, 279], [32, 297]], c: ton[2] }); }
+      if (M.motif === 'soleil' && !n) [[34, .7], [26, .45], [18, .2], [10, 0]].forEach(function (q) { mettre(n, { k: 'c', x: 210, y: 0, r: q[0], c: mix(base, '#FFFFFF', q[1]) }); });
+      if (M.motif === 'points' && !n) for (var qa = 0; qa < 8; qa++) for (var qb = 0; qb < 5; qb++) mettre(n, { k: 'c', x: 172 + qa * 4.4, y: 7 + qb * 4.4, r: .8, c: mix(base, '#FFFFFF', .35) });
+      if (M.motif === 'lignes') [8, 9.8, 11.6].forEach(function (y, i) { mettre(n, { k: 'r', x: 20, y: y, w: 170, h: [1, .5, .25][i], c: C }); mettre(n, { k: 'r', x: 20, y: 297 - y, w: 170, h: [1, .5, .25][i], c: C }); });
+      if (M.fond === 'trait2') mettre(n, { k: 'r', x: 72, y: n ? 16 : haut + 8, w: .4, h: n ? 265 : 270 - haut, c: mix(base, '#FFFFFF', .5) });
       if (fondCote) mettre(n, { k: 'r', x: sx, y: n ? 0 : haut, w: 68, h: 297 - (n ? 0 : haut), c: fondCote });
       if (M.fond === 'trait') mettre(n, { k: 'r', x: 141, y: 16, w: .4, h: 265, c: mix(base, '#FFFFFF', .5) });
       if (M.motif === 'colonne' && !n) for (var i = 0; i < 8; i++) carreau(P[0], sx + (i % 4) * 17, 263 + (i > 3 ? 17 : 0), 17, i + (i > 3 ? 1 : 0), ton);
@@ -115,7 +111,7 @@
     Flux.prototype.place = function (h) { if (this.y + h > this.bas && this.y > this.y2) { this.n++; this.y = this.y2; this.bas = 281; } page(this.n); };
     Flux.prototype.texte = function (t, f, z, c, o) {
       o = o || {}; z *= S; var self = this, ih = z * MM * (o.ih || 1.42), dx = o.dx || 0, w = (o.w || this.w) - dx;
-      couper(t, f, z, w).forEach(function (l, i) { self.place(ih); if (o.puce && !i) mettre(self.n, etoile(self.x + (o.dx - 3.7), self.y + z * MM * .62, 1.15 * S, o.puce)); mettre(self.n, { k: 't', x: self.x + dx + (o.centre ? (w - large(l, f, z)) / 2 : 0), y: self.y + z * MM * .98, t: l, f: f, z: z, c: c, r: partie }); self.y += ih; });
+      couper(t, f, z, w).forEach(function (l, i) { self.place(ih); if (o.puce && !i) { var bx = self.x + (o.dx - 3.7), by = self.y + z * MM * .62; mettre(self.n, M.puce === 'rond' ? { k: 'c', x: bx, y: by, r: .75 * S, c: o.puce } : M.puce === 'carre' ? { k: 'r', x: bx - .7 * S, y: by - .7 * S, w: 1.4 * S, h: 1.4 * S, c: o.puce } : M.puce === 'tiret' ? { k: 'r', x: bx - 1.1 * S, y: by - .15, w: 2.2 * S, h: .35, c: o.puce } : etoile(bx, by, 1.15 * S, o.puce)); } mettre(self.n, { k: 't', x: self.x + dx + (o.centre ? (w - large(l, f, z)) / 2 : 0), y: self.y + z * MM * .98, t: l, f: f, z: z, c: c, r: partie }); self.y += ih; });
       this.y += (o.apres || 0) * A;
     };
     function photo(x, y, t) { if (cv.photo) mettre(0, { k: 'i', x: x, y: y, w: t, h: t, d: cv.photo, f: cv.forme, r: 'vous' }); }
@@ -126,19 +122,31 @@
       if (M.titres === 'etiquette') { var h = z * S * MM * 1.55, w = Math.min(F.w, large(net(t), 't', z * S) + 6), f2 = cote && fondCote ? base : C; mettre(n, { k: 'r', x: F.x, y: y, w: w, h: h, c: f2 }); mettre(n, { k: 't', x: F.x + 3, y: y + h * .7, t: net(t), f: 't', z: z * S, c: surFond(f2), r: partie }); F.y = y + h + 2.4 * A; return; }
       if (M.titres === 'barre') { mettre(n, { k: 'r', x: F.x, y: y + .8, w: 1.6, h: z * S * MM * 1.05, c: c }); F.texte(t, 't', z, c, { ih: 1.25, dx: 4.2, apres: 1.8 }); return; }
       if (M.titres === 'etoile') { mettre(n, etoile(F.x + 2.4, y + z * S * MM * .66, 2.4, c)); F.texte(t, 't', z, c, { ih: 1.25, dx: 7, apres: 1.8 }); return; }
+      if (M.titres === 'pastille') { mettre(n, { k: 'c', x: F.x + 1.7, y: y + z * S * MM * .66, r: 1.7, c: c }); F.texte(t, 't', z, c, { ih: 1.25, dx: 6, apres: 1.8 }); return; }
+      if (M.titres === 'bande') { var hb = z * S * MM * 1.5; mettre(n, { k: 'r', x: F.x, y: y, w: F.w, h: hb, c: cote && fondCote ? mix(base, '#FFFFFF', .7) : mix(base, '#FFFFFF', .86) }); mettre(n, { k: 't', x: F.x + 3, y: y + hb * .7, t: net(t), f: 't', z: z * S, c: C, r: partie }); F.y = y + hb + 2.4 * A; return; }
+      if (M.titres === 'encadre') { var he = z * S * MM * 1.55, we = large(net(t), 't', z * S) + 7; [[0, 0, we, .5], [0, he, we + .5, .5], [0, 0, .5, he], [we, 0, .5, he]].forEach(function (q) { mettre(n, { k: 'r', x: F.x + q[0], y: y + q[1], w: q[2], h: q[3], c: c }); }); mettre(n, { k: 't', x: F.x + 3.7, y: y + he * .7, t: net(t), f: 't', z: z * S, c: c, r: partie }); F.y = y + he + 2.8 * A; return; }
+      if (M.titres === 'fil') { var wf = large(net(t), 't', z * S) + 4; F.texte(t, 't', z, c, { ih: 1.25, apres: 1.8 }); if (wf < F.w - 6) mettre(n, { k: 'r', x: F.x + wf, y: y + z * S * MM * .68, w: F.w - wf, h: .35, c: c }); return; }
+      if (M.titres === 'double') { mettre(n, { k: 'r', x: F.x, y: y, w: F.w, h: .3, c: c }); F.y += 1.2; F.texte(t, 't', z - 1, c, { ih: 1.3, apres: 0 }); mettre(F.n, { k: 'r', x: F.x, y: F.y + .6, w: F.w, h: .3, c: c }); F.y += 3.4 * A; return; }
+      if (M.titres === 'capitales') { F.texte(t.toUpperCase(), 't', z - 2, c, { ih: 1.3, apres: 0 }); mettre(F.n, { k: 'r', x: F.x, y: F.y + .4, w: F.w, h: .3, c: c }); F.y += 3 * A; return; }
+      if (M.titres === 'souligne') { F.texte(t, 't', z, c, { ih: 1.25, apres: 0 }); mettre(F.n, { k: 'r', x: F.x, y: F.y + .4, w: 13, h: 1.1, c: c }); F.y += 3.8 * A; return; }
       F.texte(t, 't', z, c, { ih: 1.25, apres: M.titres === 'trait' ? 1 : 1.8 });
       if (M.titres === 'trait') { mettre(F.n, { k: 'r', x: F.x, y: F.y, w: F.w, h: .7, c: c }); F.y += 3 * A; }
     }
     function nomDe(k) { var l = cv.libres.find(function (x) { return x.id === k; }); return l ? l.titre || 'Autre rubrique' : cv.titres[k] || RUBRIQUES[k]; }
     function ecrire(F, k, cote) {
-      partie = k; var c1 = cote ? encreCote : E, c2 = cote && fondCote && M.fond !== 'clair' ? encreCote : C, tr = function () { rubrique(F, nomDe(k), cote); }, retrait = M.dates && !cote ? 34 : 0;
+      partie = k; var c1 = cote ? encreCote : E, c2 = cote && fondCote && M.fond !== 'clair' ? encreCote : C, tr = function () { rubrique(F, nomDe(k), cote); }, retrait = M.dates === 'marge' && !cote ? 34 : 0, fil = M.frise && !cote && (k === 'exp' || k === 'form') ? 7 : 0;
       var bloc = function (gras, sous, dates) { // une expérience ou un diplôme, avec les dates en marge pour « Agenda »
         F.place(14 * S); if (retrait && dates) { var y = F.y, n = F.n; couper(dates, 'g', 9 * S, 30).slice(0, 3).forEach(function (l, i) { mettre(n, { k: 't', x: F.x, y: y + (3.6 + i * 4.4) * S, t: l, f: 'g', z: 9 * S, c: C, r: k }); }); }
-        if (gras) F.texte(gras, 'g', 11, c1, { dx: retrait }); var d = [sous, retrait ? '' : dates].filter(Boolean).join(', '); if (d) F.texte(d, 'n', 9.5, retrait ? G : c2, { dx: retrait, apres: 1 });
+        // Dates à droite, sur la ligne du poste, quand la place suffit.
+        var aDroite = M.dates === 'droite' && !cote && dates && gras && large(net(gras), 'g', 11 * S) + large(net(dates), 'n', 9.5 * S) + 8 < F.w - fil;
+        if (fil) { mettre(F.n, { k: 'c', x: F.x + 1.6, y: F.y + 11 * S * MM * .62, r: 1.6, c: C }); mettre(F.n, { k: 'c', x: F.x + 1.6, y: F.y + 11 * S * MM * .62, r: .7, c: '#FFFFFF' }); }
+        var yg = F.y, ng = F.n; if (gras) F.texte(gras, 'g', 11, c1, { dx: retrait + fil });
+        if (aDroite) mettre(ng, { k: 't', x: F.x + F.w - large(net(dates), 'n', 9.5 * S), y: yg + 11 * S * MM * .98, t: net(dates), f: 'n', z: 9.5 * S, c: G, r: k });
+        var d = [sous, retrait || aDroite ? '' : dates].filter(Boolean).join(', '); if (d) F.texte(d, 'n', 9.5, retrait ? G : c2, { dx: retrait + fil, apres: 1 });
       };
       var lignes = function (t, dx) { t.split('\n').forEach(function (m) { if (m.trim()) F.texte(m.trim().replace(/^[-•]\s*/, ''), 'n', 10, c1, { dx: dx + 5, puce: c2, apres: .5 }); }); };
       if (k === 'profil') { if (cv.profil.trim()) { tr(); F.texte(cv.profil.trim(), 'n', 10, c1, { dx: retrait, apres: 5 }); } }
-      else if (k === 'exp') { var ex = cv.exp.filter(function (x) { return x.poste || x.lieu || x.missions.trim(); }); if (ex.length || vide) tr(); if (!ex.length && vide) F.texte('Vos stages, emplois et missions apparaîtront ici.', 'n', 10, G, { apres: 5 }); ex.forEach(function (x) { bloc(x.poste, x.lieu, x.dates); lignes(x.missions, retrait); F.y += 4 * A; }); }
+      else if (k === 'exp') { var ex = cv.exp.filter(function (x) { return x.poste || x.lieu || x.missions.trim(); }); if (ex.length || vide) tr(); if (!ex.length && vide) F.texte('Vos stages, emplois et missions apparaîtront ici.', 'n', 10, G, { apres: 5 }); ex.forEach(function (x) { bloc(x.poste, x.lieu, x.dates); var y0 = F.y, n0 = F.n; lignes(x.missions, retrait + fil); if (fil && F.n === n0) mettre(n0, { k: 'r', x: F.x + 1.45, y: y0 - 4.6 * S, w: .3, h: Math.max(0, F.y - y0 + 5.6 * S), c: mix(C, '#FFFFFF', .55) }); F.y += 4 * A; }); }
       else if (k === 'form') { var fo = cv.form.filter(function (x) { return x.diplome || x.ecole; }); if (fo.length || vide) tr(); if (!fo.length && vide) F.texte('Vos diplômes, du plus récent au plus ancien.', 'n', 10, G, { apres: 5 }); fo.forEach(function (x) { bloc(x.diplome, x.ecole, x.dates); F.y += 2.5 * A; }); F.y += 1.5 * A; }
       else if (k === 'comp') {
         var co = cv.comp.filter(function (x) { return x.n.trim(); }); if (!co.length) return; tr();
@@ -165,6 +173,18 @@
       P[0] = P[0].concat(h); if (cv.photo) { var t = M.motif === 'coin' ? 42 : 36; photo(M.motif === 'coin' ? 161 : 160, (haut - t) / 2, t); }
       if (M.motif === 'damier') { for (var i = 0; i < 21; i++) mettre(0, { k: 'r', x: i * 10, y: haut, w: 10.06, h: 5, c: mix(base, '#FFFFFF', i % 2 ? .72 : .45) }); haut += 5; }
       F = new Flux(mx, mw, haut + 10, 16, 281); if (cote) L = new Flux(lx, lw, haut + 10, 16, basCote);
+    } else if (M.tete === 'demi') { // bandeau coupé en deux : le nom d'un côté, les coordonnées de l'autre
+      blanc = surFond(base); var fonce = mix(base, '#000000', .28), blanc2 = surFond(fonce), px = cv.photo ? 56 : 16, y1, y2, dh = mesure(function () { var H = new Flux(px, 134 - px, 14, 14, 281); H.texte(nom, 't', 28, blanc, { ih: 1.06, apres: 1.5 }); H.texte(titre, 'g', 13, blanc); y1 = H.y; H = new Flux(150, 48, 14, 14, 281); contacts.forEach(function (x) { H.texte(x, 'n', 9.5, blanc2, { apres: 1.2 }); }); y2 = H.y; });
+      haut = Math.max(y1 + 9, y2 + 8, cv.photo ? 50 : 40); page(0); mettre(0, { k: 'r', x: 0, y: 0, w: 210, h: haut, c: base }); mettre(0, { k: 'r', x: 142, y: 0, w: 68, h: haut, c: fonce }); P[0] = P[0].concat(dh); photo(14, (haut - 34) / 2, 34);
+      F = new Flux(mx, mw, haut + 10, 16, 281); if (cote) L = new Flux(lx, lw, haut + 10, 16, basCote);
+    } else if (M.tete === 'fine') { // bandeau fin avec le nom, le reste sur fond blanc
+      blanc = surFond(base); var fx = cote ? 16 : 20, fw = 210 - 2 * fx, y3, fh = mesure(function () { var H = new Flux(fx, cv.photo ? fw - 42 : fw, 9, 9, 281); H.texte(nom, 't', 27, blanc, { ih: 1.08 }); y3 = H.y; }); haut = y3 + 6; page(0); mettre(0, { k: 'r', x: 0, y: 0, w: 210, h: haut, c: base }); P[0] = P[0].concat(fh);
+      F = new Flux(fx, cv.photo ? fw - 42 : fw, haut + 6, 16, 281); F.texte(titre, 'g', 13, C, { apres: 1 }); F.texte(contacts.join('   '), 'n', 9.5, G); photo(210 - fx - 34, 8, 34); var yf = Math.max(F.y + 7, cv.photo ? 48 : 0); haut = yf - 3;
+      if (cote && fondCote) { mettre(0, { k: 'r', x: sx, y: haut, w: 68, h: 297 - haut, c: fondCote }); P[0] = P[0].filter(function (o) { return !(o.k === 'r' && o.w === 68 && o.y < haut - .01 && o.x === sx); }); }
+      F = new Flux(mx, mw, yf + (cote ? 6 : 0), 16, 281); if (cote) L = new Flux(lx, lw, yf + 6, 16, basCote);
+    } else if (M.tete === 'cartouche') { // nom dans un cadre
+      page(0); F = new Flux(20, 170, 21, 18, 281); if (cv.photo) { photo(89, 14, 30); F.y = 52; } var yc = F.y - 5; F.texte(nom, 't', 27, C, { ih: 1.1, apres: .6, centre: 1 }); F.texte(titre, 'g', 12, E, { centre: 1 }); var hc = F.y + 4 - yc, wc = Math.min(170, Math.max(large(nom, 't', 27 * S), large(titre, 'g', 12 * S)) + 26), xc = 105 - wc / 2;
+      [[0, 0, wc, .8], [0, hc, wc + .8, .8], [0, 0, .8, hc], [wc, 0, .8, hc]].forEach(function (q) { mettre(0, { k: 'r', x: xc + q[0], y: yc + q[1], w: q[2], h: q[3], c: C }); }); F.y = yc + hc + 5; F.texte(contacts.join('   '), 'n', 9.5, G, { apres: 7, centre: 1 });
     } else if (M.tete === 'centre') {
       page(0); F = new Flux(20, 170, 18, 18, 281); if (cv.photo) { photo(89, 16, 32); F.y = 52; }
       F.texte(nom, 't', 30, E, { ih: 1.1, apres: 1, centre: 1 }); F.texte(titre, 'g', 12.5, C, { apres: 1.5, centre: 1 }); F.texte(contacts.join('   '), 'n', 9.5, G, { apres: 7, centre: 1 });
@@ -172,10 +192,10 @@
       page(0); F = new Flux(16, cv.photo ? 134 : 178, 14, 16, 281); photo(158, 16, 36); F.texte(nom, 't', 42, C, { ih: 1, apres: 2 }); F.texte(titre, 'g', 15, E, { apres: 2 }); F.texte(contacts.join('   '), 'n', 9.5, G, { apres: 8 });
       var yb = Math.max(F.y, cv.photo ? 58 : 0); mettre(0, { k: 'r', x: 16, y: yb - 4 * A, w: 178, h: 1.6, c: C }); L = new Flux(lx, lw, yb + 3, 16, basCote); F = new Flux(mx, mw, yb + 3, 16, 281);
     } else {
-      page(0); var hy = 16; if (M.motif === 'haut') { for (var q = 0; q < 14; q++) carreau(P[0], q * 15, 0, 15, q, ton); hy = 26; }
+      page(0); var hy = M.motif === 'lignes' ? 19 : 16; if (M.motif === 'haut') { for (var q = 0; q < 14; q++) carreau(P[0], q * 15, 0, 15, q, ton); hy = 26; }
       F = new Flux(mx, cote ? mw : cv.photo ? 132 : 170, hy, 16, 281);
       if (cote) { L = new Flux(lx, lw, hy, 16, basCote); if (cv.photo) { photo(lx, hy - 1, 40); L.y = hy + 45; } } else photo(158, 16, 32);
-      F.texte(nom, 't', 29, E, { ih: 1.08, apres: 1.5 }); F.texte(titre, 'g', 13, C, { apres: cote ? 7 : 1.5 });
+      F.texte(nom, 't', M.tete === 'grand' ? 40 : 29, M.tete === 'grand' ? C : E, { ih: M.tete === 'grand' ? 1 : 1.08, apres: 1.5 }); if (M.tete === 'souligne') { mettre(F.n, { k: 'r', x: F.x, y: F.y + .4, w: 26, h: 1.8, c: C }); F.y += 5; } F.texte(titre, 'g', 13, C, { apres: cote ? 7 : 1.5 });
       if (cote) { rubrique(L, 'Contact', true); contacts.forEach(function (x) { L.texte(x, 'n', 9.5, encreCote, { apres: 1 }); }); L.y += 5 * A; }
       else { F.texte(contacts.join('   '), 'n', 9.5, G); F.y = Math.max(F.y + 6, cv.photo ? 53 : 0); F.w = 170; }
     }
@@ -206,8 +226,8 @@
   var charge = {};
   function script(u) { return charge[u] || (charge[u] = new Promise(function (ok, non) { var x = document.createElement('script'); x.src = u; x.onload = ok; x.onerror = function () { delete charge[u]; non(new Error('reseau')); }; document.head.append(x); })); }
   async function base64(u) { var r = await fetch(u); if (!r.ok) throw new Error('reseau'); var b = new Uint8Array(await r.arrayBuffer()), t = ''; for (var i = 0; i < b.length; i += 8192) t += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(t); }
-  async function pdf() {
-    var cv = cvs[actif]; await polices(cv.police); await script('/js/vendor/jspdf-4.umd.min.js');
+  async function pdf(cv) {
+    cv = cv || cvs[actif]; await polices(cv.police); await script('/js/vendor/jspdf-4.umd.min.js');
     var d = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
     for (var n of new Set(FAMILLES[cv.police].slice(1))) { d.addFileToVFS(n + '.ttf', await base64('/fonts/cv/' + n + '.ttf')); d.addFont(n + '.ttf', 'CV' + n, 'normal'); }
     var poly = function (p, st) { d.lines(p.slice(1).map(function (q, n) { return [q[0] - p[n][0], q[1] - p[n][1]]; }), p[0][0], p[0][1], [1, 1], st, true); };
@@ -261,6 +281,24 @@
       ['word/document.xml', X + '<w:document ' + W + '><w:body>' + b + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="964" w:right="1077" w:bottom="964" w:left="1077" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>']]);
   }
 
+  // ── CV dans le compte ── Seulement pour les CV que la personne a choisi d'y enregistrer. Le plus récent gagne.
+  function api(corps) { return window.TafirApi ? window.TafirApi(corps) : Promise.resolve({ erreur: 'Indisponible' }); }
+  async function synchroniser() {
+    if (!window.TafirCompte || !window.TafirCompte.connecte() || !window.TafirApi) return false;
+    var r = await api({ action: 'cv_liste' }), change = false; if (r.erreur || !Array.isArray(r.cv)) return false;
+    r.cv.forEach(function (x) {
+      var c = propre(x.donnees); c.id = x.id; c.maj = Number(x.maj) || 0; c.compte = true; var k = cvs.findIndex(function (y) { return y.id === c.id; });
+      if (k < 0) { if (cvs.length < MAX) { cvs.push(c); change = true; } } else if (!cvs[k].compte || c.maj > cvs[k].maj) { if (c.maj >= cvs[k].maj) { cvs[k] = c; change = true; } }
+    });
+    cvs.forEach(function (c) { if (c.compte && !r.cv.some(function (x) { return x.id === c.id; })) { c.compte = false; change = true; } }); // effacé depuis un autre appareil
+    if (change) garder(); return change;
+  }
+  var pret = synchroniser().catch(function () { return false; });
+
+  // Moteur utilisé aussi ailleurs (candidature depuis une annonce) : sans l'atelier, on s'arrête ici.
+  window.TafirCV = { pret: pret, liste: function () { return cvs; }, pdf: pdf, propre: propre, modeles: MODELES, vues: vues, polices: polices, exemple: function (m) { return exemple(m); }, metier: metierDe };
+  if (!app) return;
+
   // ── Fichiers ──
   function fichier(ext) { var c = cvs[actif]; return ('CV ' + c.prenom + ' ' + c.nom + ' ' + metierDe(c)).replace(/œ/g, 'oe').replace(/Œ/g, 'Oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.' + ext; }
   function telecharger(b, n) { var u = URL.createObjectURL(b), a = el('a'); a.href = u; a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
@@ -274,6 +312,7 @@
     if (!(await window.TafirCompte.session().catch(function () { return null; }))) { b.disabled = false; garder(); dire(''); info.replaceChildren(window.TafirCompte.porte('Connectez-vous pour télécharger votre CV', 'Un compte gratuit suffit. Votre CV est gardé ici, vous le retrouverez au retour.', '/carriere/cv.html')); info.scrollIntoView({ block: 'center' }); return; }
     try {
       if (quoi === 'word') { telecharger(word(), fichier('docx')); dire('Votre fichier Word est prêt.'); }
+      else if (quoi === 'ats') { telecharger(await pdf(propre(Object.assign({}, cvs[actif], { modele: 'registre', police: 'moderne', photo: '', niv: 'texte' }))), fichier('pdf').replace('.pdf', '-ATS.pdf')); dire('Votre version ATS est prête : une colonne, sans photo ni dessin.'); }
       else {
         var x = await pdf();
         if (quoi === 'pdf') { telecharger(x, fichier('pdf')); dire('Votre PDF est prêt.'); }
@@ -323,7 +362,7 @@
     choisirMetier(base ? 'Copier ce CV pour quel métier ?' : 'Pour quel métier ?', base ? 'Vos informations et votre modèle sont repris. Vous adaptez ensuite le titre, le profil et les compétences.' : 'Vous pourrez en créer un autre ensuite, sans tout ressaisir.', function (m, nom) {
       var creer = function (modele) {
         var c = propre(base ? JSON.parse(JSON.stringify(base)) : { metier: m, modele: modele, exp: [{}], form: [{}] });
-        c.id = id(); c.metier = m; c.poste = nom || ''; c.titre = nom || IDEES[m].titre; if (base) { c.profil = ''; c.comp = []; }
+        c.id = id(); c.compte = false; c.metier = m; c.poste = nom || ''; c.titre = nom || IDEES[m].titre; if (base) { c.profil = ''; c.comp = []; }
         cvs.push(c); actif = cvs.length - 1; ecran.volet = 'contenu'; ecran.ouvert = 'vous'; garder(); ecran(); app.scrollIntoView(); etape('cv-cree');
       };
       if (base) return creer(base.modele);
@@ -339,13 +378,16 @@
   // Exemple affiché dans la galerie : une personne fictive, clairement sans nom.
   function exemple(m, nom) { var I = IDEES[m]; return propre({ metier: m, prenom: 'Prénom', nom: 'Nom', titre: nom || I.titre || 'Votre métier', email: 'prenom.nom@mail.ma', tel: '+212 6 00 00 00 00', ville: 'Casablanca', profil: I.profil.join(' '), exp: [{ poste: 'Stage de fin d\'études', lieu: 'Cabinet, Casablanca', dates: 'février à juin 2026', missions: I.missions.slice(0, 4).join('\n') }, { poste: 'Stage d\'observation', lieu: 'Entreprise, Rabat', dates: 'été 2025', missions: I.missions.slice(2, 5).join('\n') }], form: [{ diplome: 'Master', ecole: 'École, Casablanca', dates: '2026' }, { diplome: 'Licence', ecole: 'Faculté, Rabat', dates: '2024' }], comp: I.comp.slice(0, 5).map(function (n, i) { return { n: n, v: [5, 4, 4, 3, 3][i] }; }), langues: 'Arabe, français courant, anglais', interets: 'Course à pied, lecture' }); }
   function galerie(source, choisi, suite) {
-    var z = el('div', null, 'cv-galerie');
+    var bloc = el('div'), z = el('div', null, 'cv-galerie'), f = el('div', null, 'cv-filtres'), nb = el('p', '', 'st-aide'); f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Type de modèle'); nb.setAttribute('role', 'status');
+    // Un modèle n'est dessiné qu'à l'approche de l'écran : la page reste rapide avec plus de 50 modèles.
+    var dessine = function (b) { if (b.fait) return; b.fait = true; var k = b.dataset.k, M = MODELES[k], c = propre(Object.assign({}, source, { modele: k, couleur: M.couleur, police: M.police, niv: M.niv, forme: M.photo || 'carre', taille: 1, air: 1 })), v = b.querySelector('.vignette'); polices(M.police).then(function () { v.replaceChildren.apply(v, vues(c, 1)); }); };
+    var io = window.IntersectionObserver && new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); dessine(x.target); } }); }, { rootMargin: '500px' });
     Object.keys(MODELES).forEach(function (k) {
-      var M = MODELES[k], b = bouton('', '', function () { suite(k); }), v = el('span', null, 'vignette'); b.append(v, el('b', M.nom)); if (choisi) b.setAttribute('aria-pressed', choisi === k); z.append(b);
-      var c = propre(Object.assign({}, source, { modele: k, couleur: M.couleur, police: M.police, niv: M.niv, forme: M.photo || 'carre', taille: 1, air: 1 }));
-      polices(M.police).then(function () { v.replaceChildren.apply(v, vues(c, 1)); });
+      var M = MODELES[k], b = bouton('', '', function () { suite(k); }), v = el('span', null, 'vignette'); b.dataset.k = k; b.append(v, el('b', M.nom)); if (M.ats) b.append(el('span', 'ATS', 'ats')); if (choisi) b.setAttribute('aria-pressed', choisi === k); z.append(b); if (io) io.observe(b); else dessine(b);
     });
-    return z;
+    var T = [['', 'Tous', function () { return true; }], ['ats', 'ATS', function (M) { return M.ats; }], ['sobre', 'Sobres', function (M) { return M.fond === 'non' && M.motif === 'non' && /corps|centre|souligne|cartouche|grand/.test(M.tete); }], ['couleur', 'Colorés', function (M) { return /plein|nuit/.test(M.fond) || /bande|demi|fine/.test(M.tete); }], ['zellige', 'Zellige et motifs', function (M) { return M.motif !== 'non' || M.titres === 'etoile'; }], ['deux', 'Deux colonnes', function (M) { return M.cote !== 'n'; }]];
+    var trier = function (t) { galerie.t = t[0]; var n = 0; z.querySelectorAll('button').forEach(function (b) { b.hidden = !t[2](MODELES[b.dataset.k]); if (!b.hidden) n++; }); f.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-pressed', T[i] === t); }); nb.textContent = n + ' modèles.' + (t[0] === 'ats' ? ' Une seule colonne : les logiciels de recrutement les lisent dans le bon ordre.' : ''); };
+    T.forEach(function (t) { f.append(bouton(t[1], '', function () { trier(t); })); }); bloc.append(f, nb, z); trier(T.find(function (t) { return t[0] === galerie.t; }) || T[0]); return bloc;
   }
   function reprendre() {
     var i = el('input'); i.type = 'file'; i.accept = '.json,application/json'; i.hidden = true; i.id = 'cv-reprendre';
@@ -353,13 +395,64 @@
     var b = el('span'); b.append(i, bouton('Ouvrir une sauvegarde', 'petit-b', function () { i.click(); })); return b;
   }
 
+  // Envoi au compte, un peu après la dernière frappe.
+  var attentes = {}, etatCompte = null;
+  function enregistrer(cv) { clearTimeout(attentes[cv.id]); attentes[cv.id] = setTimeout(async function () { if (cvs.indexOf(cv) < 0 || !cv.compte) return; var r = await api({ action: 'cv_garder', cv: cv }); if (etatCompte && cvs[actif] === cv) etatCompte.textContent = r.erreur ? 'Pas encore enregistré dans votre compte : ' + r.erreur : 'Enregistré dans votre compte. Vous le retrouvez sur vos autres appareils.'; }, 1800); }
+  function blocCompte(cv) {
+    var z = el('div', null, 'cv-compte'), t = etatCompte = el('p', cv.compte ? 'Enregistré dans votre compte. Vous le retrouvez sur vos autres appareils.' : 'Enregistré sur cet appareil seulement. Tafir ne reçoit pas ce CV.'); z.append(t);
+    z.append(bouton(cv.compte ? 'Le retirer de mon compte' : 'L\'enregistrer dans mon compte', 'petit-b', async function () {
+      var b = this; if (!(await window.TafirCompte.session().catch(function () { return null; }))) { garder(); location.href = window.TafirCompte.lien('/carriere/cv.html'); return; }
+      b.disabled = true; if (cv.compte) { clearTimeout(attentes[cv.id]); var x = await api({ action: 'cv_effacer', id: cv.id }); if (x.erreur) { b.disabled = false; t.textContent = x.erreur; return; } cv.compte = false; garder(); return ecran(); }
+      cv.compte = true; cv.maj = Date.now(); var r = await api({ action: 'cv_garder', cv: cv }); if (r.erreur) { cv.compte = false; b.disabled = false; t.textContent = r.erreur; return; } garder(); ecran();
+    })); return z;
+  }
+
+  // Contrôle : ce qu'un logiciel de recrutement (ATS) doit retrouver, puis les mots d'une offre précise.
+  function texteDe(c) { return [c.titre, c.profil, c.langues, c.interets].concat(c.exp.map(function (x) { return [x.poste, x.lieu, x.missions].join(' '); }), c.form.map(function (x) { return [x.diplome, x.ecole].join(' '); }), c.comp.map(function (x) { return x.n; }), c.libres.map(function (x) { return x.titre + ' ' + x.texte; })).join(' \n '); }
+  function points10(cv) {
+    var ex = cv.exp.filter(function (x) { return x.poste || x.lieu; }), brut = texteDe(cv) + cv.prenom + cv.nom, perdu = brut.replace(/\s/g, '').length - net(brut).replace(/\s/g, '').length, std = Object.keys(RUBRIQUES).filter(function (k) { return cv.titres[k] && !/^(profil|a propos|resume|experiences?( professionnelles?)?|parcours professionnel|formations?|diplomes?|etudes|competences?( cles?| techniques?)?|langues?|centres? d.interet|loisirs|interets)$/.test(TM.norme(cv.titres[k])); }), pages = 0; try { pages = composer(cv).length; } catch (e) {}
+    return [
+      [cv.prenom && cv.nom, 'Prénom et nom présents', 'Écrivez votre prénom et votre nom.', 'vous'],
+      [/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(cv.email.trim()) && cv.tel.replace(/\D/g, '').length >= 9, 'E-mail et téléphone lisibles', 'Ajoutez un e-mail et un téléphone complets.', 'vous'],
+      [cv.titre.trim().length > 3, 'Titre du CV clair', 'Écrivez le métier visé dans le titre du CV.', 'vous'],
+      [cv.profil.trim().length > 40, 'Profil rédigé', 'Ajoutez un profil de deux phrases.', 'profil'],
+      [ex.length && ex.every(function (x) { return x.dates.trim() && x.poste.trim(); }), 'Chaque expérience a un poste et des dates', ex.length ? 'Ajoutez le poste et les dates de chaque expérience.' : 'Ajoutez au moins une expérience, même un stage court.', 'exp'],
+      [ex.length && ex.every(function (x) { return x.missions.trim().length > 20; }), 'Missions décrites', 'Décrivez vos missions, une par ligne.', 'exp'],
+      [cv.form.some(function (x) { return x.diplome.trim(); }), 'Formation indiquée', 'Ajoutez votre diplôme.', 'form'],
+      [cv.comp.filter(function (x) { return x.n.trim(); }).length >= 5, 'Cinq compétences ou plus', 'Ajoutez des compétences : les logiciels cherchent ces mots.', 'comp'],
+      [!std.length, 'Titres de rubrique courants', 'Reprenez un titre courant pour « ' + (cv.titres[std[0]] || '') + ' » : un logiciel peut ne pas le reconnaître.', std[0]],
+      [perdu <= 0, 'Caractères lisibles', 'Certains caractères ne s\'affichent pas (lettres arabes, emojis). Écrivez-les en lettres latines.', 'vous'],
+      [pages > 0 && pages <= 2, 'Deux pages au plus', 'Votre CV fait ' + pages + ' pages. Raccourcissez-le, ou réduisez la taille dans Style.', 'exp'],
+      [MODELES[cv.modele].ats, 'Modèle à une colonne', 'Ce modèle est beau à l\'œil, mais certains logiciels mélangent ses parties. Envoyez la « Version ATS » sur les sites de recrutement, et gardez celui-ci pour vos e-mails.', 'modele']];
+  }
+  var VIDES = ' avec dans pour vous nous notre votre leur leurs cette elle elles sont sera serez etre avoir plus moins tout tous toute toutes ainsi afin chez entre sous vers sans depuis comme mais donc aussi autres autre poste offre emploi stage stagiaire entreprise cabinet societe recherche recherchons profil missions mission candidat candidate candidature equipe sein travail experience annee annees mois niveau formation minimum maroc casablanca rabat bonne bonnes bon excellent excellente capacite competences connaissance connaissances maitrise requis requise souhaite souhaitee participer assurer realiser effectuer type contrat duree salaire selon lieu date debut merci envoyer rejoindre jour jours heures une des les aux est par sur qui que ';
+  function motsOffre(t) {
+    var n = ' ' + TM.norme(t).replace(/[^a-z0-9+ ]/g, ' ').replace(/\s+/g, ' ') + ' ', r = [], vus = '';
+    TM.COMPETENCES.concat(Object.keys(IDEES).reduce(function (l, k) { return l.concat(IDEES[k].comp); }, [])).forEach(function (c) { var k = TM.norme(c); if (vus.indexOf('|' + k + '|') < 0 && n.indexOf(' ' + k + ' ') >= 0) { vus += '|' + k + '|'; r.push([c, 5]); } });
+    var f = {}, forme = {}; t.split(/[^A-Za-z0-9À-ÿ+]+/).forEach(function (m) { var k = TM.norme(m); if (k.length < 4 || /^\d+$/.test(k) || VIDES.indexOf(' ' + k + ' ') >= 0) return; var rac = k.replace(/(es|s|e)$/, ''); f[rac] = (f[rac] || 0) + 1; forme[rac] = forme[rac] || m.toLowerCase(); });
+    Object.keys(f).filter(function (k) { return f[k] > 1 && !r.some(function (x) { return TM.norme(x[0]).indexOf(k) >= 0; }); }).sort(function (a, b) { return f[b] - f[a]; }).slice(0, 10).forEach(function (k) { r.push([forme[k], f[k], k]); });
+    return r.slice(0, 22);
+  }
+  function controle(Z, cv, refaire, versAts) {
+    var l = points10(cv), bons = l.filter(function (x) { return x[0]; }).length, u = el('ul', null, 'controle');
+    Z.append(el('h3', bons + ' points sur ' + l.length), el('p', 'Beaucoup d\'entreprises font lire les CV par un logiciel, appelé ATS, avant le recruteur. Voici ce qu\'il doit retrouver dans le vôtre.', 'st-aide'));
+    l.forEach(function (x) { var li = el('li', null, x[0] ? 'bon' : 'faire'); li.append(el('span', x[0] ? x[1] : x[2])); if (!x[0]) li.append(bouton('Corriger', 'petit-b', function () { if (x[3] === 'modele') return versAts(); ecran.volet = 'contenu'; ecran.vue = 'saisie'; refaire(x[3]); })); u.append(li); }); Z.append(u);
+    var lb = el('label', 'Comparer avec une offre'), ta = el('textarea'), rz = el('div'); lb.htmlFor = ta.id = 'cv-offre'; ta.rows = 6; ta.maxLength = 8000; ta.placeholder = 'Collez ici le texte de l\'offre, d\'où qu\'elle vienne.'; ta.value = controle.t || '';
+    var voir = function () {
+      controle.t = ta.value; rz.replaceChildren(); if (ta.value.trim().length < 60) return; var m = motsOffre(ta.value), mien = ' ' + TM.norme(texteDe(cv)).replace(/[^a-z0-9+ ]/g, ' ') + ' ', a = [], b = []; m.forEach(function (x) { (mien.indexOf(x[2] || TM.norme(x[0])) >= 0 ? a : b).push(x[0]); });
+      if (!m.length) return rz.append(el('p', 'Aucun mot important trouvé dans ce texte.', 'st-aide'));
+      rz.append(el('p', a.length + ' mots de l\'offre sur ' + m.length + ' sont dans votre CV.', 'etat-mots')); var pu = function (t, q, cl) { if (!q.length) return; var p = el('p', null, 'puces ' + cl); q.forEach(function (x) { p.append(el('span', x)); }); rz.append(el('h4', t), p); };
+      pu('Déjà présents', a, 'oui'); if (b.length) { rz.append(el('h4', 'Absents')); var z = el('div', null, 'idees large-i'); b.forEach(function (x) { z.append(bouton(x, '', function () { if (cv.comp.length >= 20) return; cv.comp.push({ n: x.charAt(0).toUpperCase() + x.slice(1), v: 3 }); refaire(); })); }); rz.append(z, el('p', 'Un clic ajoute le mot à vos compétences. Ajoutez seulement ce que vous savez vraiment faire.', 'st-aide')); }
+    }; ta.oninput = voir; Z.append(lb, el('p', 'La comparaison se fait sur votre appareil. Le texte n\'est pas envoyé.', 'st-aide'), ta, rz); voir();
+  }
+
   function ecran() {
     document.body.classList.toggle('a-des-cv', cvs.length > 0);
     if (!cvs.length) return nouveau();
     if (actif >= cvs.length) actif = 0;
     var cv = cvs[actif], I = IDEES[cv.metier], M = MODELES[cv.modele], rendu = el('div', null, 'cv-feuilles'), timer, volet = ecran.volet || 'contenu', ouvert = ecran.ouvert === undefined ? 'vous' : ecran.ouvert;
-    var maj = function () { clearTimeout(timer); timer = setTimeout(function () { garder(); offres(); polices(cv.police).then(function () { if (cvs[actif] === cv) dessiner(rendu); }); if (!stockageOk) dire('Votre navigateur ne peut pas enregistrer ce CV. Téléchargez-le avant de fermer la page.', true); }, 110); };
-    var refaire = function (r) { if (r !== undefined) ecran.ouvert = r; garder(); ecran(); };
+    var maj = function () { cv.maj = Date.now(); if (cv.compte) enregistrer(cv); clearTimeout(timer); timer = setTimeout(function () { garder(); offres(); polices(cv.police).then(function () { if (cvs[actif] === cv) dessiner(rendu); }); if (!stockageOk) dire('Votre navigateur ne peut pas enregistrer ce CV. Téléchargez-le avant de fermer la page.', true); }, 110); };
+    var refaire = function (r) { cv.maj = Date.now(); if (cv.compte) enregistrer(cv); if (r !== undefined) ecran.ouvert = r; garder(); ecran(); };
     var champ = function (o, k, t, opt) {
       opt = opt || {}; var d = el('div'), l = el('label', t), i = el(opt.lignes ? 'textarea' : 'input'); i.id = 'cv-' + (opt.p || '') + k + (opt.n == null ? '' : '-' + opt.n); l.htmlFor = i.id; if (opt.lignes) i.rows = opt.lignes; else i.type = opt.type || 'text';
       i.maxLength = opt.max || 120; i.value = o[k] || ''; if (opt.ex) i.placeholder = opt.ex; if (opt.auto) i.autocomplete = opt.auto; i.oninput = function () { o[k] = i.value; maj(); }; d.append(l, i); d.champ = i; return d;
@@ -372,7 +465,7 @@
 
     // ── Volet de gauche : contenu, modèle, style ──
     var S = el('div', null, 'cv-saisie'), Z = el('div'), vol = el('div', null, 'seg cv-volets'); vol.setAttribute('role', 'group'); vol.setAttribute('aria-label', 'Réglages du CV');
-    [['contenu', 'Contenu'], ['modele', 'Modèle'], ['style', 'Style']].forEach(function (x) { var b = bouton(x[1], '', function () { ecran.volet = x[0]; ecran(); }); b.setAttribute('aria-pressed', volet === x[0]); vol.append(b); }); S.append(vol, Z);
+    [['contenu', 'Contenu'], ['modele', 'Modèle'], ['style', 'Style'], ['controle', 'Contrôle']].forEach(function (x) { var b = bouton(x[1], '', function () { ecran.volet = x[0]; ecran(); }); b.setAttribute('aria-pressed', volet === x[0]); vol.append(b); }); S.append(vol, Z);
 
     var rub = function (k, t, remplir) {
       var d = el('details'), c = el('div'), su = el('summary'); d.dataset.r = k; d.open = ouvert === k; su.append(el('span', t)); d.append(su, c); remplir(c);
@@ -423,8 +516,9 @@
         Z.append(rub(k, l ? l.titre || 'Autre rubrique' : cv.titres[k] || RUBRIQUES[k], l ? function (c) { c.append(champ(l, 'titre', 'Nom de la rubrique', { max: 50, p: 'libre-', n: k }), champ(l, 'texte', 'Contenu, une ligne par élément', { lignes: 5, max: 1200, p: 'libre-', n: k })); } : FORMES[k]));
       });
       if (cv.libres.length < 6) { var aj = el('div', null, 'cv-ajout'); aj.append(el('p', 'Ajouter une rubrique')); var li = el('div', null, 'cv-ligne'); ['Certifications', 'Projets', 'Associations et bénévolat', 'Logiciels', 'Références', 'Rubrique libre'].forEach(function (t) { li.append(bouton(t, 'petit-b', function () { var x = { id: 'l' + id().slice(-9), titre: t === 'Rubrique libre' ? '' : t, texte: '' }; cv.libres.push(x); cv.ordre.push(x.id); refaire(x.id); })); }); aj.append(li); Z.append(aj); }
+    } else if (volet === 'controle') { controle(Z, cv, refaire, function () { ecran.volet = 'modele'; galerie.t = 'ats'; ecran(); });
     } else if (volet === 'modele') {
-      Z.append(el('p', 'Cliquez sur un modèle : votre texte se remet en page tout seul.', 'st-aide'), galerie(cv.prenom && (cv.exp[0] || {}).poste ? cv : exemple(cv.metier, cv.poste), cv.modele, function (k) { var N = MODELES[k]; cv.modele = k; cv.couleur = N.couleur; cv.police = N.police; cv.niv = N.niv; cv.forme = N.photo || 'carre'; Z.querySelectorAll('.cv-galerie button').forEach(function (b, i) { b.setAttribute('aria-pressed', Object.keys(MODELES)[i] === k); }); maj(); }));
+      Z.append(el('p', 'Cliquez sur un modèle : votre texte se remet en page tout seul.', 'st-aide'), galerie(cv.prenom && (cv.exp[0] || {}).poste ? cv : exemple(cv.metier, cv.poste), cv.modele, function (k) { var N = MODELES[k]; cv.modele = k; cv.couleur = N.couleur; cv.police = N.police; cv.niv = N.niv; cv.forme = N.photo || 'carre'; Z.querySelectorAll('.cv-galerie button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === k); }); maj(); }));
     } else {
       var pal = el('div', null, 'cv-reglage'), pa = el('div', null, 'pastilles'), li2 = el('label', null, 'libre'), ic = el('input'); pal.append(el('p', 'Couleur'));
       var marquer = function () { pa.querySelectorAll('button').forEach(function (y) { y.setAttribute('aria-pressed', y.dataset.c === cv.couleur); }); };
@@ -435,7 +529,7 @@
 
     // ── Aperçu et fichiers ──
     var Rz = el('div', null, 'cv-rendu'); info = el('p', '', 'st-msg'); info.setAttribute('role', 'status');
-    var ac = el('div', null, 'cv-actions'); [['Télécharger en PDF', '', 'pdf'], ['Télécharger en Word', 'c', 'word'], ['Partager le PDF', 'c', 'partage']].forEach(function (x) { var y = bouton(x[0], 'b ' + x[1], function () { sortir(y, x[2]); }); ac.append(y); }); ac.append(bouton('Copier pour un autre métier', 'b c', function () { nouveau(cv); }));
+    var ac = el('div', null, 'cv-actions'); [['Télécharger en PDF', '', 'pdf'], ['Télécharger en Word', 'c', 'word'], ['Version ATS', 'c', 'ats'], ['Partager le PDF', 'c', 'partage']].forEach(function (x) { var y = bouton(x[0], 'b ' + x[1], function () { sortir(y, x[2]); }); ac.append(y); }); ac.append(bouton('Copier pour un autre métier', 'b c', function () { nouveau(cv); }));
     // Un clic sur le CV ouvre la rubrique à modifier.
     rendu.onclick = function (e) { var k = e.target.dataset && e.target.dataset.r; if (!k) return; ecran.volet = 'contenu'; ecran.vue = 'saisie'; refaire(k); var d = app.querySelector('details[data-r="' + k + '"]'); if (d) { d.scrollIntoView({ block: 'center' }); var i = d.querySelector('input:not([hidden]),textarea'); if (i) i.focus({ preventScroll: true }); } };
     var gd = TM.GUIDES[cv.metier], zg = el('section', null, 'cv-guides'); if (gd) { var ug = el('ul', null, 'conseils'); gd.forEach(function (x) { var li = el('li'), a = el('a', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; li.append(a); ug.append(li); }); zg.append(el('h3', 'Préparer l\'entretien'), ug); }
@@ -444,7 +538,7 @@
       try { sessionStorage.setItem('tafir_cv_annonce', JSON.stringify({ titre: cv.titre, nom: cv.prenom, ville: cv.ville.slice(0, 50), metier: metierDe(cv), desc: cv.profil, niveau: cv.form.reduce(function (m, x) { var t = TM.norme(x.diplome); return Math.max(m, /doctorat|phd/.test(t) ? 8 : /master|ingenieur|dscg|dess|encg|grande ecole|bac ?\+? ?5/.test(t) ? 5 : /maitrise|bac ?\+? ?4/.test(t) ? 4 : /licence|bachelor|dcg|bac ?\+? ?3/.test(t) ? 3 : /\bdts\b|\bbts\b|\bdut\b|deug|technicien specialise|bac ?\+? ?2/.test(t) ? 2 : /\bbac/.test(t) ? 1 : 0); }, 0), formation: f ? [f.diplome, f.ecole].filter(Boolean).join(', ').slice(0, 90) : '', email: cv.email, competences: cv.comp.map(function (x) { return x.n.trim().slice(0, 40); }).filter(Boolean).slice(0, 8) })); } catch (x) {}
       location.href = '/carriere/publier.html?type=demande&cv=1';
     }));
-    var ba = el('div', null, 'cv-bas'); ba.append(bouton('Télécharger une sauvegarde', 'petit-b', function () { telecharger(new Blob([JSON.stringify({ format: 'tafir-cv', cv: cvs })], { type: 'application/json' }), 'sauvegarde-cv-tafir.json'); }), reprendre(), bouton('Supprimer ce CV', 'petit-b r', function () { if (!confirm('Supprimer ce CV de cet appareil ? C\'est définitif.')) return; cvs.splice(actif, 1); actif = 0; refaire('vous'); }));
+    var ba = el('div', null, 'cv-bas'); ba.append(bouton('Télécharger une sauvegarde', 'petit-b', function () { telecharger(new Blob([JSON.stringify({ format: 'tafir-cv', cv: cvs })], { type: 'application/json' }), 'sauvegarde-cv-tafir.json'); }), reprendre(), bouton('Supprimer ce CV', 'petit-b r', function () { if (!confirm('Supprimer ce CV' + (cv.compte ? ' de cet appareil et de votre compte' : ' de cet appareil') + ' ? C\'est définitif.')) return; if (cv.compte) { clearTimeout(attentes[cv.id]); api({ action: 'cv_effacer', id: cv.id }); } cvs.splice(actif, 1); actif = 0; refaire('vous'); }));
     var zo = el('section', null, 'cv-offres'), offres = function () { publiques().then(function (r) {
       if (cvs[actif] !== cv) return; var l = offresPour(cv, r.annonces); zo.replaceChildren(el('h3', 'Offres pour ce CV'));
       if (!l.length) { var al = el('a', 'Recevoir un e-mail dès qu\'il y en a une', 'b c'); al.href = '#alertes'; al.onclick = function () { ['l-metier', 'l-ville', 'l-nom', 'l-email'].forEach(function (k) { var x = document.getElementById(k); if (x) x.value = ''; }); alertes(); }; zo.append(el('p', 'Aucune offre de « ' + metierDe(cv).toLowerCase() + ' » pour l\'instant.'), al); return; }
@@ -455,8 +549,10 @@
 
     var Gr = el('div', null, 'cv-grille'), vu = el('div', null, 'cv-vues seg'); Gr.dataset.vue = ecran.vue || 'saisie';
     [['saisie', 'Remplir'], ['rendu', 'Voir et télécharger']].forEach(function (x) { var y = bouton(x[1], '', function () { Gr.dataset.vue = ecran.vue = x[0]; vu.querySelectorAll('button').forEach(function (k) { k.setAttribute('aria-pressed', k === y); }); app.scrollIntoView(); }); y.setAttribute('aria-pressed', Gr.dataset.vue === x[0]); vu.append(y); });
-    Gr.append(S, Rz); app.replaceChildren(onglets, el('p', 'Enregistré sur cet appareil. Tafir ne reçoit pas vos CV. Cliquez sur une partie du CV pour la modifier.', 'st-aide'), vu, Gr);
+    Gr.append(S, Rz); app.replaceChildren(onglets, blocCompte(cv), vu, Gr);
     polices(cv.police).then(function () { if (cvs[actif] === cv) dessiner(rendu); });
   }
+  var viser = function () { var k = cvs.findIndex(function (c) { return c.id === location.hash.slice(1); }); if (k >= 0) actif = k; }; viser();
+  pret.then(function (change) { if (change && !app.contains(document.activeElement)) { viser(); ecran(); } });
   ecran(); var nc = document.getElementById('n-cv'); if (nc) nc.setAttribute('aria-current', 'page');
 })();

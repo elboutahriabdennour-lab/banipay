@@ -42,7 +42,7 @@
       etape('carriere-compte'); attente(e);
     };
     var d = el('div', null, 'pourquoi'), u = el('ul', null, 'conseils'); d.append(el('h2', 'À quoi sert le compte'));
-    ['Publier une recherche ou une offre.', 'Écrire à un candidat ou à un recruteur.', 'Télécharger vos CV et recevoir des alertes.', 'Retrouver vos annonces et vos messages.', 'Le même compte sert aux factures et devis de Tafir.'].forEach(function (x) { u.append(el('li', x)); }); d.append(u);
+    ['Publier une recherche ou une offre.', 'Écrire à un candidat ou à un recruteur.', 'Télécharger vos CV, et les retrouver sur vos appareils.', 'Retrouver vos annonces et vos messages.', 'Le même compte sert aux factures et devis de Tafir.'].forEach(function (x) { u.append(el('li', x)); }); d.append(u);
     c.append(f, d); z.replaceChildren(c);
   }
   function attente(e, t) {
@@ -99,11 +99,15 @@
       r.alertes.forEach(function (x) { var l = lien('', '/carriere/alertes.html#' + x.jeton, 'ma-ligne'), g = el('span'); g.append(el('b', x.sens === 'entreprise' ? 'Nouveaux profils' : 'Nouvelles offres'), el('span', (x.metier || 'Tous les métiers') + ', ' + (x.ville || 'toutes les villes'))); l.append(g, el('em', 'Active', 'st-publiee')); e.append(l); });
       if (!r.alertes.length) { var n = el('p', null, 'st-aide'); n.append('Aucune alerte. ', lien('Être prévenu des offres', '/carriere/candidats#alertes'), ' ou ', lien('des nouveaux profils', '/carriere/entreprises#alertes'), '.'); e.append(n); }
     }
-    var cv = el('section', null, 'bloc'), nb = 0; try { var v = JSON.parse(localStorage.getItem('tafir_cv') || 'null'); nb = (Array.isArray(v) ? v : (v && v.cvs) || []).length; } catch (e) {}
-    cv.append(el('h2', 'Mes CV'), el('p', (nb ? dit(nb, 'CV enregistré', 'CV enregistrés') + ' sur cet appareil. ' : '') + 'Vos CV restent sur votre appareil : ils ne sont pas envoyés à Tafir et n\'apparaissent pas sur un autre téléphone ou ordinateur.', 'st-aide'), lien(nb ? 'Ouvrir mes CV' : 'Créer un CV', '/carriere/cv.html', 'b c')); c.append(cv);
+    // Mes CV : ceux de cet appareil et ceux enregistrés dans le compte.
+    var cv = el('section', null, 'bloc'), lc = []; c.append(cv); try { var v = JSON.parse(localStorage.getItem('tafir_cv') || 'null'); lc = Array.isArray(v) ? v : []; } catch (e) {}
+    var rc = await serveur(s, { action: 'cv_liste' }), dist = Array.isArray(rc.cv) ? rc.cv : [], tous = dist.map(function (x) { return { id: x.id, t: x.nom, d: true }; }); lc.forEach(function (x) { if (x && !tous.some(function (y) { return y.id === x.id; })) tous.push({ id: x.id, t: x.titre || x.poste || x.metier, d: false }); });
+    cv.append(el('h2', 'Mes CV'), el('p', 'Un CV par métier visé. Chacun reste sur votre appareil, sauf si vous l\'enregistrez dans votre compte.', 'st-aide'));
+    tous.forEach(function (x) { var l = lien('', '/carriere/cv.html#' + x.id, 'ma-ligne'), g = el('span'); g.append(el('b', x.t || 'CV')); l.append(g, el('em', x.d ? 'Dans mon compte' : 'Sur cet appareil', x.d ? 'st-publiee' : '')); cv.append(l); });
+    cv.append(lien(tous.length ? 'Créer un autre CV' : 'Créer un CV', '/carriere/cv.html', 'b c'));
     var f = el('section', null, 'bloc'); f.append(el('h2', 'Mon compte')); var d = el('div', null, 'duo');
     d.append(bt('Me déconnecter', 'c', async function (b) { b.disabled = true; await T.sortir(); location.replace('/carriere'); }));
-    if (!r.erreur && (r.annonces.length || r.alertes.length)) d.append(bt('Effacer mes annonces et mes alertes', 'r', async function (b) { if (!confirm('Effacer toutes vos annonces, les messages reçus et vos alertes ? C\'est définitif.')) return; b.disabled = true; var x = await serveur((await T.session()) || s, { action: 'compte_effacer' }); if (x.erreur) { b.disabled = false; return p.dire(x.erreur, true); } espace(); }));
+    if (!r.erreur && (r.annonces.length || r.alertes.length || dist.length)) d.append(bt('Effacer mes annonces, alertes et CV', 'r', async function (b) { if (!confirm('Effacer toutes vos annonces, les messages reçus, vos alertes et les CV enregistrés dans votre compte ? C\'est définitif.')) return; b.disabled = true; var x = await serveur((await T.session()) || s, { action: 'compte_effacer' }); if (x.erreur) { b.disabled = false; return p.dire(x.erreur, true); } espace(); }));
     var sup = el('p', null, 'st-aide'); sup.append('Pour supprimer le compte lui-même, écrivez à ', lien('contact@tafir.fr', 'mailto:contact@tafir.fr?subject=Supprimer%20mon%20compte'), ' depuis cette adresse. Le compte sert aussi aux factures, si vous les utilisez.'); f.append(d, p, sup); c.append(f);
   }
 

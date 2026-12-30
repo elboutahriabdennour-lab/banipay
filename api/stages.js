@@ -51,13 +51,14 @@ async function rpc(nom, args, jeton) {
   if (!r.ok) { const e = new Error((d && d.message) || 'base'); e.statut = r.status; throw e; }
   return d;
 }
-async function envoyer(a, sujet, lignes, bouton, reponse) {
+async function envoyer(a, sujet, lignes, bouton, reponse, pieces) {
+  lignes = lignes.filter(Boolean);
   const texte = lignes.join('\n\n') + (bouton ? '\n\n' + bouton[0] + ' : ' + bouton[1] : '') + '\n\nTafir, stages et emplois en comptabilité, finance et audit';
   const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#14241F;max-width:560px">' +
     lignes.map(function (l) { return '<p style="margin:0 0 14px;white-space:pre-line">' + esc(l) + '</p>'; }).join('') +
     (bouton ? '<p style="margin:18px 0"><a href="' + esc(bouton[1]) + '" style="background:#1B5E4B;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;display:inline-block;font-weight:bold">' + esc(bouton[0]) + '</a></p>' : '') +
     '<p style="margin:22px 0 0;font-size:12px;color:#5B6B64">Tafir, stages et emplois en comptabilité, finance et audit. Si ce message ne vous concerne pas, ignorez-le.</p></div>';
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: EXPEDITEUR, to: [a], reply_to: reponse || CONTACT, subject: ligne(sujet, 150), text: texte, html: html }) });
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: EXPEDITEUR, to: [a], reply_to: reponse || CONTACT, subject: ligne(sujet, 150), text: texte, html: html, attachments: pieces }) });
   return r.ok;
 }
 function lienGerer(j) { return SITE + '/carriere/gerer.html#' + j; }
@@ -100,6 +101,22 @@ const ACTIONS = {
     if (!agent || /bot|crawl|spider|preview|headless|facebookexternalhit|whatsapp\//i.test(agent)) return [200, { ok: true }];
     const slug = String(b.slug || '').slice(0, 120), t = await titulaire(jeton).catch(function () { return null; }), cle = function (x) { return empreinte(secret() + '|vue|' + slug + '|' + x).slice(0, 32); };
     await rpc('stage_vue', { p_secret: secret(), p_slug: slug, p_visiteur: cle(ip + agent), p_reseau: cle(ip), p_compte: t ? cle(t.email) : '', p_email: t ? t.email : '' }).catch(function (e) { if (e.statut !== 404) console.error('stages vue', e.message); });
+    return [200, { ok: true }];
+  },
+  // CV enregistrés dans le compte, seulement à la demande de la personne.
+  async cv_liste(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    return [200, { cv: await rpc('stage_cv_liste', { p_secret: secret(), p_email: t.email }) }];
+  },
+  async cv_garder(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    const c = b.cv; if (!c || typeof c !== 'object' || Array.isArray(c) || !/^[a-z0-9]{4,30}$/.test(String(c.id || ''))) return [400, 'CV illisible.'];
+    await rpc('stage_cv_garder', { p_secret: secret(), p_email: t.email, p_id: c.id, p_nom: ligne(c.titre || c.poste || c.metier, 80), p_maj: Math.min(Date.now() + 6e4, Math.max(0, Math.round(Number(c.maj)) || 0)), p_donnees: c });
+    return [200, { ok: true }];
+  },
+  async cv_effacer(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    await rpc('stage_cv_effacer', { p_secret: secret(), p_email: t.email, p_id: String(b.id || '').slice(0, 30) });
     return [200, { ok: true }];
   },
   async compte_effacer(b, ip, jeton) {
@@ -171,9 +188,17 @@ const ACTIONS = {
     const nom = ligne(b.nom, 80), email = t.email, message = bloc(b.message, 1200);
     if (nom.length < 2 || message.length < 20) return [400, 'Écrivez votre nom et un message d\'au moins 20 caractères.'];
     if (b.accord !== true) return [400, 'Cochez la case d\'accord pour envoyer.'];
-    const r = await rpc('stage_contacter', { p_secret: secret(), p_ip: ip, p_slug: String(b.slug || ''), p_nom: nom, p_email: email, p_message: message });
+    // CV joint : un vrai PDF, de 1,5 Mo au plus. Il part avec l'e-mail et n'est pas gardé.
+    let pieces;
+    if (b.cv) {
+      const c = typeof b.cv.contenu === 'string' ? b.cv.contenu : '';
+      if (c.length > 2.1e6) return [400, 'Ce CV est trop lourd (1,5 Mo au plus).'];
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(c) || Buffer.from(c.slice(0, 16), 'base64').toString('latin1').slice(0, 5) !== '%PDF-') return [400, 'Le CV doit être un fichier PDF.'];
+      pieces = [{ filename: (ligne(b.cv.nom, 80).replace(/\.pdf$/i, '').replace(/[^A-Za-z0-9 _-]/g, '') || 'CV') + '.pdf', content: c }];
+    }
+    const r = await rpc('stage_contacter', { p_secret: secret(), p_ip: ip, p_slug: String(b.slug || ''), p_nom: nom, p_email: email, p_message: message + (pieces ? '\n\n(CV joint à l\'e-mail : ' + pieces[0].filename + ')' : '') });
     if (!r) return [404, 'Cette annonce n\'est plus en ligne.'];
-    const ok = await envoyer(r.email, 'Réponse à votre annonce « ' + r.titre + ' »', ['Bonjour,', nom + ' répond à votre annonce « ' + r.titre + ' » :', message, 'Répondez directement à cet e-mail : votre réponse ira à ' + email + '.', 'Prudence : ne versez jamais d\'argent pour un stage ou un emploi.'], ['Gérer mon annonce', lienGerer(r.jeton)], email);
+    const ok = await envoyer(r.email, 'Réponse à votre annonce « ' + r.titre + ' »', ['Bonjour,', nom + ' répond à votre annonce « ' + r.titre + ' » :', message, pieces ? 'Son CV est joint à cet e-mail.' : '', 'Répondez directement à cet e-mail : votre réponse ira à ' + email + '.', 'Prudence : ne versez jamais d\'argent pour un stage ou un emploi.'], ['Gérer mon annonce', lienGerer(r.jeton)], email, pieces);
     return ok ? [200, { ok: true }] : [502, 'Le message n\'a pas pu être envoyé. Réessayez dans un instant.'];
   },
   async activer(b, ip, jeton) {
@@ -214,6 +239,8 @@ module.exports = async function handler(req, res) {
     return res.status(r[0]).json(typeof r[1] === 'string' ? { erreur: r[1] } : r[1]);
   } catch (e) {
     if (/limite_compte/.test(e.message)) return res.status(429).json({ erreur: 'Vous avez atteint la limite de 10 annonces. Fermez ou supprimez une annonce dans « Mon compte ».' });
+    if (/cv_limite/.test(e.message)) return res.status(429).json({ erreur: 'Votre compte garde déjà 12 CV. Retirez-en un pour continuer.' });
+    if (/cv_invalide/.test(e.message)) return res.status(400).json({ erreur: 'Ce CV est trop lourd pour être enregistré. Essayez une photo plus légère.' });
     if (/trop_attente/.test(e.message)) return res.status(429).json({ erreur: 'Trois annonces attendent déjà votre confirmation. Ouvrez les e-mails reçus et cliquez sur le lien, en regardant aussi dans les indésirables.' });
     if (/trop/.test(e.message)) return res.status(429).json({ erreur: 'Beaucoup de demandes sont arrivées aujourd\'hui. Réessayez demain : votre texte reste enregistré sur cet appareil tant que cette page est ouverte.' });
     if (/acces_refuse|permission denied|JWT/i.test(e.message) && jeton) return res.status(403).json({ erreur: 'Réservé à l\'administrateur.' });

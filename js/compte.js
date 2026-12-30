@@ -76,6 +76,7 @@
       return { connecte: true, retour: Date.now() - (n.quand || 0) < 36e5 ? interne(n.u) : '' };
     },
     motDePasse: async function (mdp) { var s = await session(); return s ? appel('user', { password: mdp }, s.t, 'PUT') : { ko: 'Ce lien a expiré. Demandez-en un nouveau.' }; },
-    sortir: async function () { var s = lire(); if (s) { await appel('logout?scope=local', null, s.t); oublier(s.app); } }
+    sortir: async function () { var s = lire(); var l = lireJ('tafir_cv'); if (Array.isArray(l) && l.some(function (c) { return c && c.compte; })) poser('tafir_cv', l.filter(function (c) { return c && !c.compte; })); // les CV du compte ne restent pas sur un appareil partagé
+      if (s) { await appel('logout?scope=local', null, s.t); oublier(s.app); } }
   };
 })();

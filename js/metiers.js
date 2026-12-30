@@ -34,7 +34,11 @@ GUIDES.Finance = [GUIDES['Trésorerie'][0], GUIDES.Audit[0], ['Tableau d\'amorti
   GUIDES['Paie et social'] = [['Les obligations comptables', '/comptabilite/obligations-comptables-petite-entreprise-maroc.html'], ['Le plan comptable marocain', '/comptabilite/plan-comptable-marocain-classes.html']];
   function norme(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’\-]/g, ' ').replace(/\s+/g, ' ').trim(); }
   function connu(t) { var n = norme(t), r = null; Object.keys(POSTES).forEach(function (f) { if (norme(f) === n) r = { t: f, f: f }; POSTES[f].forEach(function (p) { if (norme(p) === n) r = { t: p, f: f }; }); }); return r; }
+  // Villes voisines et métiers voisins : mêmes règles que dans la base (SQL 079).
+  var ZONES = [['casablanca', 'mohammedia', 'berrechid'], ['rabat', 'sale', 'temara', 'kenitra'], ['fes', 'meknes'], ['tanger', 'tetouan']];
+  function zone(v) { var n = norme(v), z = ZONES.find(function (x) { return x.indexOf(n) >= 0; }); return z ? z[0] : n; }
   var M = {
+    zone: zone, voisines: function (v) { var n = norme(v); return ZONES.some(function (x) { return x.indexOf(n) >= 0; }); },
     POSTES: POSTES, GUIDES: GUIDES, FAMILLES: Object.keys(POSTES), norme: norme, connu: connu,
     famille: function (t) { var c = connu(t), n = norme(t); if (c) return c.f; for (var i = 0; i < MOTS.length; i++) if (MOTS[i][1].test(n)) return MOTS[i][0]; return 'Autre métier'; },
     COMPETENCES: ['Excel', 'Saisie comptable', 'Rapprochement bancaire', 'Déclaration de TVA', 'États de synthèse', 'Paie', 'CNSS', 'Audit légal', 'Contrôle interne', 'Reporting', 'Budget', 'IFRS', 'Sage', 'SAP', 'Odoo', 'Power BI', 'Relance clients', 'Rédaction juridique'],
