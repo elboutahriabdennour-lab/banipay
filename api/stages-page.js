@@ -22,11 +22,11 @@ function page(o) {
   return '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(o.titre) + '</title>\n<meta name="description" content="' + esc(o.desc) + '">\n' +
     (o.noindex ? '<meta name="robots" content="noindex">\n' : '<link rel="canonical" href="' + esc(o.url) + '">\n') +
     '<meta name="theme-color" content="#0F1F1A">\n<meta property="og:type" content="website">\n<meta property="og:locale" content="fr_FR">\n<meta property="og:site_name" content="Tafir">\n<meta property="og:title" content="' + esc(o.titre) + '">\n<meta property="og:description" content="' + esc(o.desc) + '">\n<meta property="og:url" content="' + esc(o.url) + '">\n<meta property="og:image" content="' + esc(o.image || SITE + '/og-stages.jpg?v=4') + '">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n' +
-    '<link rel="icon" href="/favicon-32.png">\n<link rel="stylesheet" href="/css/fonts.css?v=1">\n<link rel="stylesheet" href="/css/stages.css?v=20">\n' +
+    '<link rel="icon" href="/favicon-32.png">\n<link rel="stylesheet" href="/css/fonts.css?v=1">\n<link rel="stylesheet" href="/css/stages.css?v=21">\n' +
     (o.ld ? '<script type="application/ld+json">' + json(o.ld) + '</script>\n' : '') +
     '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>\n<script defer src="/_vercel/insights/script.js"></script>\n<script defer src="/js/passages.js?v=1"></script>\n</head>\n<body>\n' +
     '<nav class="deux-tafir" aria-label="Les deux parties de Tafir"><div><a href="/">Factures et comptabilité</a><a href="/carriere" aria-current="true">Stages et emplois</a></div></nav>\n<header class="haut"><a class="logo" href="/carriere">Tafir<i>Emploi</i></a>' + RACCOURCIS(o.espace) + '</header>\n<main>\n' + o.corps + '\n</main>\n' +
-    '<footer class="pied"><nav aria-label="Pied de page"><a href="/carriere">Accueil</a><a href="/carriere/candidats">Offres</a><a href="/carriere/entreprises">Profils</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/modeles/">Modèles Excel</a><a href="/comptables.html">Espace comptable</a><a href="/carriere/cv.html">Créer un CV</a><a href="/">Factures et devis</a><a href="/carriere/conditions.html">Conditions d\'utilisation</a><a href="/legal.html#stages">Confidentialité</a><a href="https://www.linkedin.com/company/tafir/" target="_blank" rel="noopener">Suivre Tafir sur LinkedIn</a></nav><p>Tafir met en relation et ne recrute pas. Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>\n<script src="/js/compte.js?v=7"></script>\n<script src="/js/metiers.js?v=4"></script>\n<script src="/js/stages.js?v=23"></script>\n</body>\n</html>';
+    '<footer class="pied"><nav aria-label="Pied de page"><a href="/carriere">Accueil</a><a href="/carriere/candidats">Offres</a><a href="/carriere/entreprises">Profils</a><a href="/comptabilite/">Guides de comptabilité</a><a href="/modeles/">Modèles Excel</a><a href="/comptables.html">Espace comptable</a><a href="/carriere/cv.html">Créer un CV</a><a href="/">Factures et devis</a><a href="/carriere/conditions.html">Conditions d\'utilisation</a><a href="/legal.html#stages">Confidentialité</a><a href="https://www.linkedin.com/company/tafir/" target="_blank" rel="noopener">Suivre Tafir sur LinkedIn</a></nav><p>Tafir met en relation et ne recrute pas. Ne payez jamais pour obtenir un stage ou un emploi.</p></footer>\n<script src="/js/compte.js?v=7"></script>\n<script src="/js/metiers.js?v=4"></script>\n<script src="/js/stages.js?v=24"></script>\n</body>\n</html>';
 }
 
 function norme(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
@@ -47,7 +47,7 @@ function faitsCourts(a) {
 }
 function puces(l, max) { const v = (l || []).slice(0, max || 99), r = (l || []).length - v.length; return v.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + (r > 0 ? '<span>et ' + r + ' de plus</span>' : ''); }
 function ecriture(a) {
-  const d = det(a), dedans = tuile(a.metier) + '<span class="corps"><span class="ligne1"><em class="ty ' + a.type + '">' + (a.type === 'stage' ? 'Stage' : 'Emploi') + '</em>' + (a.verifiee ? '<span class="verif">Entreprise vérifiée</span>' : '') + (a.publiee_le ? '<time>' + quand(a.publiee_le) + '</time>' : '') + '</span><b>' + esc(a.titre) + '</b><span class="qui">' + esc(a.nom) + ', ' + esc(poste(a).toLowerCase()) + '</span><span class="faits">' + faitsCourts(a).map(function (x) { return '<span>' + ico(x[0]) + esc(x[1]) + '</span>'; }).join('') + '</span>' + (d.competences ? '<span class="puces">' + puces(d.competences, 3) + '</span>' : '') + '</span>';
+  const d = det(a), dedans = tuile(a.metier) + '<span class="corps"><span class="ligne1"><em class="ty ' + a.type + '">' + (a.type === 'stage' ? 'Stage' : 'Emploi') + '</em>' + (a.verifiee ? '<span class="verif">Entreprise vérifiée</span>' : '') + (a.cv ? '<span class="verif">CV disponible</span>' : '') + (a.publiee_le ? '<time>' + quand(a.publiee_le) + '</time>' : '') + '</span><b>' + esc(a.titre) + '</b><span class="qui">' + esc(a.nom) + ', ' + esc(poste(a).toLowerCase()) + '</span><span class="faits">' + faitsCourts(a).map(function (x) { return '<span>' + ico(x[0]) + esc(x[1]) + '</span>'; }).join('') + '</span>' + (d.competences ? '<span class="puces">' + puces(d.competences, 3) + '</span>' : '') + '</span>';
   return '<a class="ecr" href="/carriere/a/' + esc(a.slug) + '" data-sens="' + a.sens + '" data-type="' + a.type + '" data-metier="' + esc(a.metier) + '" data-ville="' + esc(a.ville) + '" data-c="' + esc(d.contrat || a.duree) + '" data-niveau="' + (Number(a.niveau) || 0) + '" data-mode="' + esc(d.mode || '') + '" data-remu="' + (d.remuneration ? 1 : 0) + '" data-date="' + (Date.parse(a.publiee_le) || 0) + '" data-t="' + esc(norme(a.titre + ' ' + poste(a))) + '" data-q="' + esc(norme([a.titre, a.nom, a.metier, poste(a), a.ville, a.duree, d.nature || ''].concat(d.competences || []).join(' '))) + '"' + '>' + dedans + '</a>';
 }
 const Q = {
@@ -57,7 +57,7 @@ const Q = {
   email: ['Qui voit mon adresse e-mail ?', 'Elle n\'est jamais affichée sur le site. Quand vous écrivez à l\'auteur d\'une annonce, il reçoit votre adresse pour pouvoir vous répondre.'],
   match: ['Comment les correspondances sont-elles trouvées ?', 'Tafir compare le type de contrat, la ville, le niveau, le métier, les dates et les compétences en commun. Plus votre annonce est détaillée, meilleur est le classement.'],
   duree: ['Combien de temps mon annonce reste-t-elle en ligne ?', '45 jours. Vous pouvez la prolonger, la fermer ou la supprimer à tout moment depuis votre lien.'],
-  cv: ['Où envoyer mon CV ?', 'Depuis l\'annonce : choisissez un de vos CV ou un PDF, il est joint à votre message. Vos CV restent sur votre appareil, sauf si vous choisissez de les enregistrer dans votre compte.'],
+  cv: ['Où envoyer mon CV ?', 'Depuis l\'annonce : choisissez un de vos CV ou un PDF, il est joint à votre message. Vous pouvez aussi le joindre à votre profil, dans « Mon espace ». Vos CV restent sur votre appareil, sauf si vous choisissez de les enregistrer dans votre compte.'],
   nom: ['Mon nom complet est-il visible ?', 'Non, seul votre prénom apparaît sur votre annonce.'],
   badge: ['Que veut dire « Entreprise vérifiée » ?', 'Tafir a contrôlé l\'ICE et le nom de la structure. Ce badge ne garantit pas le poste lui-même : restez prudent et ne payez jamais.'],
   relue: ['Mon offre est-elle contrôlée ?', 'Elle est en ligne tout de suite. Tafir refuse automatiquement les annonces qui demandent de l\'argent aux candidats, et chaque annonce a un bouton « Signaler ». Une annonce signalée peut être retirée.'],
@@ -141,6 +141,7 @@ function pageAnnonce(a, toutes) {
   const guides = PREPARER[a.metier];
   const corps = '<div class="scene fine' + (offre ? '' : ' entr') + '"><div class="large"><a class="retour" href="' + (offre ? '/carriere/candidats">Toutes les offres' : '/carriere/entreprises">Tous les profils') + '</a>\n<div class="enseigne">' + tuile(a.metier) + '<div><p class="nature">' + genre(a) + ', ' + esc(poste(a).toLowerCase()) + '</p>\n<h1>' + esc(a.titre) + '</h1>\n<p class="chez"><b>' + esc(a.nom) + '</b>, publiée le ' + dateFr(a.publiee_le) + '</p>' + (a.verifiee ? '<p class="chez"><span class="verif">Entreprise vérifiée</span> Tafir a vérifié l\'ICE et le nom de cette structure.</p>' : '') + '</div></div><a class="b lime vers" href="#contact">' + (offre ? 'Postuler' : 'Écrire à ' + esc(a.nom)) + '</a></div></div>\n' +
     '<div class="large"><div class="fiche"><article>\n<dl class="grille">' + faits.map(function (f) { return '<div>' + ico(f[0]) + '<dt>' + f[1] + '</dt><dd>' + esc(f[2]) + '</dd></div>'; }).join('') + '</dl>\n' +
+    (offre ? '' : '<section class="cv-p" id="cv"><h2>Son CV</h2>' + (a.cv ? '<p>' + esc(a.nom) + ' a joint son CV à ce profil. Il est réservé au recrutement.</p><button class="b" type="button" data-cv="' + esc(a.slug) + '">Voir le CV</button><p class="st-msg" role="status"></p>' : '<p>' + esc(a.nom) + ' n\'a pas encore joint son CV. Vous pouvez le lui demander par message.</p><a class="b c" href="/carriere/a/' + esc(a.slug) + '?cv=demande#contact">Lui demander son CV</a>') + '</section>') +
     (d.competences ? '<section><h2>' + (offre ? 'Compétences utiles' : 'Compétences') + '</h2><p class="puces g">' + puces(d.competences) + '</p></section>' : '') +
     bloc('Formation', d.formation) + bloc(offre ? 'Les missions' : 'Présentation', a.description) + bloc('Le profil recherché', d.profil) + bloc('À propos de ' + esc(a.nom), d.apropos) +
     '\n<section><h2>Faites passer l\'annonce</h2><div class="st-partage" data-url="' + esc(url) + '" data-titre="' + esc(genre(a) + ' : ' + a.titre + ', ' + a.ville) + '"></div></section>\n<p class="signaler"><a href="mailto:contact@tafir.fr?subject=' + encodeURIComponent('Signaler une annonce : ' + a.slug) + '">Signaler cette annonce</a></p>\n</article>\n' +
@@ -155,6 +156,8 @@ function pageAnnonce(a, toutes) {
 }
 
 const ESPACES = { candidats: 'demande', entreprises: 'offre' };
+// Ajoute aux profils l'indication « CV disponible ». Sans la fonction en base, rien ne change.
+async function marquer(l) { const s = await rpc('stages_avec_cv').catch(function () { return []; }); if (Array.isArray(s) && s.length) l.forEach(function (a) { if (a && s.indexOf(a.slug) >= 0) a.cv = true; }); return l; }
 module.exports = async function handler(req, res) {
   const q = req.query || {};
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -173,10 +176,11 @@ module.exports = async function handler(req, res) {
       const deux = await Promise.all([rpc('stages_detail', { p_slug: String(q.slug).slice(0, 120) }), rpc('stages_liste').catch(function () { return []; })]), a = deux[0];
       if (!a) { res.setHeader('Cache-Control', 'no-store'); return res.status(404).send(page({ titre: 'Annonce terminée', desc: 'Cette annonce n\'est plus en ligne.', url: SITE + '/carriere', noindex: true, corps: '<div class="large ges simple"><h1>Cette annonce n\'est plus en ligne</h1><p class="etat">La place est peut-être prise.</p><a class="b" href="/carriere">Voir les autres annonces</a></div>' })); }
       res.setHeader('Cache-Control', 'public, s-maxage=60');
+      await marquer([a].concat(deux[1]));
       return res.status(200).send(pageAnnonce(a, deux[1]));
     }
     res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-    const toutes = await rpc('stages_liste');
+    const toutes = await marquer(await rpc('stages_liste'));
     return res.status(200).send(ESPACES[q.espace] ? pageEspace(toutes, ESPACES[q.espace], false) : pageListe(toutes, false));
   } catch (e) {
     console.error('stages-page', e.message);

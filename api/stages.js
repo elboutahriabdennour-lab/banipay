@@ -111,7 +111,29 @@ async function controler(b) {
     return { p: p };
 }
 
+// Un vrai PDF, de 1,5 Mo au plus. Renvoie un texte si le fichier est refusé.
+function pdfJoint(cv) {
+  const c = cv && typeof cv.contenu === 'string' ? cv.contenu : '';
+  if (c.length > 2.1e6) return 'Ce CV est trop lourd (1,5 Mo au plus).';
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(c) || Buffer.from(c.slice(0, 16), 'base64').toString('latin1').slice(0, 5) !== '%PDF-') return 'Le CV doit être un fichier PDF.';
+  return { nom: (ligne(cv.nom, 80).replace(/\.pdf$/i, '').replace(/[^A-Za-z0-9 _-]/g, '') || 'CV') + '.pdf', contenu: c };
+}
+
 const ACTIONS = {
+  // CV joint au profil public, par le candidat lui-même.
+  async profil_cv(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    const choix = ['mettre', 'retirer'].indexOf(b.choix) >= 0 ? b.choix : 'voir'; let f = null;
+    if (choix === 'mettre') { if (b.accord !== true) return [400, 'Cochez la case d\'accord pour montrer votre CV.']; f = pdfJoint(b.cv); if (typeof f === 'string') return [400, f]; }
+    const r = await rpc('stage_profil_cv', { p_secret: secret(), p_jeton: String(b.jeton || ''), p_email: t.email, p_action: choix, p_nom: f && f.nom, p_contenu: f && f.contenu }).catch(function (e) { if (e.statut === 404) return 'ancien'; throw e; });
+    if (r === 'ancien') return choix === 'voir' ? [200, { indisponible: true }] : [503, 'Cette fonction sera disponible dans quelques minutes.'];
+    return r ? [200, r] : [403, 'Ce profil a été publié avec un autre compte.'];
+  },
+  async profil_cv_lire(b, ip, jeton) {
+    const t = await titulaire(jeton); if (!t) return [401, CONNEXION];
+    const r = await rpc('stage_profil_cv_lire', { p_secret: secret(), p_slug: String(b.slug || '').slice(0, 120), p_email: t.email, p_lecteur: empreinte(secret() + '|cv|' + t.email).slice(0, 32) }).catch(function (e) { if (e.statut === 404) return null; throw e; });
+    return r ? [200, r] : [404, 'Ce CV n\'est plus disponible.'];
+  },
   async compte(b, ip, jeton) {
     const t = await titulaire(jeton); if (!t) return [401, 'Connexion requise.'];
     return [200, await rpc('stage_compte', { p_secret: secret(), p_email: t.email })];
@@ -316,6 +338,7 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     if (/limite_compte/.test(e.message)) return res.status(429).json({ erreur: 'Vous avez atteint la limite de 10 annonces. Fermez ou supprimez une annonce dans « Mon espace ».' });
     if (/ice_invalide/.test(e.message)) return res.status(400).json({ erreur: 'Vérifiez le nom et l\'ICE (15 chiffres).' });
+    if (/cv_lectures/.test(e.message)) return res.status(429).json({ erreur: 'Vous avez ouvert 20 CV aujourd\'hui. Revenez demain pour en voir d\'autres.' });
     if (/cv_limite/.test(e.message)) return res.status(429).json({ erreur: 'Votre compte garde déjà 12 CV. Retirez-en un pour continuer.' });
     if (/cv_invalide/.test(e.message)) return res.status(400).json({ erreur: 'Ce CV est trop lourd pour être enregistré. Essayez une photo plus légère.' });
     if (/trop_attente/.test(e.message)) return res.status(429).json({ erreur: 'Trois annonces attendent déjà votre confirmation. Ouvrez les e-mails reçus et cliquez sur le lien, en regardant aussi dans les indésirables.' });

@@ -5,7 +5,7 @@
   function etape(n) { try { window.va('pageview', { route: '/etape/' + n, path: '/etape/' + n }); } catch (e) {} }
   async function api(corps) {
     var r, d = {};
-    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && ['entreprise', 'publier', 'inscrire', 'contacter', 'vue', 'compte', 'candidatures', 'candidature_cv', 'candidature_etat', 'completer', 'cv_liste', 'cv_garder', 'cv_effacer'].indexOf(corps.action) >= 0) h.Authorization = 'Bearer ' + s.t;
+    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && ['entreprise', 'publier', 'inscrire', 'contacter', 'vue', 'compte', 'candidatures', 'candidature_cv', 'candidature_etat', 'profil_cv', 'profil_cv_lire', 'completer', 'cv_liste', 'cv_garder', 'cv_effacer'].indexOf(corps.action) >= 0) h.Authorization = 'Bearer ' + s.t;
     try { r = await fetch('/api/stages', { method: 'POST', headers: h, body: JSON.stringify(corps) }); d = await r.json(); } catch (e) { return { erreur: 'Connexion impossible. Vérifiez votre réseau puis réessayez.' }; }
     return r.ok ? d : { erreur: d.erreur || 'Un problème est survenu. Réessayez.' };
   }
@@ -149,7 +149,7 @@
   function adresse(id, s) { $(id).value = s.u.email; $(id).readOnly = true; }
   var ici0 = location.pathname + location.search;
   var surOffre = $('st-contact') && $('st-contact').dataset.sens === 'offre';
-  reserver($('st-contact'), surOffre ? 'Créez votre compte candidat pour postuler' : 'Connectez-vous pour écrire à ce candidat', surOffre ? 'Il est gratuit. Vous revenez ensuite ici pour envoyer votre message et votre CV. Déjà un compte ? Utilisez le même bouton.' : 'Un compte recruteur gratuit suffit. Votre message part ensuite directement au candidat.', location.pathname + '#contact', function (s) { adresse('c-email', s); if (!$('c-nom').value) $('c-nom').value = T.nom(s.u); preparerCv(); }, surOffre ? 'candidat' : 'recruteur');
+  reserver($('st-contact'), surOffre ? 'Créez votre compte candidat pour postuler' : 'Connectez-vous pour écrire à ce candidat', surOffre ? 'Il est gratuit. Vous revenez ensuite ici pour envoyer votre message et votre CV. Déjà un compte ? Utilisez le même bouton.' : 'Un compte recruteur gratuit suffit. Votre message part ensuite directement au candidat.', location.pathname + (surOffre ? '' : location.search) + '#contact', function (s) { if (!surOffre && new URLSearchParams(location.search).get('cv') === 'demande' && !$('c-msg').value) $('c-msg').value = 'Bonjour, votre profil m\'intéresse. Pouvez-vous m\'envoyer votre CV ?'; adresse('c-email', s); if (!$('c-nom').value) $('c-nom').value = T.nom(s.u); preparerCv(); }, surOffre ? 'candidat' : 'recruteur');
   reserver($('st-alertes'), 'Connectez-vous pour activer vos alertes', 'Un compte gratuit suffit.', location.pathname + '#alertes', function (s) { adresse('l-email', s); });
 
   // Candidature : un des CV de la personne (mis en PDF ici, sur son appareil) ou un PDF à elle.
@@ -164,11 +164,44 @@
     var P = await import('/js/vendor/pdfjs/pdf.min.mjs'); P.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.mjs';
     var d = await P.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise, t = ''; for (var i = 1; i <= Math.min(d.numPages, 4); i++) t += (await (await d.getPage(i)).getTextContent()).items.map(function (x) { return x.str + (x.hasEOL ? '\n' : ' '); }).join('') + '\n'; return t;
   }
-  async function lireCv() {
+  function ouvrirPdf(w, x) {
+    var o = atob(x.contenu), q = new Uint8Array(o.length); for (var i = 0; i < o.length; i++) q[i] = o.charCodeAt(i); var url = URL.createObjectURL(new Blob([q], { type: 'application/pdf' })); if (w) w.location.href = url; else { var d = el('a'); d.href = url; d.download = x.nom; document.body.append(d); d.click(); d.remove(); } setTimeout(function () { URL.revokeObjectURL(url); }, 6e5);
+  }
+  // « Voir le CV » d'un profil : sur sa page, ou dans le volet de la liste.
+  document.addEventListener('click', async function (e) {
+    var b = e.target.closest && e.target.closest('[data-cv]'); if (!b) return; var z = b.parentNode, slug = b.dataset.cv;
+    if (!T.connecte()) return z.replaceChildren(T.porte('Connectez-vous pour voir ce CV', 'Un compte gratuit suffit. Vous revenez ensuite ici.', '/carriere/a/' + slug + '#cv', 'recruteur'));
+    var w = window.open('', '_blank'), m = z.querySelector('.st-msg'); b.disabled = true; dire(m, 'Ouverture du CV…'); var x = await api({ action: 'profil_cv_lire', slug: slug }); b.disabled = false;
+    if (x.erreur) { if (w) w.close(); return dire(m, x.erreur, true); } dire(m, ''); ouvrirPdf(w, x); etape('stage-cv-vu');
+  });
+  // Le candidat joint son CV à son profil, le remplace ou le retire.
+  async function cvProfil(z, jeton) {
+    var r = await api({ action: 'profil_cv', jeton: jeton, choix: 'voir' }); if (r.erreur || r.indisponible) return z.append(el('p', r.erreur || 'Cette fonction sera disponible dans quelques minutes.', 'st-aide'));
+    var corps = el('div', null, 'cv-j'), info = el('p', '', 'st-msg'); info.setAttribute('role', 'status'); z.append(corps, info);
+    var montrer = function () {
+      corps.replaceChildren(); if (!r.nom) return choisir();
+      corps.append(el('p', 'Les recruteurs connectés peuvent ouvrir votre CV' + (r.lectures ? '. Déjà ouvert par ' + r.lectures + (r.lectures > 1 ? ' personnes.' : ' personne.') : '. Personne ne l\'a encore ouvert.')), el('p', r.nom + ', ajouté le ' + new Date(r.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }), 'st-aide'));
+      var d = el('div', null, 'duo'), c = el('button', 'Le remplacer', 'b c'), t = el('button', 'Le retirer', 'b r'); c.type = t.type = 'button'; c.onclick = function () { corps.replaceChildren(); choisir(); };
+      t.onclick = async function () { t.disabled = true; var x = await api({ action: 'profil_cv', jeton: jeton, choix: 'retirer' }); if (x.erreur) { t.disabled = false; return dire(info, x.erreur, true); } r = x; dire(info, 'Votre CV n\'est plus visible.'); montrer(); }; d.append(c, t); corps.append(d);
+    };
+    var choisir = function () {
+      var f = el('form'), l = el('label', 'Votre CV'), s = el('select'), i = el('input'), a = el('p', 'En PDF, 1,5 Mo au plus. ', 'st-aide'), k = el('label', null, 'st-case'), o = el('input'), b = el('button', 'Joindre à mon profil', 'b'), n = el('a', 'Créer mon CV'); f.noValidate = true;
+      l.htmlFor = s.id = 'c-cv'; [['', 'Choisir…'], ['fichier', 'Un PDF sur mon appareil…']].forEach(function (x) { var q = el('option', x[1]); q.value = x[0]; s.append(q); });
+      i.type = 'file'; i.id = 'c-fichier'; i.accept = 'application/pdf,.pdf'; i.hidden = true; i.setAttribute('aria-label', 'Votre CV en PDF'); a.id = 'c-cv-aide'; n.href = '/carriere/cv.html'; a.append(n);
+      o.type = 'checkbox'; o.id = 'c-cv-ok'; k.append(o, el('span', 'J\'accepte que les personnes connectées à Tafir ouvrent ce CV, avec le nom, le téléphone et l\'adresse qui y sont écrits. Je peux le retirer à tout moment.')); b.type = 'submit'; f.append(l, s, i, a, k, b); corps.append(f); preparerCv();
+      f.onsubmit = async function (e) {
+        e.preventDefault(); if (!s.value) return dire(info, 'Choisissez un CV.', true); if (!o.checked) return dire(info, 'Cochez la case d\'accord pour montrer votre CV.', true); b.disabled = true; dire(info, 'Envoi en cours…');
+        var cv; try { cv = await lireCv(true); } catch (e) { b.disabled = false; return dire(info, 'Le CV n\'a pas pu être préparé. Choisissez-en un autre.', true); }
+        var x = await api({ action: 'profil_cv', jeton: jeton, choix: 'mettre', cv: cv, accord: true }); if (x.erreur) { b.disabled = false; return dire(info, x.erreur, true); } r = x; dire(info, 'Votre CV est joint à votre profil.'); montrer(); etape('stage-cv-joint');
+      };
+    };
+    montrer();
+  }
+  async function lireCv(sansTexte) {
     var v = $('c-cv') ? $('c-cv').value : ''; if (!v) return null;
     var c = v === 'perso' ? null : window.TafirCV.liste()[Number(v.slice(2))], b = c ? await window.TafirCV.pdf(c) : fichierCv, d = await new Promise(function (ok, ko) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = ko; r.readAsDataURL(b); });
     // Texte du CV, pour la comparaison avec l'offre. S'il est illisible (photo, scan), la candidature part quand même.
-    var tx = ''; try { if (c) tx = [c.titre, window.TafirCV.metier(c), c.ville, c.profil, c.langues].concat((c.exp || []).map(function (x) { return [x.poste, x.lieu, x.missions].join(' '); }), (c.form || []).map(function (x) { return [x.diplome, x.ecole].join(' '); }), (c.comp || []).map(function (x) { return x.n || x; })).join('\n'); else tx = await Promise.race([lirePdf(b), new Promise(function (ok) { setTimeout(function () { ok(''); }, 12000); })]); } catch (e) {}
+    var tx = ''; if (!sansTexte) try { if (c) tx = [c.titre, window.TafirCV.metier(c), c.ville, c.profil, c.langues].concat((c.exp || []).map(function (x) { return [x.poste, x.lieu, x.missions].join(' '); }), (c.form || []).map(function (x) { return [x.diplome, x.ecole].join(' '); }), (c.comp || []).map(function (x) { return x.n || x; })).join('\n'); else tx = await Promise.race([lirePdf(b), new Promise(function (ok) { setTimeout(function () { ok(''); }, 12000); })]); } catch (e) {}
     return { nom: c ? 'CV ' + c.prenom + ' ' + c.nom : b.name, contenu: String(d).split(',')[1], texte: tx.slice(0, 15000) };
   }
   var fc = $('st-contact');
@@ -385,6 +418,7 @@
         lg.className = 'b c';
         api({ action: 'compte' }).then(function (c) {
           var moi = (c.annonces || []).find(function (x) { return x.jeton === r.jeton; }); if (!moi) return;
+          if (moi.statut === 'publiee' && !off) { var zj = el('section', null, 'boite'); zj.append(el('h2', 'Joignez votre CV à votre profil'), el('p', 'Les recruteurs regardent d\'abord les profils avec un CV. C\'est facultatif.', 'st-aide')); $('m-partage').before(zj); cvProfil(zj, r.jeton); }
           if (moi.statut === 'publiee' && complet(moi) < 100) { var zq = el('section', null, 'boite'); zq.append(el('h2', off ? 'Aidez les bons candidats à vous trouver' : 'Aidez les recruteurs à vous trouver'), el('p', 'Quelques questions, une réponse d\'un geste. Passez celles que vous voulez.', 'st-aide')); $('m-partage').before(zq); questionner(zq, moi, r.jeton); }
           if (moi.statut === 'publiee') { var zs = $('m-partage'), zl = el('div', null, 'st-partage'); zl.dataset.url = location.origin + '/carriere/a/' + moi.slug; zl.dataset.titre = (off ? 'Nous recrutons : ' : 'Je cherche : ') + moi.titre + ', ' + moi.ville; partage(zl); zs.append(el('h2', 'Faites-la connaître'), carteImage(moi.slug, moi.titre), zl); }
           if (!moi.proches || !moi.proches.length) return;
@@ -458,7 +492,7 @@
       var bt = function (x, cl, f) { var b = el('button', x, 'b ' + cl); b.type = 'button'; b.onclick = function () { f(b); }; bs.append(b); };
       if (c.cv) bt('Voir le CV', '', async function (b) {
         var w = window.open('', '_blank'); b.disabled = true; var x = await api({ action: 'candidature_cv', jeton: jeton, id: c.id }); b.disabled = false; if (x.erreur) { if (w) w.close(); return dire(info, x.erreur, true); }
-        var o = atob(x.contenu), q = new Uint8Array(o.length); for (var i = 0; i < o.length; i++) q[i] = o.charCodeAt(i); var url = URL.createObjectURL(new Blob([q], { type: 'application/pdf' })); if (w) w.location.href = url; else { var d = el('a'); d.href = url; d.download = x.nom; document.body.append(d); d.click(); d.remove(); } setTimeout(function () { URL.revokeObjectURL(url); }, 6e5);
+        ouvrirPdf(w, x);
       });
       var rep = el('a', 'Lui écrire', 'b c'); rep.href = 'mailto:' + encodeURIComponent(c.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Votre candidature : ' + a.titre); bs.append(rep);
       var etat = function (s, prevenir) { return async function (b) { b.disabled = true; var x = await api({ action: 'candidature_etat', jeton: jeton, id: c.id, statut: s, prevenir: !!prevenir }); if (x.erreur) { b.disabled = false; return dire(info, x.erreur, true); } c.statut = x.statut; if (x.prevenu) c.prevenu = s; dessiner(); }; };
@@ -491,6 +525,7 @@
         var pq = pan(), pc = complet(a); pq.append(el('h2', offre ? 'Compléter mon offre' : 'Compléter mon profil'), el('p', 'Complète à ' + pc + ' %. Plus elle est précise, plus les rapprochements sont justes. Le lien de l\'annonce ne change pas.', 'st-aide'));
         if (T.connecte()) questionner(pq, Object.assign({}, a), jeton, function (x, rep) { if (rep) charger(); }); else pq.append(T.porte('Connectez-vous pour compléter', 'Avec le compte qui a publié l\'annonce.', '/carriere/gerer.html#' + jeton)); L.splice(Math.max(0, L.length - 1), 0, ['completer', 'Compléter', pc < 100 ? pc + ' %' : 0, pq]);
       }
+      if (!offre && enligne) { var pj = pan(); pj.append(el('h2', 'Mon CV pour les recruteurs')); if (T.connecte()) cvProfil(pj, jeton); else pj.append(T.porte('Connectez-vous pour joindre votre CV', 'Avec le compte qui a publié le profil.', '/carriere/gerer.html#' + jeton)); L.splice(1, 0, ['cv', 'Mon CV', 0, pj]); }
       // Peu de correspondances : on montre aussi le même métier, avec ce qui diffère.
       if (enligne && r.matchs.length < 3) donnees().then(function (x) {
         var l = (x.annonces || []).filter(function (m) { return m.sens !== a.sens && m.metier === a.metier && !r.matchs.some(function (y) { return y.slug === m.slug; }); }).slice(0, 5); if (!l.length) return;
@@ -504,7 +539,7 @@
       faire('supprimer', 'Supprimer', 'r', 'Supprimer cette annonce et les informations liées ? C\'est définitif.');
       gb.append(bs, z); c.append(T.onglets(L));
       if (r.neuf) etape('stage-confirme');
-      try { if (sessionStorage.getItem('tafir_completer')) { sessionStorage.removeItem('tafir_completer'); var bo = $('ong-completer'); if (bo) bo.click(); } } catch (e) {}
+      try { var vers = sessionStorage.getItem('tafir_completer'); if (vers) { sessionStorage.removeItem('tafir_completer'); var bo = $('ong-' + (vers === 'cv' ? 'cv' : 'completer')); if (bo) bo.click(); } } catch (e) {}
     };
     charger();
   }

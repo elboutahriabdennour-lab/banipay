@@ -98,6 +98,7 @@
       else if (offre) k.append(el('p', 'Pas encore de candidature. Un e-mail vous prévient à chaque réponse.', 'st-aide'));
       if (n) k.append(el('p', (offre ? dit(n, 'profil correspond', 'profils correspondent') : dit(n, 'offre correspond', 'offres correspondent')) + ' à cette annonce.', 'ma-m'));
       if (x.statut === 'publiee' && A.complet) { var pc = A.complet(x); if (pc < 100) { var cq = el('div', null, 'a-completer'), jt = el('div', null, 'jauge'), jd = el('div'), ji = el('i'), lq = lien('Compléter en une minute', u, 'b'); ji.style.width = pc + '%'; jd.append(ji); jt.append(jd); lq.onclick = function () { try { sessionStorage.setItem('tafir_completer', '1'); } catch (e) {} }; cq.append(el('p', 'Annonce complète à ' + pc + ' %. Il manque des informations pour bien vous rapprocher.', 'st-aide'), jt, lq); k.append(cq); } }
+      if (!offre && x.statut === 'publiee') { var lj = lien('Joindre ou gérer mon CV', u, 'b c'); lj.onclick = function () { try { sessionStorage.setItem('tafir_completer', 'cv'); } catch (e) {} }; bas.append(lj); }
       bas.append(lien(n && !(offre && x.messages.length) ? (offre ? 'Voir les profils' : 'Voir les offres') : 'Gérer', u, offre && x.messages.length ? 'b c' : 'b')); k.append(bas); return k;
     };
     if (offres.length) { var po = pan('Mes offres'); offres.forEach(function (x) { po.append(fiche(x)); }); po.append(lien('Publier une autre offre', '/carriere/publier.html?type=offre', 'b c')); L.push(['offres', 'Mes offres', offres.length, po]); }
