@@ -97,11 +97,11 @@ async function loadPublicProfil(profilId) {
           ${[['📍 Adresse',(p.adresse||'')+(p.ville?', '+p.ville:'')],['📞 Téléphone',p.tel],['✉️ Email',p.email],['🌐 Web',p.web]].filter(([,v])=>v).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EAE4DA;font-size:13px"><span style="color:#66746D">${k}</span><span style="font-weight:500">${escapeHTML(v)}</span></div>`).join('')}
         </div>
         <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #EAE4DA;margin-bottom:12px">
-          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin-bottom:10px">Identifiants légaux</div>
+          <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin-bottom:10px">Identifiants légaux</div>
           ${[['RC',p.rc],['IF',p.identifiant_fiscal],['ICE',p.ice],['Patente',p.patente],['CNSS',p.cnss]].filter(([,v])=>v).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #EAE4DA;font-size:13px"><span style="color:#66746D">${k}</span><span style="font-weight:600;font-family:monospace">${escapeHTML(v)}</span></div>`).join('')}
         </div>
         ${p.banque||p.rib?`<div style="background:#EEF3E4;border-radius:12px;padding:16px;border:1px solid #DCE8C7">
-          <div style="font-size:11px;font-weight:600;color:#6E8F4E;margin-bottom:8px">🏦 COORDONNÉES BANCAIRES</div>
+          <div style="font-size:12px;font-weight:600;color:#6E8F4E;margin-bottom:8px">🏦 COORDONNÉES BANCAIRES</div>
           ${p.banque?`<div style="font-size:13px;margin-bottom:4px">${escapeHTML(p.banque)}</div>`:''}
           ${p.rib?`<div style="font-size:12px;font-family:monospace;color:#064E3B">${escapeHTML(p.rib)}</div>`:''}
         </div>`:''}
@@ -115,7 +115,7 @@ async function loadPublicProfil(profilId) {
           <button id="btn-envoyer-demande-devis" style="width:100%;padding:12px;background:#6E8F4E;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Envoyer la demande</button>
           <div id="dd-feedback" style="font-size:12px;text-align:center;margin-top:8px;min-height:16px"></div>
         </div>
-        <div style="text-align:center;margin-top:20px;font-size:11px;color:#66746D">Profil partagé via <strong>Tafir</strong></div>
+        <div style="text-align:center;margin-top:20px;font-size:12px;color:#66746D">Profil partagé via <strong>Tafir</strong></div>
       </div>`;
     document.getElementById('btn-ouvrir-demande-devis').onclick = function() {
       document.getElementById('zone-demande-devis').style.display = 'block';
@@ -178,7 +178,7 @@ async function afficherPageInvitation(email, entrepriseId) {
         'Créer mon accès gratuit' +
       '</button>' +
       '<button id="btn-login-inv" style="width:100%;padding:12px;margin-top:8px;background:#fff;color:#1B5E4B;border:1.5px solid #DDE3DA;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">J\u2019ai déjà un compte</button>' +
-      '<div style="margin-top:20px;font-size:11px;color:#66746D">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>' +
+      '<div style="margin-top:20px;font-size:12px;color:#66746D">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>' +
     '</div></div>';
   setTimeout(function() {
     const btnA = document.getElementById('btn-accept-inv');
@@ -266,8 +266,8 @@ async function repondreBonCommandePublic(bcId, reponse, bc, token) {
         <div style="background:${reponse === 'confirme' ? '#EEF3E4' : '#F5E4E1'};border-radius:12px;padding:16px;margin:16px 0;text-align:left">
           <div style="font-size:13px;color:#5B6B64">Référence : <strong>${escapeHTML(bc.ref)}</strong></div>
         </div>
-        <div style="margin-top:24px;font-size:11px;color:#66746D">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>
-        <div style="margin-top:16px;font-size:11px;color:#66746D">Redirection dans <span id="compte-redirect-bc">4</span>s...</div>
+        <div style="margin-top:24px;font-size:12px;color:#66746D">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>
+        <div style="margin-top:16px;font-size:12px;color:#66746D">Redirection dans <span id="compte-redirect-bc">4</span>s...</div>
       </div>
     `;
     let s = 4;
@@ -516,7 +516,7 @@ async function afficherDocumentPublic(docId, token) {
           if (!screen2 || typeof ouvrirModalSignature !== 'function') return;
           const lienSignature = document.createElement('div');
           lienSignature.style.cssText = 'background:#fff;padding:0 16px 12px;text-align:center;flex-shrink:0';
-          lienSignature.innerHTML = '<span style="font-size:11px;color:#1B5E4B;text-decoration:underline;cursor:pointer">✍️ Accepter avec signature électronique</span>';
+          lienSignature.innerHTML = '<span style="font-size:12px;color:#1B5E4B;text-decoration:underline;cursor:pointer">✍️ Accepter avec signature électronique</span>';
           lienSignature.querySelector('span').onclick = function() { ouvrirModalSignature(docId, typeDoc, token); };
           screen2.appendChild(lienSignature);
         }, 500);

@@ -33,7 +33,7 @@ async function _lireFactureTesseract(imageDataUrl) {
   }
   const zoneStatut = document.createElement('div');
   zoneStatut.id = 'ocr-statut';
-  zoneStatut.style.cssText = 'margin-top:8px;padding:8px 12px;background:#F7EFDC;color:#B8860B;border-radius:8px;font-size:11px;font-weight:600';
+  zoneStatut.style.cssText = 'margin-top:8px;padding:8px 12px;background:#F7EFDC;color:#B8860B;border-radius:8px;font-size:12px;font-weight:600';
   zoneStatut.textContent = '🔍 Lecture automatique en cours...';
   const preview = el('achat-pj-preview');
   if (preview) preview.appendChild(zoneStatut);
@@ -115,7 +115,7 @@ async function _lireFacturePDFLocal(pdfDataUrl) {
   }
   const zoneStatut = document.createElement('div');
   zoneStatut.id = 'ocr-statut';
-  zoneStatut.style.cssText = 'margin-top:8px;padding:8px 12px;background:#F7EFDC;color:#B8860B;border-radius:8px;font-size:11px;font-weight:600';
+  zoneStatut.style.cssText = 'margin-top:8px;padding:8px 12px;background:#F7EFDC;color:#B8860B;border-radius:8px;font-size:12px;font-weight:600';
   zoneStatut.textContent = '🔍 Lecture du PDF en cours...';
   const preview = el('achat-pj-preview');
   if (preview) preview.appendChild(zoneStatut);
@@ -275,7 +275,7 @@ function _statutLecture(texte, ton) {
   }
   var couleurs = { info: ['#F7EFDC', '#8A5A00'], ok: ['#EEF3E4', '#55702E'], alerte: ['#F5E4E1', '#B23A2E'] };
   var c = couleurs[ton || 'info'];
-  z.style.cssText = 'margin-top:8px;padding:8px 12px;border-radius:8px;font-size:11px;font-weight:600;line-height:1.5;background:' + c[0] + ';color:' + c[1];
+  z.style.cssText = 'margin-top:8px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;line-height:1.5;background:' + c[0] + ';color:' + c[1];
   z.textContent = texte;
 }
 function _fmtMad(n) { return (typeof fmt === 'function' ? fmt(n) : Number(n).toFixed(2)) + ' MAD'; }

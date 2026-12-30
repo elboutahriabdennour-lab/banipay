@@ -156,14 +156,14 @@ function detecterFauteEmail(email) {
 }
 
 async function doSignup() {
-  const nom = el('signup-nom')?.value.trim();
   const email = el('signup-email')?.value.trim();
+  const nom = el('signup-nom')?.value.trim() || (email || '').split('@')[0];
   const pwd = el('signup-password')?.value;
   const role = el('signup-role')?.value || 'entreprise';
   const cabinet = el('signup-cabinet')?.value.trim() || '';
   const errEl = el('signup-err');
   if (errEl) errEl.textContent = '';
-  if (!nom || !email || !pwd) { if(errEl) errEl.textContent = 'Remplissez tous les champs'; return; }
+  if (!email || !pwd) { if(errEl) errEl.textContent = 'Écrivez votre e-mail et un mot de passe.'; return; }
   if (pwd.length < 8) { if(errEl) errEl.textContent = '8 caractères minimum'; return; }
   if (!/[A-Z]/.test(pwd)) { if(errEl) errEl.textContent = 'Au moins une majuscule'; return; }
   if (!/[0-9]/.test(pwd)) { if(errEl) errEl.textContent = 'Au moins un chiffre'; return; }

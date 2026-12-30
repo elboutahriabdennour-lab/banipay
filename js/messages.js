@@ -193,7 +193,7 @@ function renderConversations() {
       '<div style="flex:1;min-width:0">' +
         '<div style="display:flex;justify-content:space-between;align-items:center">' +
           '<div style="font-size:14px;font-weight:700;color:#14241F">' + escapeHTML(name) + '</div>' +
-          '<div style="font-size:11px;color:#66746D">' + time + '</div>' +
+          '<div style="font-size:12px;color:#66746D">' + time + '</div>' +
         '</div>' +
         '<div style="font-size:12px;color:#5B6B64;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHTML(lastMsg) + '</div>' +
       '</div>' +
@@ -290,7 +290,7 @@ function renderMessages() {
     let dateSep = '';
     if (dateStr !== lastDate) {
       lastDate = dateStr;
-      dateSep = '<div style="text-align:center;margin:12px 0"><span style="background:#EAE4DA;color:#5B6B64;font-size:11px;padding:4px 12px;border-radius:12px">' + dateStr + '</span></div>';
+      dateSep = '<div style="text-align:center;margin:12px 0"><span style="background:#EAE4DA;color:#5B6B64;font-size:12px;padding:4px 12px;border-radius:12px">' + dateStr + '</span></div>';
     }
 
     const pjHtml = m.pj_data && m.pj_nom
@@ -302,12 +302,12 @@ function renderMessages() {
     return dateSep +
       '<div style="display:flex;justify-content:' + (isMine ? 'flex-end' : 'flex-start') + ';margin-bottom:8px;padding:0 16px">' +
         '<div style="max-width:75%">' +
-          (isMine ? '' : '<div style="font-size:10px;color:#66746D;margin-bottom:3px">' + escapeHTML(m.expediteur_nom || '') + '</div>') +
+          (isMine ? '' : '<div style="font-size:12px;color:#66746D;margin-bottom:3px">' + escapeHTML(m.expediteur_nom || '') + '</div>') +
           '<div style="background:' + (isMine ? 'linear-gradient(135deg,#1B5E4B,#134436)' : '#EAE4DA') + ';color:' + (isMine ? '#fff' : '#14241F') + ';padding:10px 14px;border-radius:' + (isMine ? '18px 18px 4px 18px' : '18px 18px 18px 4px') + ';font-size:13px;line-height:1.5">' +
             escapeHTML(m.contenu || '') +
             pjHtml +
           '</div>' +
-          '<div style="font-size:10px;color:#66746D;margin-top:2px;text-align:' + (isMine ? 'right' : 'left') + '">' + timeStr + '</div>' +
+          '<div style="font-size:12px;color:#66746D;margin-top:2px;text-align:' + (isMine ? 'right' : 'left') + '">' + timeStr + '</div>' +
         '</div>' +
       '</div>';
   }).join('');

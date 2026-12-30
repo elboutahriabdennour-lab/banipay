@@ -208,7 +208,7 @@ function renderParrainage() {
   const n = (STATE.mesParrainages || []).length;
   zone.innerHTML =
     '<div style="font-size:12px;color:#5B6B64;margin-bottom:12px">Partagez ce lien — chaque entreprise qui s\'inscrit grâce à vous apparaît ici.</div>' +
-    '<div style="background:#F5F6F1;border-radius:10px;padding:10px 12px;font-size:11px;color:#5B6B64;word-break:break-all;margin-bottom:10px">' + lienParrainage() + '</div>' +
+    '<div style="background:#F5F6F1;border-radius:10px;padding:10px 12px;font-size:12px;color:#5B6B64;word-break:break-all;margin-bottom:10px">' + lienParrainage() + '</div>' +
     '<div style="display:flex;gap:8px;margin-bottom:16px">' +
       '<button onclick="copierLienParrainage()" style="flex:1;padding:9px;background:#F5F6F1;color:#0F1F1A;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📋 Copier</button>' +
       '<button onclick="partagerLienParrainage()" style="flex:1;padding:9px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📤 Partager</button>' +
@@ -317,8 +317,8 @@ function renderBrouillons() {
         <div class="card-ref">${d.lignes?.length || 0} ligne(s) · Sauvegardé ${formatDate(d.savedAt)}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:4px">
-        <button onclick="restoreDraft('${d.id}')" style="background:#E7F2EC;color:#1B5E4B;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;font-family:inherit">Restaurer</button>
-        <button onclick="deleteDraft('${d.id}')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;font-family:inherit">Supprimer</button>
+        <button onclick="restoreDraft('${d.id}')" style="background:#E7F2EC;color:#1B5E4B;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;font-family:inherit">Restaurer</button>
+        <button onclick="deleteDraft('${d.id}')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;font-family:inherit">Supprimer</button>
       </div>
     </div>`).join('');
 }
@@ -556,7 +556,7 @@ function renderArchive() {
         '<div class="archive-ouvrir" data-id="' + d.id + '" style="display:flex;align-items:center;gap:12px;flex:1;cursor:pointer">' +
           '<div style="width:40px;height:40px;border-radius:10px;background:#E7F2EC;display:flex;align-items:center;justify-content:center;font-size:20px">' + (d.icon||'\u{1F4C4}') + '</div>' +
           '<div style="flex:1"><div style="font-size:13px;font-weight:600">' + escapeHTML(d.nom) + '</div>' +
-          '<div style="font-size:11px;color:#66746D">' + d.type + ' · ' + (d.date||'') + '</div></div>' +
+          '<div style="font-size:12px;color:#66746D">' + d.type + ' · ' + (d.date||'') + '</div></div>' +
         '</div>' +
         '<button data-id="' + d.id + '" class="archive-supprimer" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px">\u{1F5D1}\uFE0F</button>' +
       '</div>' +
@@ -709,14 +709,14 @@ function renderReleves() {
         '<div style="width:44px;height:44px;border-radius:12px;background:#EEF3E4;display:flex;align-items:center;justify-content:center;font-size:22px">🏦</div>' +
         '<div style="flex:1">' +
           '<div style="font-size:13px;font-weight:700">' + (moisLabels[parseInt(r.mois)] || r.mois) + ' ' + r.annee + '</div>' +
-          '<div style="font-size:11px;color:#5B6B64">' + escapeHTML(r.banque || '') + '</div>' +
-          '<div style="font-size:10px;color:#66746D;margin-top:2px">' + (r.nom_fichier || '') + ' · ' + (r.taille || '') + '</div>' +
+          '<div style="font-size:12px;color:#5B6B64">' + escapeHTML(r.banque || '') + '</div>' +
+          '<div style="font-size:12px;color:#66746D;margin-top:2px">' + (r.nom_fichier || '') + ' · ' + (r.taille || '') + '</div>' +
         '</div>' +
         '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">' +
-          '<span style="font-size:10px;padding:2px 8px;border-radius:6px;font-weight:600;background:' + (r.vu_par_comptable ? '#EEF3E4' : '#F7EFDC') + ';color:' + (r.vu_par_comptable ? '#6E8F4E' : '#B8860B') + '">' + (r.vu_par_comptable ? '✓ Vu' : '⏳ En attente') + '</span>' +
-          '<button onclick="event.stopPropagation();analyserReleve(\'' + r.id + '\')" style="background:#E7F2EC;color:#1B5E4B;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;font-family:inherit" title="Détecter les transactions et les rapprocher de vos factures">🔍 Analyser</button>' +
-          '<button onclick="telechargerReleveEntreprise(\'' + r.id + '\')" style="background:#F5F6F1;color:#5B6B64;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;font-family:inherit">📥</button>' +
-          '<button onclick="supprimerReleve(\'' + r.id + '\')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;font-family:inherit">🗑️</button>' +
+          '<span style="font-size:12px;padding:2px 8px;border-radius:6px;font-weight:600;background:' + (r.vu_par_comptable ? '#EEF3E4' : '#F7EFDC') + ';color:' + (r.vu_par_comptable ? '#6E8F4E' : '#B8860B') + '">' + (r.vu_par_comptable ? '✓ Vu' : '⏳ En attente') + '</span>' +
+          '<button onclick="event.stopPropagation();analyserReleve(\'' + r.id + '\')" style="background:#E7F2EC;color:#1B5E4B;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;font-family:inherit" title="Détecter les transactions et les rapprocher de vos factures">🔍 Analyser</button>' +
+          '<button onclick="telechargerReleveEntreprise(\'' + r.id + '\')" style="background:#F5F6F1;color:#5B6B64;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;font-family:inherit">📥</button>' +
+          '<button onclick="supprimerReleve(\'' + r.id + '\')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;font-family:inherit">🗑️</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -947,9 +947,9 @@ async function renderMonComptable() {
           '</div>' +
           '<div style="flex:1">' +
             '<div style="font-size:14px;font-weight:700">' + escapeHTML(nomAffiche) + '</div>' +
-            '<div style="font-size:11px;color:rgba(255,255,255,0.6)">Comptable lié</div>' +
+            '<div style="font-size:12px;color:rgba(255,255,255,0.6)">Comptable lié</div>' +
           '</div>' +
-          '<span style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600">✅ Actif</span>' +
+          '<span style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600">✅ Actif</span>' +
         '</div>' +
       '</div>' +
       '<div style="display:flex;gap:8px">' +

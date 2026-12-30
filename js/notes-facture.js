@@ -48,7 +48,7 @@ function renderNotesFacture() {
               const nomAffiche = estMoi ? 'Vous' : (n.auteur_nom || (n.auteur_role === 'comptable' ? 'Comptable' : 'Entreprise'));
               return '<div style="display:flex;justify-content:' + (estMoi ? 'flex-end' : 'flex-start') + ';margin-bottom:8px">' +
                 '<div style="max-width:80%;background:' + (estMoi ? '#1B5E4B' : '#F5F6F1') + ';color:' + (estMoi ? '#fff' : '#14241F') + ';padding:8px 12px;border-radius:12px;font-size:12px">' +
-                  '<div style="font-size:9px;opacity:0.7;margin-bottom:2px">' + escapeHTML(nomAffiche) + '</div>' +
+                  '<div style="font-size:11px;opacity:0.7;margin-bottom:2px">' + escapeHTML(nomAffiche) + '</div>' +
                   escapeHTML(n.contenu||'') +
                 '</div></div>';
             }).join('')

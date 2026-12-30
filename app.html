@@ -31,9 +31,9 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 <meta name="twitter:title" content="Tafir — Factures, devis et gestion pour PME">
 <meta name="twitter:image" content="https://tafir.fr/og-image.jpg">
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="css/style.css?v=1786737877">
+<link rel="stylesheet" href="css/style.css?v=20261230x">
 <link rel="stylesheet" href="css/icones.css?v=1">
-<link rel="stylesheet" href="css/refonte.css?v=20261225">
+<link rel="stylesheet" href="css/refonte.css?v=20261230x">
 <style>
 #screen-comptable.active{display:flex!important;flex-direction:column}
 </style>
@@ -49,7 +49,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="t-icon t-burger" onclick="(window.ouvrirMenuLateral||ouvrirMenuCompte)(event)" role="button" aria-label="Menu" style="font-size:20px">&#9776;</div>
     <div class="topbar-brand" data-brand onclick="goScreen('dashboard',null)">Ta<span>fir</span></div>
     <div class="topbar-right">
-      <div class="t-icon" onclick="ouvrirMessagerie()" style="position:relative">💬<span id="msg-badge" style="position:absolute;top:-2px;right:-2px;background:#B23A2E;color:#fff;border-radius:50%;width:14px;height:14px;font-size:9px;display:none;align-items:center;justify-content:center"></span></div>
+      <div class="t-icon" onclick="ouvrirMessagerie()" style="position:relative">💬<span id="msg-badge" style="position:absolute;top:-2px;right:-2px;background:#B23A2E;color:#fff;border-radius:50%;width:14px;height:14px;font-size:11px;display:none;align-items:center;justify-content:center"></span></div>
       <div class="t-icon" onclick="toggleNotifDropdown(event)" style="position:relative">🔔<span id="notif-badge" style="display:none;position:absolute;top:-2px;right:-2px;width:14px;height:14px;background:#B23A2E;border-radius:50%"></span></div>
       <div class="t-icon" onclick="goScreen('recherche',null)">🔍</div>
       <div class="t-avatar" id="user-avatar" onclick="ouvrirMenuCompte(event)" role="button" aria-label="Mon compte">AB</div>
@@ -166,8 +166,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <span style="font-size:12px;font-weight:600;color:#8E2E24">🛒 Achats en attente</span>
     <span id="dashboard-achats-montant" style="font-size:15px;font-weight:800;color:#8E2E24">0 MAD</span>
   </div>
-  <div style="padding:0 20px 10px"><input class="f-inp" id="facture-recherche" placeholder="🔍 Rechercher par référence ou client..." oninput="renderFactureList()"></div>
-  <div style="padding:0 20px 8px">
+  <div class="outil-liste" style="padding:12px 20px 10px"><input class="f-inp" id="facture-recherche" placeholder="🔍 Rechercher par référence ou client..." oninput="renderFactureList()"></div>
+  <div class="outil-liste" style="padding:0 20px 8px">
     <select id="facture-tri" class="f-inp" onchange="renderFactureList()" style="font-size:12px">
       <option value="defaut">Trier par... (plus récentes d'abord)</option>
       <option value="date-asc">📅 Date — plus ancienne d'abord</option>
@@ -176,7 +176,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <option value="client-asc">🔤 Client — A à Z</option>
     </select>
   </div>
-  <div class="filter-tabs">
+  <div class="filter-tabs outil-liste">
     <button class="ftab active" onclick="setFilter('toutes',this)">Toutes</button>
     <button class="ftab" onclick="setFilter('attente',this)">En attente</button>
     <button class="ftab" onclick="setFilter('retard',this)">En retard</button>
@@ -226,73 +226,73 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 
 <script src="js/monitoring-erreurs.js?v=2"></script>
 <script src="js/config.js?v=20261225"></script>
-  <script src="js/utils.js?v=20261225"></script>
-  <script src="js/auth.js?v=20261230"></script>
+  <script src="js/utils.js?v=20261230x"></script>
+  <script src="js/auth.js?v=20261230x"></script>
 <script src="js/auth-google.js?v=20261230"></script>
 <script src="js/modele-facture.js?v=1"></script>
 <script src="js/menu-compte.js?v=1"></script>
 <script src="js/dictee-facture.js?v=1795015873"></script>
 <script src="js/export-ventes.js?v=1"></script>
-<script src="js/anti-doublons.js?v=1"></script>
-<script src="js/menu-lateral.js?v=20261230a"></script>
-  <script src="js/nav.js?v=20261225"></script>
-  <script src="js/marche.js?v=1789327380"></script>
+<script src="js/anti-doublons.js?v=20261230x"></script>
+<script src="js/menu-lateral.js?v=20261230x"></script>
+  <script src="js/nav.js?v=20261230x"></script>
+  <script src="js/marche.js?v=20261230x"></script>
   <script src="js/contrats.js?v=1789327380"></script>
-  <script src="js/factures.js?v=20261225"></script>
-  <script src="js/devis.js?v=20261225"></script>
-  <script src="js/clients.js?v=178932738054"></script>
-  <script src="js/produits.js?v=178932738054"></script>
+  <script src="js/factures.js?v=20261230x"></script>
+  <script src="js/devis.js?v=20261230x"></script>
+  <script src="js/clients.js?v=20261230x"></script>
+  <script src="js/produits.js?v=20261230x"></script>
   <script src="js/pdf.js?v=20261230"></script>
-  <script src="js/stats.js?v=1789327380"></script>
+  <script src="js/stats.js?v=20261230x"></script>
   <script src="js/stats-utile.js?v=1"></script>
   <script src="js/delais-paiement.js?v=1"></script>
   <script src="js/rapports-perso.js?v=1"></script>
   <script src="js/envoi-email.js?v=1"></script>
   <script src="js/connexions.js?v=1"></script>
-  <script src="js/code-barre.js?v=3"></script>
-  <script src="js/caisse.js?v=1"></script>
-  <script src="js/creances.js?v=1"></script>
-  <script src="js/liaisons.js?v=1"></script>
+  <script src="js/code-barre.js?v=20261230x"></script>
+  <script src="js/caisse.js?v=20261230x"></script>
+  <script src="js/creances.js?v=20261230x"></script>
+  <script src="js/liaisons.js?v=20261230x"></script>
   <script src="js/metiers.js?v=4"></script>
   <script src="js/admin.js?v=20261230c"></script>
   <script src="js/a11y.js?v=1"></script>
-  <script src="js/profil.js?v=20261225"></script>
-  <script src="js/comptable.js?v=20261229h"></script>
-  <script src="js/messages.js?v=1789327380"></script>
-<script src="js/achats.js?v=1789327380"></script>
-<script src="js/stock.js?v=1789327380"></script>
-<script src="js/finance.js?v=1789327380"></script>
+  <script src="js/profil.js?v=20261230x"></script>
+  <script src="js/comptable.js?v=20261230x"></script>
+  <script src="js/messages.js?v=20261230x"></script>
+<script src="js/achats.js?v=20261230x"></script>
+<script src="js/stock.js?v=20261230x"></script>
+<script src="js/finance.js?v=20261230x"></script>
 <script src="js/ubl.js?v=20261230"></script>
 <script src="js/relances.js?v=1789327380"></script>
 <!-- FIX (grand audit) : ces deux fichiers existaient déjà dans le
      projet, avec tout leur code fonctionnel, mais n'étaient jamais
      chargés ici — le carnet de chantier photo et le mode hors-ligne
      n'ont donc jamais fonctionné jusqu'à maintenant. -->
-<script src="js/carnet-chantier.js?v=1789327380"></script>
+<script src="js/carnet-chantier.js?v=20261230x"></script>
 <script src="js/mode-hors-ligne.js?v=1789327380"></script>
 <!-- FUSION (retour utilisateur) : dashboard-avance.js n'est plus chargé
      — son contenu a été intégré dans stats.js (onglet "Prévision"). -->
-<script src="js/ocr-achats.js?v=178932738054"></script>
-<script src="js/releve-bancaire-ocr.js?v=1795015873"></script>
-<script src="js/equipe.js?v=1789327380"></script>
-<script src="js/partage-ecran.js?v=1789327380"></script>
-<script src="js/equipe-cabinet.js?v=1789327380"></script>
-<script src="js/rh.js?v=1789327380"></script>
-<script src="js/hubs.js?v=1789327380"></script>
-<script src="js/demandes-devis.js?v=1789327380"></script>
-<script src="js/fournisseurs.js?v=1790200000"></script>
-<script src="js/chat-ticket.js?v=1789327380"></script>
-<script src="js/offres.js?v=1795015873"></script>
+<script src="js/ocr-achats.js?v=20261230x"></script>
+<script src="js/releve-bancaire-ocr.js?v=20261230x"></script>
+<script src="js/equipe.js?v=20261230x"></script>
+<script src="js/partage-ecran.js?v=20261230x"></script>
+<script src="js/equipe-cabinet.js?v=20261230x"></script>
+<script src="js/rh.js?v=20261230x"></script>
+<script src="js/hubs.js?v=20261230x"></script>
+<script src="js/demandes-devis.js?v=20261230x"></script>
+<script src="js/fournisseurs.js?v=20261230x"></script>
+<script src="js/chat-ticket.js?v=20261230x"></script>
+<script src="js/offres.js?v=20261230x"></script>
 <script src="js/acces-total.js?v=1795015873"></script>
 <script src="js/parcours.js?v=1"></script>
-<script src="js/notes-facture.js?v=1789327380"></script>
-<script src="js/support.js?v=1789327380"></script>
-<script src="js/devis-recus.js?v=1789327380"></script>
+<script src="js/notes-facture.js?v=20261230x"></script>
+<script src="js/support.js?v=20261230x"></script>
+<script src="js/devis-recus.js?v=20261230x"></script>
 <script src="js/demande-devis-fournisseur.js?v=1789327380"></script>
 <script src="js/selection.js?v=1789327380"></script>
-<script src="js/abonnements.js?v=1789327380"></script>
+<script src="js/abonnements.js?v=20261230x"></script>
 <script src="js/signature.js?v=1789327380"></script>
-<script src="js/app.js?v=20261225"></script>
+<script src="js/app.js?v=20261230x"></script>
 
 <!-- ARCHIVE -->
 <div class="screen" id="screen-archive">
@@ -403,7 +403,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <div><label class="f-lbl">Ville</label><input id="na-ville" class="f-inp" placeholder="Ex: Meknès"></div>
     </div>
   </div>
-  <div class="note" style="margin:0 20px 16px;font-size:11px;color:#66746D">Votre nom d'entreprise et vos coordonnées (si visibles dans l'annuaire) seront communiqués aux personnes qui ouvrent votre annonce.</div>
+  <div class="note" style="margin:0 20px 16px;font-size:12px;color:#66746D">Votre nom d'entreprise et vos coordonnées (si visibles dans l'annuaire) seront communiqués aux personnes qui ouvrent votre annonce.</div>
   <div class="send-row" style="grid-template-columns:1fr">
     <button class="s-btn blue" onclick="sauvegarderAnnonce()">📢 Publier l'annonce</button>
   </div>
@@ -474,7 +474,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   </div>
   <div id="ab-options-avancees" style="display:none">
     <div class="form-section"><label class="f-lbl">Chantier / Projet</label><input id="ab-chantier" class="f-inp" placeholder="Optionnel"></div>
-    <div class="form-section"><label class="f-lbl">Date de fin du contrat (optionnelle)</label><input id="ab-date-fin" class="f-inp" type="date"><div style="font-size:11px;color:#66746D;margin-top:4px">Laissez vide pour une récurrence sans limite de durée. Une alerte vous préviendra 30 jours avant l'échéance.</div></div>
+    <div class="form-section"><label class="f-lbl">Date de fin du contrat (optionnelle)</label><input id="ab-date-fin" class="f-inp" type="date"><div style="font-size:12px;color:#66746D;margin-top:4px">Laissez vide pour une récurrence sans limite de durée. Une alerte vous préviendra 30 jours avant l'échéance.</div></div>
   </div>
   <div class="form-section">
     <div class="f-row">
@@ -572,15 +572,15 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="topbar">
       <button class="back-btn" onclick="fermerChatTicket()">←</button><div class="topbar-brand" style="flex:1" id="chat-ticket-titre">Discussion</div>
       <div class="topbar-right" style="display:flex;gap:6px">
-        <span onclick="demanderAppelVocalDepuisChat()" style="font-size:11px;color:rgba(255,255,255,0.85);cursor:pointer;padding:6px 10px;background:rgba(255,255,255,0.12);border-radius:14px">🎙️</span>
-        <span onclick="terminerAppel()" style="font-size:11px;color:rgba(255,255,255,0.85);cursor:pointer;padding:6px 10px;background:rgba(178,58,46,0.35);border-radius:14px">⏹️</span>
+        <span onclick="demanderAppelVocalDepuisChat()" style="font-size:12px;color:rgba(255,255,255,0.85);cursor:pointer;padding:6px 10px;background:rgba(255,255,255,0.12);border-radius:14px">🎙️</span>
+        <span onclick="terminerAppel()" style="font-size:12px;color:rgba(255,255,255,0.85);cursor:pointer;padding:6px 10px;background:rgba(178,58,46,0.35);border-radius:14px">⏹️</span>
       </div>
     </div>
     <div id="proposition-appel" style="display:none;align-items:center;gap:8px;background:#F7EFDC;padding:10px 16px"></div>
     <div id="zone-video-partage" style="display:none;background:#000;padding:8px">
       <video id="video-partage-ecran" autoplay playsinline style="width:100%;border-radius:8px;display:block"></video>
     </div>
-    <div id="partage-ecran-statut" style="font-size:11px;color:#66746D;text-align:center;padding:4px"></div>
+    <div id="partage-ecran-statut" style="font-size:12px;color:#66746D;text-align:center;padding:4px"></div>
     <div id="chat-ticket-messages" style="flex:1;overflow-y:auto;padding:16px 20px"></div>
     <div style="display:flex;gap:8px;padding:12px 20px;border-top:1px solid #DDE3DA;background:#fff">
       <input id="chat-ticket-input" class="f-inp" placeholder="Votre message..." style="flex:1" onkeypress="if(event.key==='Enter')envoyerMessageTicket()">
@@ -618,13 +618,13 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
           <input id="sup-sujet" class="f-inp" placeholder="Sujet" style="margin-bottom:10px">
           <textarea id="sup-message" class="f-inp" rows="4" placeholder="Décrivez votre problème ou question..." style="margin-bottom:10px"></textarea>
           <button onclick="envoyerTicketSupport()" style="width:100%;padding:11px;background:#1B5E4B;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Envoyer</button>
-          <div style="text-align:center;margin-top:10px"><span onclick="chargerMesTicketsSupport();goScreen('mes-tickets-support',null)" style="font-size:11px;color:#1B5E4B;text-decoration:underline;cursor:pointer">🎫 Voir mes tickets et discuter avec le support</span></div>
+          <div style="text-align:center;margin-top:10px"><span onclick="chargerMesTicketsSupport();goScreen('mes-tickets-support',null)" style="font-size:12px;color:#1B5E4B;text-decoration:underline;cursor:pointer">🎫 Voir mes tickets et discuter avec le support</span></div>
         </div>
       </div>
 
       <div class="p-card">
         <div class="p-card-title">💬 Assistant Tafir</div>
-        <div style="font-size:10px;color:#66746D;padding:0 16px 10px">Répond aux questions fréquentes — pas une IA, juste des réponses toutes prêtes. Contactez le support ci-dessus pour un vrai humain.</div>
+        <div style="font-size:12px;color:#66746D;padding:0 16px 10px">Répond aux questions fréquentes — pas une IA, juste des réponses toutes prêtes. Contactez le support ci-dessus pour un vrai humain.</div>
         <div id="chatbot-messages" style="padding:10px 16px;max-height:280px;overflow-y:auto"></div>
         <div style="display:flex;gap:8px;padding:10px 16px 16px">
           <input id="chatbot-input" class="f-inp" placeholder="Posez votre question..." style="flex:1" onkeydown="if(event.key==='Enter'){envoyerMessageChatbot();}">
@@ -727,7 +727,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     </div>
     <div style="padding:16px 20px">
       <div class="sec-label" style="padding:0 0 12px">📝 Devis reçus acceptés</div>
-      <div style="font-size:11px;color:#5B6B64;padding-bottom:12px">Devis d'autres entreprises Tafir que vous avez acceptés — convertissez-les en bon de commande si ce n'est pas déjà fait.</div>
+      <div style="font-size:12px;color:#5B6B64;padding-bottom:12px">Devis d'autres entreprises Tafir que vous avez acceptés — convertissez-les en bon de commande si ce n'est pas déjà fait.</div>
       <div id="devis-recus-resume"></div>
       <input class="f-inp" id="devis-recus-recherche" placeholder="🔍 Rechercher par référence..." oninput="renderDevisRecusAcceptes()" style="margin-bottom:8px">
       <select id="devis-recus-tri" class="f-inp" onchange="renderDevisRecusAcceptes()" style="margin-bottom:12px;font-size:12px"><option value="defaut">À convertir d'abord</option><option value="ref-asc">🔤 Référence — A à Z</option></select>
@@ -746,9 +746,9 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="hero" style="padding-bottom:16px"><div class="hero-lbl">Fournisseurs</div><div class="hero-sub-txt">Vos fournisseurs et leurs coordonnées</div></div>
     <div style="padding:0 20px 10px"><input class="form-input" id="search-fournisseur-inp" placeholder="🔍 Rechercher un fournisseur..." oninput="renderFournisseurs()"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px 10px">
-      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted)">Fournisseurs (<span id="fournisseurs-count">0</span>)</div>
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted)">Fournisseurs (<span id="fournisseurs-count">0</span>)</div>
       <div style="display:flex;gap:10px;align-items:center">
-        <span onclick="exporterFournisseursCSV()" style="font-size:11px;font-weight:500;color:#5B6B64;cursor:pointer">📥 Export CSV</span>
+        <span onclick="exporterFournisseursCSV()" style="font-size:12px;font-weight:500;color:#5B6B64;cursor:pointer">📥 Export CSV</span>
         <div onclick="ouvrirNouveauFournisseur()" style="font-size:12px;font-weight:500;color:#B23A2E;cursor:pointer">+ Ajouter</div>
       </div>
     </div>
@@ -771,8 +771,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <span onclick="
         const masque = document.getElementById('fo-options-avancees').style.display === 'none';
         document.getElementById('fo-options-avancees').style.display = masque ? 'block' : 'none';
-        document.getElementById('fo-lbl-options').textContent = masque ? '▲ Masquer' : '▼ Options avancées (adresse, ICE, conditions...)';
-      " style="font-size:12px;color:#B23A2E;font-weight:600;cursor:pointer"><span id="fo-lbl-options">▼ Options avancées (adresse, ICE, conditions...)</span></span>
+        document.getElementById('fo-lbl-options').textContent = masque ? '▲ Masquer' : '▼ Adresse, ICE, conditions (facultatif)';
+      " style="font-size:12px;color:#B23A2E;font-weight:600;cursor:pointer"><span id="fo-lbl-options">▼ Adresse, ICE, conditions (facultatif)</span></span>
     </div>
     <div id="fo-options-avancees" style="display:none">
       <div class="form-section"><div class="form-label">Adresse</div><input class="form-input" id="fo-adresse" placeholder="Ex: Zone industrielle, Meknès"></div>
@@ -915,7 +915,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   <div class="form-header"><div class="back-btn" onclick="goScreen('achats',null)">←</div><div class="form-title">Nouvelle facture d'achat</div></div>
   <div style="margin:12px 20px;background:#F5E4E1;border-radius:14px;padding:14px">
     <div style="font-size:12px;font-weight:700;color:#B23A2E;margin-bottom:8px">📲 Facture ou fournisseur Tafir ?</div>
-    <div style="font-size:11px;color:#8E2E24;margin-bottom:8px">Collez le lien d'une facture reçue (ou d'un profil fournisseur) — les champs se remplissent automatiquement.</div>
+    <div style="font-size:12px;color:#8E2E24;margin-bottom:8px">Collez le lien d'une facture reçue (ou d'un profil fournisseur) — les champs se remplissent automatiquement.</div>
     <div style="display:flex;gap:8px;margin-bottom:8px">
       <input id="achat-fournisseur-lien" style="flex:1;padding:10px;border:1.5px solid #E0B6AC;border-radius:10px;font-size:13px;font-family:inherit;outline:none;background:#fff" placeholder="Lien de la facture ou du profil...">
       <button onclick="importerFournisseurZelto()" style="padding:10px 14px;background:#B23A2E;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Import</button>
@@ -940,7 +940,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     " style="font-size:12px;color:#B23A2E;font-weight:600;cursor:pointer"><span id="achat-lbl-options">▼ Options avancées (chantier, échéance, catégorie...)</span></span>
   </div>
   <div id="achat-options-avancees" style="display:none">
-    <div class="form-section"><div class="form-label">Chantier / Projet (optionnel)</div><input class="form-input" id="achat-chantier" placeholder="Ex: Villa Casablanca"><div style="font-size:10px;color:#66746D;margin-top:4px">Renseignez le même nom que sur la facture liée pour suivre sa rentabilité</div></div>
+    <div class="form-section"><div class="form-label">Chantier / Projet (optionnel)</div><input class="form-input" id="achat-chantier" placeholder="Ex: Villa Casablanca"><div style="font-size:12px;color:#66746D;margin-top:4px">Renseignez le même nom que sur la facture liée pour suivre sa rentabilité</div></div>
     <div style="padding:0 20px"><div class="form-label">Échéance</div><input class="form-input" id="achat-echeance" type="date"></div>
     <div class="form-section" style="margin-top:14px"><div class="form-label">Catégorie</div><select class="form-input" id="achat-categorie"><option value="materiel">Matériel</option><option value="services">Services</option><option value="fournitures">Fournitures</option><option value="transport">Transport</option><option value="autre">Autre</option></select></div>
     <div class="form-section"><div class="form-label">Note</div><textarea class="form-input" id="achat-note" rows="2" placeholder="Notes..."></textarea></div>
@@ -955,7 +955,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <button class="add-ligne" style="flex:1" onclick="openAddLigneAchat()">＋ Ligne manuelle</button>
       <button class="add-ligne" style="flex:1;color:#55702E;border-color:#55702E" onclick="ouvrirCatalogueAchat()">📦 Depuis le catalogue</button>
     </div>
-    <div style="font-size:11px;color:#66746D;margin-top:6px">Une ligne liée au catalogue alimente automatiquement le stock à l'enregistrement.</div>
+    <div style="font-size:12px;color:#66746D;margin-top:6px">Une ligne liée au catalogue alimente automatiquement le stock à l'enregistrement.</div>
   </div>
   <div style="margin:0 20px 14px;background:#F5F6F1;border-radius:12px;padding:12px">
     <div style="display:flex;justify-content:space-between;font-size:12px;color:#5B6B64;margin-bottom:4px"><span>HT</span><span id="achat-ht-display">0,00 MAD</span></div>
@@ -963,7 +963,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>TTC</span><span id="achat-ttc-display">0,00 MAD</span></div>
   </div>
   <div class="form-section"><div class="form-label">Statut</div><select class="form-input" id="achat-statut"><option value="attente">En attente</option><option value="payee">Payée</option></select></div>
-  <div id="achat-pj-bloc" style="margin:0 20px 14px"><div class="form-label">Photo de la facture</div><label style="display:block;background:#F5F6F1;border:2px dashed #DDE3DA;border-radius:10px;padding:16px;text-align:center;cursor:pointer;font-size:13px;color:#5B6B64">📷 Prendre en photo<input type="file" id="achat-pj" accept="image/*" capture="environment" style="display:none" onchange="previewAchatPJ(event)"></label><label style="display:block;margin-top:6px;text-align:center;font-size:11px;color:#66746D;text-decoration:underline;cursor:pointer">Choisir depuis la galerie / un PDF<input type="file" id="achat-pj-galerie" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="previewAchatPJ(event)"></label><div style="text-align:center;margin-top:6px" id="verrou-ocr-achats"></div><div id="achat-pj-preview" style="margin-top:8px"></div></div>
+  <div id="achat-pj-bloc" style="margin:0 20px 14px"><div class="form-label">Photo de la facture</div><label style="display:block;background:#F5F6F1;border:2px dashed #DDE3DA;border-radius:10px;padding:16px;text-align:center;cursor:pointer;font-size:13px;color:#5B6B64">📷 Prendre en photo<input type="file" id="achat-pj" accept="image/*" capture="environment" style="display:none" onchange="previewAchatPJ(event)"></label><label style="display:block;margin-top:6px;text-align:center;font-size:12px;color:#66746D;text-decoration:underline;cursor:pointer">Choisir depuis la galerie / un PDF<input type="file" id="achat-pj-galerie" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="previewAchatPJ(event)"></label><div style="text-align:center;margin-top:6px" id="verrou-ocr-achats"></div><div id="achat-pj-preview" style="margin-top:8px"></div></div>
   <input type="hidden" id="achat-fournisseur-id" value=""><input type="hidden" id="achat-fournisseur-banipay" value="0">
   <div style="padding:0 20px 20px"><button class="a-btn" onclick="sauvegarderAchat()" style="background:linear-gradient(135deg,#B23A2E,#8E2E24);color:#fff">💾 Enregistrer</button></div>
   <div class="pb"></div>
@@ -976,7 +976,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="form-title">Nouvelle facture</div>
   </div>
   <div class="pb"></div>
-  <div class="form-section dictee-bloc" id="dictee-bloc">
+  <details class="form-section dictee-bloc" id="dictee-bloc">
+    <summary>Dicter ma facture au lieu de la remplir</summary>
     <label class="f-lbl" for="dictee-texte">Dictez votre facture <span class="dictee-bete">assistant IA</span></label>
     <textarea id="dictee-texte" class="f-inp" rows="2" maxlength="600" placeholder="Exemple : facture pour Karim, 3 chaises à 250 dirhams et 1 table à 900"></textarea>
     <div class="dictee-actions">
@@ -985,7 +986,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <button type="button" class="dictee-ok" id="dictee-ok" onclick="remplirFactureParIA()">Remplir la facture</button>
     </div>
     <div class="dictee-note" id="dictee-note">Votre phrase est envoy&#233;e &#224; un service d'IA pour pr&#233;remplir la facture. V&#233;rifiez toujours les lignes avant d'enregistrer.</div>
-  </div>
+  </details>
   <div class="form-section">
     <label class="f-lbl">Client *</label>
     <div style="display:flex;gap:8px">
@@ -1008,10 +1009,23 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <span onclick="
       const masque = document.getElementById('f-options-avancees').style.display === 'none';
       document.getElementById('f-options-avancees').style.display = masque ? 'block' : 'none';
-      document.getElementById('f-lbl-options').textContent = masque ? '▲ Masquer' : '▼ Options avancées (chantier, échéance, note...)';
-    " style="font-size:12px;color:#1B5E4B;font-weight:600;cursor:pointer"><span id="f-lbl-options">▼ Options avancées (chantier, échéance, note...)</span></span>
+      document.getElementById('f-lbl-options').textContent = masque ? '▲ Masquer' : '▼ Échéance, devise, note, chantier (facultatif)';
+    " style="font-size:12px;color:#1B5E4B;font-weight:600;cursor:pointer"><span id="f-lbl-options">▼ Échéance, devise, note, chantier (facultatif)</span></span>
   </div>
   <div id="f-options-avancees" style="display:none">
+  <div class="form-section" style="padding-bottom:0"><div class="f-lbl">Devise</div></div>
+  <div style="display:flex;gap:8px;padding:0 20px 10px">
+    <button type="button" class="devise-btn-f active" data-devise="MAD" onclick="setDeviseF('MAD',this)" style="flex:1;padding:9px;border-radius:10px;border:1px solid #DDE3DA;background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">MAD</button>
+    <button type="button" class="devise-btn-f" data-devise="EUR" onclick="setDeviseF('EUR',this)" style="flex:1;padding:9px;border-radius:10px;border:1px solid #DDE3DA;background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">EUR</button>
+    <button type="button" class="devise-btn-f" data-devise="USD" onclick="setDeviseF('USD',this)" style="flex:1;padding:9px;border-radius:10px;border:1px solid #DDE3DA;background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">USD</button>
+  </div>
+  <div class="form-section">
+    <label class="f-lbl">Statut</label>
+    <select id="f-statut" class="f-inp">
+      <option value="envoyee">Envoyée</option>
+      <option value="attente">En attente</option>
+    </select>
+  </div>
     <div class="form-section"><label class="f-lbl">Chantier / Projet</label><input id="f-chantier" class="f-inp" placeholder="Ex: Rénovation bureau"></div>
     <div class="form-section">
       <div class="f-row">
@@ -1028,14 +1042,6 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <button class="add-ligne" onclick="openCatalogue()" style="margin-top:6px;color:#6E8F4E;border-color:#6E8F4E">📦 Depuis le catalogue</button>
   </div>
   <div class="total-recap">
-  <!-- AJOUT (fonction déjà codée, jamais affichée) : setDeviseF() gérait
-       déjà le multi-devise sur les totaux et les lignes, sans aucun
-       bouton pour la choisir — restait bloqué sur MAD dans tous les cas. -->
-  <div style="display:flex;gap:8px;padding:0 20px 10px">
-    <button type="button" class="devise-btn-f active" data-devise="MAD" onclick="setDeviseF('MAD',this)" style="flex:1;padding:9px;border-radius:10px;border:1px solid #DDE3DA;background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">MAD</button>
-    <button type="button" class="devise-btn-f" data-devise="EUR" onclick="setDeviseF('EUR',this)" style="flex:1;padding:9px;border-radius:10px;border:1px solid #DDE3DA;background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">EUR</button>
-    <button type="button" class="devise-btn-f" data-devise="USD" onclick="setDeviseF('USD',this)" style="flex:1;padding:9px;border-radius:10px;border:1px solid #DDE3DA;background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">USD</button>
-  </div>
   <div class="tr-row"><span class="tr-lbl">Sous-total HT</span><span class="tr-val" id="total-ht">0 MAD</span></div>
     <div class="tr-row"><span class="tr-lbl">TVA</span><span class="tr-val" id="total-tva">0 MAD</span></div>
     <div class="tr-sep"></div>
@@ -1050,23 +1056,16 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <option value="carte">Carte bancaire</option>
     </select>
   </div>
-  <div class="form-section">
-    <label class="f-lbl">Statut</label>
-    <select id="f-statut" class="f-inp">
-      <option value="envoyee">Envoyée</option>
-      <option value="attente">En attente</option>
-    </select>
-  </div>
   <div class="send-row">
-    <button class="s-btn blue" onclick="sauvegarderFacture()">💾 Sauvegarder</button>
-    <button class="s-btn gray" onclick="previewPDF()">📄 PDF</button>
+    <button class="s-btn blue" onclick="sauvegarderFacture()">Créer la facture</button>
+    <button class="s-btn gray" onclick="previewPDF()">📄 Voir le PDF</button>
   </div>
   <div class="send-row">
     <!-- NOUVEAU (mode hors-ligne) : autoSaveDraft() existait déjà dans
          le code mais n'était reliée à aucun bouton — impossible de créer
          un brouillon jusqu'ici. 100% local (localStorage), fonctionne
          donc sans connexion, contrairement à "Sauvegarder" ci-dessus. -->
-    <button class="s-btn gray" onclick="autoSaveDraft()" style="width:100%">📋 Enregistrer comme brouillon (fonctionne hors-ligne)</button>
+    <button class="s-btn gray" onclick="autoSaveDraft()" style="width:100%">📋 Garder en brouillon</button>
   </div>
   <div class="pb"></div>
 </div>
@@ -1116,8 +1115,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   </div>
   <div style="display:none" id="devis-total"></div>
   <div style="display:none" id="devis-sub"></div>
-  <div style="padding:0 20px 10px"><input class="f-inp" id="devis-recherche" placeholder="🔍 Rechercher par référence ou client..." oninput="renderDevisList()"></div>
-  <div style="padding:0 20px 8px">
+  <div class="outil-liste" style="padding:12px 20px 10px"><input class="f-inp" id="devis-recherche" placeholder="🔍 Rechercher par référence ou client..." oninput="renderDevisList()"></div>
+  <div class="outil-liste" style="padding:0 20px 8px">
     <select id="devis-tri" class="f-inp" onchange="renderDevisList()" style="font-size:12px">
       <option value="defaut">Trier par... (plus récents d'abord)</option>
       <option value="date-asc">📅 Date — plus ancien d'abord</option>
@@ -1126,7 +1125,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <option value="client-asc">🔤 Client — A à Z</option>
     </select>
   </div>
-  <div class="filter-tabs" style="padding-top:0">
+  <div class="filter-tabs outil-liste" style="padding-top:0">
     <button class="ftab active" onclick="filterDevis('tous',this)">Tous</button>
     <button class="ftab" onclick="filterDevis('envoye',this)">Envoyés</button>
     <button class="ftab" onclick="filterDevis('accepte',this)">Acceptés</button>
@@ -1164,8 +1163,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <span onclick="
       const masque = document.getElementById('d-options-avancees').style.display === 'none';
       document.getElementById('d-options-avancees').style.display = masque ? 'block' : 'none';
-      document.getElementById('d-lbl-options').textContent = masque ? '▲ Masquer' : '▼ Options avancées (chantier, validité, notes...)';
-    " style="font-size:12px;color:#1B5E4B;font-weight:600;cursor:pointer"><span id="d-lbl-options">▼ Options avancées (chantier, validité, notes...)</span></span>
+      document.getElementById('d-lbl-options').textContent = masque ? '▲ Masquer' : '▼ Validité, notes, chantier (facultatif)';
+    " style="font-size:12px;color:#1B5E4B;font-weight:600;cursor:pointer"><span id="d-lbl-options">▼ Validité, notes, chantier (facultatif)</span></span>
   </div>
   <div id="d-options-avancees" style="display:none">
     <div class="form-section"><label class="f-lbl">Chantier / Projet</label><input id="d-chantier" class="f-inp" placeholder="Ex: Villa Casablanca"></div>
@@ -1191,8 +1190,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="tr-row main"><span class="tr-lbl">Total TTC</span><span class="tr-val" id="d-total-ttc">0 MAD</span></div>
   </div>
   <div class="send-row">
-    <button class="s-btn blue" onclick="sauvegarderDevis()">💾 Sauvegarder</button>
-    <button class="s-btn gray" onclick="previewDevisPDF()">📄 PDF</button>
+    <button class="s-btn blue" onclick="sauvegarderDevis()">Créer le devis</button>
+    <button class="s-btn gray" onclick="previewDevisPDF()">📄 Voir le PDF</button>
   </div>
   <div class="pb"></div>
 </div>
@@ -1275,7 +1274,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     </div>
   </div>
   <div id="caisse-contenu" style="padding:12px 16px 120px;max-width:720px;margin:0 auto">
-    <div id="caisse-jour" style="font-size:11px;color:#6B7A72;margin-bottom:8px"></div>
+    <div id="caisse-jour" style="font-size:12px;color:#6B7A72;margin-bottom:8px"></div>
     <div style="display:flex;gap:8px;margin-bottom:10px">
       <input class="f-inp" id="caisse-recherche" style="flex:1;min-width:0" autocomplete="off" placeholder="Scannez ou cherchez un article..." oninput="CAISSE.recherche()" onkeydown="CAISSE.recherche(event)">
       <button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:18px" onclick="CAISSE.scanner()" aria-label="Scanner">📷</button>
@@ -1287,7 +1286,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div id="caisse-tickets"></div>
   </div>
   <div style="position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #DDE3DA;padding:10px 16px;display:flex;align-items:center;gap:12px;z-index:50">
-    <div style="flex:1"><div style="font-size:11px;color:#66746D">Total TTC</div><div id="caisse-total" style="font-size:22px;font-weight:800;color:#14241F">0,00 MAD</div></div>
+    <div style="flex:1"><div style="font-size:12px;color:#66746D">Total TTC</div><div id="caisse-total" style="font-size:22px;font-weight:800;color:#14241F">0,00 MAD</div></div>
     <button type="button" id="caisse-encaisser" disabled onclick="CAISSE.encaisser()" style="padding:14px 22px;border:none;border-radius:12px;background:#1B5E4B;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">Encaisser</button>
   </div>
 </div>
@@ -1306,20 +1305,20 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   <div class="sec-header" style="display:flex;justify-content:space-between;align-items:center">
     <div class="sec-title">Articles (<span id="produits-count">0</span>)</div>
     <div style="display:flex;gap:10px;align-items:center">
-      <label style="font-size:11px;font-weight:600;color:#fff;cursor:pointer;background:rgba(255,255,255,0.15);padding:5px 10px;border-radius:14px">📤 Import CSV<input type="file" accept=".csv" style="display:none" onchange="importerProduitsCSV(event)"></label>
-      <span onclick="exporterProduitsCSV()" style="font-size:11px;font-weight:600;color:#fff;cursor:pointer;background:rgba(255,255,255,0.15);padding:5px 10px;border-radius:14px">📥 Export CSV</span>
+      <label style="font-size:12px;font-weight:600;color:#fff;cursor:pointer;background:rgba(255,255,255,0.15);padding:5px 10px;border-radius:14px">📤 Import CSV<input type="file" accept=".csv" style="display:none" onchange="importerProduitsCSV(event)"></label>
+      <span onclick="exporterProduitsCSV()" style="font-size:12px;font-weight:600;color:#fff;cursor:pointer;background:rgba(255,255,255,0.15);padding:5px 10px;border-radius:14px">📥 Export CSV</span>
     </div>
   </div>
-  <div style="padding:8px 20px 0"><button onclick="telechargerTemplateProduitsCSV()" style="background:none;border:none;color:#66746D;font-size:11px;text-decoration:underline;cursor:pointer;font-family:inherit">Télécharger un modèle CSV vide</button></div>
-  <div style="padding:10px 20px 0"><div style="display:flex;gap:8px"><input class="f-inp" style="flex:1;min-width:0" id="search-produit-inp" placeholder="🔍 Nom, référence ou code-barres..." oninput="renderProduits()"><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px;font-weight:700;color:#1B5E4B" onclick="CB.scannerPourStock()">📷 Scanner<br>stock</button></div></div>
-  <div style="padding:8px 20px 0">
+  <div style="padding:8px 20px 0"><button onclick="telechargerTemplateProduitsCSV()" style="background:none;border:none;color:#66746D;font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit">Télécharger un modèle CSV vide</button></div>
+  <div class="outil-liste" style="padding:10px 20px 0"><div style="display:flex;gap:8px"><input class="f-inp" style="flex:1;min-width:0" id="search-produit-inp" placeholder="🔍 Nom, référence ou code-barres..." oninput="renderProduits()"><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px;font-weight:700;color:#1B5E4B" onclick="CB.scannerPourStock()">📷 Scanner<br>stock</button></div></div>
+  <div class="outil-liste" style="padding:8px 20px 0">
     <select class="f-inp" id="produits-tri" onchange="renderProduits()">
       <option value="defaut">🔤 Trier par nom (A à Z)</option>
       <option value="prix-desc">💰 Prix — du plus cher au moins cher</option>
       <option value="stock-asc">📦 Stock — du plus bas au plus haut</option>
     </select>
   </div>
-  <div style="padding:8px 20px 0">
+  <div class="outil-liste" style="padding:8px 20px 0">
     <select class="f-inp" id="filtre-categorie" onchange="renderProduits()">
       <option value="tous">Toutes les catégories</option>
       <option value="produit">📦 Produit</option>
@@ -1386,7 +1385,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       document.getElementById('p-lbl-options').textContent = masque ? '▲ Masquer' : '▼ Options avancées (référence, stock, coût d\\u2019achat...)';
     " style="font-size:12px;color:#7C5CA6;font-weight:600;cursor:pointer"><span id="p-lbl-options">▼ Options avancées (référence, stock, coût d'achat...)</span></span>
   </div>
-    <div class="form-section"><label class="f-lbl">Code-barres</label><div style="display:flex;gap:8px"><input id="p-cb" class="f-inp" style="flex:1;min-width:0" inputmode="text" autocomplete="off" maxlength="64" placeholder="Scannez ou tapez le code"><button type="button" class="f-inp" style="width:auto;cursor:pointer" onclick="CB.scannerDansChamp('p-cb')" aria-label="Scanner">&#128247;</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.genererInterne('p-cb')">Cr&#233;er un code</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.etiquetteDepuisChamp('p-cb','p-nom','p-prix-ttc')">&#127991;&#65039; &#201;tiquette</button></div><div style="font-size:11px;color:#66746D;margin-top:4px">Lecteur USB ou Bluetooth : cliquez dans le champ puis scannez.</div></div>
+    <div class="form-section"><label class="f-lbl">Code-barres</label><div style="display:flex;gap:8px"><input id="p-cb" class="f-inp" style="flex:1;min-width:0" inputmode="text" autocomplete="off" maxlength="64" placeholder="Scannez ou tapez le code"><button type="button" class="f-inp" style="width:auto;cursor:pointer" onclick="CB.scannerDansChamp('p-cb')" aria-label="Scanner">&#128247;</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.genererInterne('p-cb')">Cr&#233;er un code</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.etiquetteDepuisChamp('p-cb','p-nom','p-prix-ttc')">&#127991;&#65039; &#201;tiquette</button></div><div style="font-size:12px;color:#66746D;margin-top:4px">Lecteur USB ou Bluetooth : cliquez dans le champ puis scannez.</div></div>
   <div id="p-options-avancees" style="display:none">
     <div class="form-section">
       <div class="f-row">
@@ -1426,19 +1425,19 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
         <div style="height:6px;background:rgba(255,255,255,0.15);border-radius:3px;overflow:hidden;margin-bottom:4px">
           <div id="pv-completude-barre" style="height:100%;width:0%;border-radius:3px;transition:width 0.4s;background:#E4C77A"></div>
         </div>
-        <div id="pv-badge" style="font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,0.28);display:inline-block;padding:3px 9px;border-radius:6px">⚠️ Profil incomplet</div>
+        <div id="pv-badge" style="font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,0.28);display:inline-block;padding:3px 9px;border-radius:6px">⚠️ Profil incomplet</div>
       </div>
-      <div id="badge-forfait-actuel" onclick="goScreen('mon-forfait',null)" style="display:inline-block;margin-top:6px;background:rgba(255,255,255,0.18);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;cursor:pointer"></div>
+      <div id="badge-forfait-actuel" onclick="goScreen('mon-forfait',null)" style="display:inline-block;margin-top:6px;background:rgba(255,255,255,0.18);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:10px;cursor:pointer"></div>
     </div>
   </div>
   <!-- QR -->
   <div style="background:#fff;border-radius:12px;margin:16px;padding:16px;border:1px solid #EAE4DA;text-align:center">
-    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin-bottom:12px">Lien public</div>
+    <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin-bottom:12px">Lien public</div>
     <!-- FIX: cet élément était auparavant absent du HTML alors que renderProfil()
          essayait déjà de le remplir (setEl('pv-lien', ...)) — le lien affiché
          sous le QR ne correspondait donc jamais au vrai lien public encodé
          dans le QR code. -->
-    <div id="pv-lien" style="font-size:11px;color:#1B5E4B;margin-bottom:10px;word-break:break-all;background:#F5F6F1;padding:8px;border-radius:8px">—</div>
+    <div id="pv-lien" style="font-size:12px;color:#1B5E4B;margin-bottom:10px;word-break:break-all;background:#F5F6F1;padding:8px;border-radius:8px">—</div>
     <div style="display:flex;gap:8px;justify-content:center">
       <button onclick="copierLienProfil()" style="background:#E7F2EC;color:#1B5E4B;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📋 Copier</button>
       <button onclick="partagerProfil()" style="background:#1B5E4B;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📤 Partager</button>
@@ -1518,13 +1517,13 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <label class="f-lbl">Email</label><input id="pe-email" class="f-inp" type="email" style="margin-bottom:10px">
     <label class="f-lbl">Site web</label><input id="pe-web" class="f-inp" style="margin-bottom:10px">
     <label class="f-lbl">RC</label><input id="pe-rc" class="f-inp" inputmode="numeric" pattern="[0-9]*" placeholder="Numérique, ex: 123456" style="margin-bottom:2px">
-    <div style="font-size:10px;color:#66746D;margin-bottom:10px">Numéro du registre de commerce (chiffres uniquement) — l'auto-entrepreneur n'en a pas, laissez vide.</div>
+    <div style="font-size:12px;color:#66746D;margin-bottom:10px">Numéro du registre de commerce (chiffres uniquement) — l'auto-entrepreneur n'en a pas, laissez vide.</div>
     <label class="f-lbl">Identifiant Fiscal (IF)</label><input id="pe-if" class="f-inp" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Ex: 12345678" style="margin-bottom:2px">
-    <div style="font-size:10px;color:#66746D;margin-bottom:10px">Attribué par la DGI, chiffres uniquement.</div>
+    <div style="font-size:12px;color:#66746D;margin-bottom:10px">Attribué par la DGI, chiffres uniquement.</div>
     <label class="f-lbl">ICE</label><input id="pe-ice" class="f-inp" inputmode="numeric" pattern="[0-9]{15}" maxlength="15" placeholder="15 chiffres exactement" style="margin-bottom:2px">
-    <div style="font-size:10px;color:#66746D;margin-bottom:10px">Exactement 15 chiffres — c'est le format imposé par la DGI, sans exception.</div>
+    <div style="font-size:12px;color:#66746D;margin-bottom:10px">Exactement 15 chiffres — c'est le format imposé par la DGI, sans exception.</div>
     <label class="f-lbl" for="pe-patente">Taxe professionnelle (ancienne patente)</label><input id="pe-patente" class="f-inp" style="margin-bottom:2px">
-    <div style="font-size:10px;color:#66746D;margin-bottom:10px">Ce numéro est demandé sur les factures. Il est sur votre avis d'imposition.</div>
+    <div style="font-size:12px;color:#66746D;margin-bottom:10px">Ce numéro est demandé sur les factures. Il est sur votre avis d'imposition.</div>
     <label class="f-lbl">CNSS</label><input id="pe-cnss" class="f-inp" style="margin-bottom:10px">
     <label class="f-lbl">Banque</label><input id="pe-banque" class="f-inp" style="margin-bottom:10px">
     <label class="f-lbl">RIB / IBAN</label><input id="pe-rib" class="f-inp" style="margin-bottom:10px">
@@ -1533,13 +1532,13 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
          sauvegardés par goProfilEdit()/saveProfil() — le formulaire lui-
          même n'existait tout simplement pas, donc rien ne pouvait
          jamais être saisi ni affiché. -->
-    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin:14px 0 8px">Informations complémentaires</div>
+    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin:14px 0 8px">Informations complémentaires</div>
     <label class="f-lbl">Objectif de chiffre d'affaires mensuel (MAD)</label><input id="pe-objectif" class="f-inp" type="number" style="margin-bottom:10px">
     <label class="f-lbl">Format de numérotation</label><input id="pe-numerotation" class="f-inp" placeholder="Ex: FAC-{annee}-{numero}" style="margin-bottom:10px">
     <label class="f-lbl">Capital social (MAD)</label><input id="pe-capital-social" class="f-inp" type="number" style="margin-bottom:10px">
     <label class="f-lbl">Date de création de l'entreprise</label><input id="pe-date-creation" class="f-inp" type="date" style="margin-bottom:10px">
     <label class="f-lbl">Régime fiscal</label><input id="pe-regime-fiscal" class="f-inp" placeholder="Ex: Réel simplifié" style="margin-bottom:10px">
-    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin:14px 0 8px">Profil public (Annuaire Tafir)</div>
+    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin:14px 0 8px">Profil public (Annuaire Tafir)</div>
     <label class="f-lbl">Description de l'entreprise</label><textarea id="pe-description" class="f-inp" rows="3" placeholder="Décrivez votre activité..." style="margin-bottom:10px"></textarea>
     <label class="f-lbl">Horaires d'ouverture</label><input id="pe-horaires" class="f-inp" placeholder="Ex: Lun-Ven 9h-18h" style="margin-bottom:10px">
     <label class="f-lbl">Zone d'intervention</label><input id="pe-zone-intervention" class="f-inp" placeholder="Ex: Casablanca et environs" style="margin-bottom:10px">
@@ -1550,7 +1549,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <label class="f-lbl">🎨 Couleur d'accent des PDF (factures)</label>
     <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
       <input id="pe-couleur" type="color" value="#1B5E4B" style="width:52px;height:40px;border:1.5px solid #DDE3DA;border-radius:10px;padding:2px;cursor:pointer">
-      <div style="font-size:11px;color:#66746D">S'applique aux factures uniquement — devis/avoirs gardent leur code couleur habituel</div>
+      <div style="font-size:12px;color:#66746D">S'applique aux factures uniquement — devis/avoirs gardent leur code couleur habituel</div>
     </div>
     <div style="margin-bottom:12px">
       <div class="f-lbl">Logo entreprise</div>
@@ -1561,7 +1560,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     </div>
     <div style="margin-bottom:12px">
       <div class="f-lbl">✍️ Ma signature / cachet</div>
-      <div style="font-size:11px;color:#66746D;margin-bottom:8px">S'appose automatiquement sur vos documents, à côté de la signature du client une fois le document accepté</div>
+      <div style="font-size:12px;color:#66746D;margin-bottom:8px">S'appose automatiquement sur vos documents, à côté de la signature du client une fois le document accepté</div>
       <canvas id="pe-sig-canvas" style="width:100%;height:120px;background:#F5F6F1;border:1.5px dashed #BFCBBF;border-radius:10px;touch-action:none;display:block;margin-bottom:8px"></canvas>
       <div style="display:flex;gap:8px">
         <button onclick="typeof effacerSignatureEntreprise==='function' && effacerSignatureEntreprise()" class="s-btn gray" style="flex:1">🔄 Effacer</button>
@@ -1642,7 +1641,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
        bancaire — les onglets de période (les plus utilisés au quotidien)
        restent seuls visibles par défaut. -->
   <div style="padding:0 20px 10px">
-    <span onclick="document.getElementById('stats-filtres-avances').style.display = document.getElementById('stats-filtres-avances').style.display === 'none' ? 'block' : 'none'" style="font-size:11px;color:#1B5E4B;text-decoration:underline;cursor:pointer;font-weight:600">🔧 Filtres avancés (statut, catégorie, montant)</span>
+    <span onclick="document.getElementById('stats-filtres-avances').style.display = document.getElementById('stats-filtres-avances').style.display === 'none' ? 'block' : 'none'" style="font-size:12px;color:#1B5E4B;text-decoration:underline;cursor:pointer;font-weight:600">🔧 Filtres avancés (statut, catégorie, montant)</span>
   </div>
   <div id="stats-filtres-avances" style="display:none">
     <div style="padding:0 20px 10px;display:flex;gap:8px;flex-wrap:wrap">
@@ -1770,7 +1769,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
         <div class="a-link" style="margin-top:10px"><a onclick="doForgotPassword()">Mot de passe oublié ?</a></div>
         <div class="a-link">Pas de compte ? <a onclick="switchTab('signup')">Créer un compte</a></div>
         <div class="a-link" style="margin-top:14px;line-height:1.5">Stage, emploi ou CV ? <a href="/carriere">C’est ici</a></div>
-        <div class="a-link" style="font-size:11px;margin-top:6px"><a href="legal.html#mentions" target="_blank" rel="noopener">Mentions légales</a> · <a href="legal.html#cgu" target="_blank" rel="noopener">CGU</a> · <a href="legal.html#confidentialite" target="_blank" rel="noopener">Confidentialité</a></div>
+        <div class="a-link" style="font-size:12px;margin-top:6px"><a href="legal.html#mentions" target="_blank" rel="noopener">Mentions légales</a> · <a href="legal.html#cgu" target="_blank" rel="noopener">CGU</a> · <a href="legal.html#confidentialite" target="_blank" rel="noopener">Confidentialité</a></div>
       </div>
       <div id="aw-signup" style="display:none">
         <div style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#66746D;font-size:13px;margin-bottom:16px" onclick="switchTab('login')">← Retour</div>
@@ -1779,17 +1778,17 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 
         <!-- ÉTAPE 1: Choisir le type de compte EN PREMIER -->
         <div style="margin-bottom:16px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin-bottom:10px;text-align:center">Je suis...</div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#66746D;margin-bottom:10px;text-align:center">Je suis...</div>
           <div style="display:flex;gap:8px">
-            <div id="role-entreprise" onclick="selectRole('entreprise')" style="flex:1;border:2px solid #1B5E4B;border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;background:#E7F2EC">
-              <div style="font-size:28px;margin-bottom:6px">🏢</div>
+            <div id="role-entreprise" onclick="selectRole('entreprise')" style="flex:1;border:2px solid #1B5E4B;border-radius:14px;padding:10px;text-align:center;cursor:pointer;background:#E7F2EC">
+              <div style="font-size:22px;margin-bottom:2px">🏢</div>
               <div style="font-size:13px;font-weight:700;color:#1B5E4B">Entreprise</div>
-              <div style="font-size:10px;color:#5B6B64;margin-top:3px">Gérer mes factures</div>
+              <div style="font-size:12px;color:#5B6B64;margin-top:3px">Gérer mes factures</div>
             </div>
-            <div id="role-comptable" onclick="selectRole('comptable')" style="flex:1;border:2px solid #DDE3DA;border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;background:#F5F6F1">
-              <div style="font-size:28px;margin-bottom:6px">📊</div>
+            <div id="role-comptable" onclick="selectRole('comptable')" style="flex:1;border:2px solid #DDE3DA;border-radius:14px;padding:10px;text-align:center;cursor:pointer;background:#F5F6F1">
+              <div style="font-size:22px;margin-bottom:2px">📊</div>
               <div style="font-size:13px;font-weight:700;color:#5B6B64">Comptable</div>
-              <div style="font-size:10px;color:#5B6B64;margin-top:3px">Gérer mes clients</div>
+              <div style="font-size:12px;color:#5B6B64;margin-top:3px">Gérer mes clients</div>
             </div>
           </div>
           <input type="hidden" id="signup-role" value="entreprise">
@@ -1802,15 +1801,15 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
         </div>
 
         <!-- ÉTAPE 2: Informations personnelles -->
-        <label class="a-lbl">Nom complet</label><input id="signup-nom" class="a-inp" type="text" placeholder="Ahmed Benali">
-        <label class="a-lbl">Email</label><input id="signup-email" class="a-inp" type="email" placeholder="votre@email.com">
-        <label class="a-lbl">Mot de passe</label>
+        <label class="a-lbl" for="signup-email">E-mail</label><input id="signup-email" class="a-inp" type="email" inputmode="email" autocomplete="email" placeholder="votre@email.com">
+        <label class="a-lbl" for="signup-password">Mot de passe</label>
         <div style="position:relative">
           <input id="signup-password" class="a-inp" type="password" placeholder="8 caractères minimum" oninput="checkPwdStrength()" autocomplete="new-password" style="padding-right:44px">
           <button type="button" onclick="togglePwd('signup-password','eye-signup')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#66746D;padding:0" id="eye-signup">👁️</button>
         </div>
         <div class="pwd-bar"><div id="pwd-bar" class="pwd-fill"></div></div>
         <div id="pwd-hint" class="pwd-hint">Avec 1 majuscule et 1 chiffre</div>
+        <label class="a-lbl" for="signup-nom">Votre nom (facultatif)</label><input id="signup-nom" class="a-inp" type="text" autocomplete="name" placeholder="Ahmed Benali">
         <div id="signup-err" class="a-err"></div>
         <!-- NOUVEAU (protection anti-abus) : champ invisible pour un
              humain (position hors écran + tabindex désactivé), que les
@@ -1841,7 +1840,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
         <button onclick="switchTab('login')" class="a-btn" style="background:#EAE4DA;color:#5B6B64;margin-top:8px">&#8592; Retour</button>
       </div>
     </div>
-    <div class="a-footer">Données sécurisées · Tafir v2.0</div>
+    <div class="a-footer">Tafir, facturation pour le Maroc</div>
   </div>
 </div>
 
@@ -1974,7 +1973,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   <div class="pb"></div>
   <div class="form-section"><label class="f-lbl">D&#233;signation *</label><input id="mp-nom" class="f-inp"></div>
   <div class="form-section"><label class="f-lbl">R&#233;f&#233;rence</label><input id="mp-ref" class="f-inp"></div>
-  <div class="form-section"><label class="f-lbl">Code-barres</label><div style="display:flex;gap:8px"><input id="mp-cb" class="f-inp" style="flex:1;min-width:0" inputmode="text" autocomplete="off" maxlength="64" placeholder="Scannez ou tapez le code"><button type="button" class="f-inp" style="width:auto;cursor:pointer" onclick="CB.scannerDansChamp('mp-cb')" aria-label="Scanner">&#128247;</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.genererInterne('mp-cb')">Cr&#233;er un code</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.etiquetteDepuisChamp('mp-cb','mp-nom','mp-prix-ttc')">&#127991;&#65039; &#201;tiquette</button></div><div style="font-size:11px;color:#66746D;margin-top:4px">Lecteur USB ou Bluetooth : cliquez dans le champ puis scannez.</div></div>
+  <div class="form-section"><label class="f-lbl">Code-barres</label><div style="display:flex;gap:8px"><input id="mp-cb" class="f-inp" style="flex:1;min-width:0" inputmode="text" autocomplete="off" maxlength="64" placeholder="Scannez ou tapez le code"><button type="button" class="f-inp" style="width:auto;cursor:pointer" onclick="CB.scannerDansChamp('mp-cb')" aria-label="Scanner">&#128247;</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.genererInterne('mp-cb')">Cr&#233;er un code</button><button type="button" class="f-inp" style="width:auto;cursor:pointer;font-size:12px" onclick="CB.etiquetteDepuisChamp('mp-cb','mp-nom','mp-prix-ttc')">&#127991;&#65039; &#201;tiquette</button></div><div style="font-size:12px;color:#66746D;margin-top:4px">Lecteur USB ou Bluetooth : cliquez dans le champ puis scannez.</div></div>
   <div class="form-section"><label class="f-lbl">Description</label><input id="mp-desc" class="f-inp"></div>
   <div class="form-section">
     <div class="f-row">
@@ -2126,7 +2125,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
         <textarea id="param-relance-msg-jour" class="f-inp" rows="2" style="margin-bottom:8px"></textarea>
         <label class="f-lbl">Message — après échéance (retard)</label>
         <textarea id="param-relance-msg-retard" class="f-inp" rows="2" style="margin-bottom:8px"></textarea>
-        <div style="font-size:10px;color:#66746D;margin-bottom:10px">Variables disponibles : {client}, {ref}, {montant}, {echeance}</div>
+        <div style="font-size:12px;color:#66746D;margin-bottom:10px">Variables disponibles : {client}, {ref}, {montant}, {echeance}</div>
         <button onclick="sauvegarderParametresRelance()" style="width:100%;padding:10px;background:#1B5E4B;color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">💾 Enregistrer</button>
       </div>
     </div>
@@ -2140,7 +2139,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
         </label>
         <label class="f-lbl">Rappeler combien de jours avant l'échéance ?</label>
         <input id="param-relance-achats-jours" class="f-inp" type="number" min="1" max="30" value="3" style="margin-bottom:10px">
-        <div style="font-size:10px;color:#66746D;margin-bottom:10px">Contrairement aux relances clients, ce sont de simples rappels pour vous-même — rien n'est envoyé automatiquement à vos fournisseurs.</div>
+        <div style="font-size:12px;color:#66746D;margin-bottom:10px">Contrairement aux relances clients, ce sont de simples rappels pour vous-même — rien n'est envoyé automatiquement à vos fournisseurs.</div>
         <button onclick="sauvegarderParametresRelanceAchats()" style="width:100%;padding:10px;background:#1B5E4B;color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">💾 Enregistrer</button>
       </div>
     </div>
@@ -2153,7 +2152,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
           <option value="fr">Français</option>
           <option value="ar">العربية (Arabe)</option>
         </select>
-        <div style="font-size:10px;color:#66746D">⚠️ L'interface reste en français pour l'instant — seul le sens de lecture (droite à gauche) s'adapte. La traduction complète arrive dans une prochaine mise à jour.</div>
+        <div style="font-size:12px;color:#66746D">⚠️ L'interface reste en français pour l'instant — seul le sens de lecture (droite à gauche) s'adapte. La traduction complète arrive dans une prochaine mise à jour.</div>
       </div>
     </div>
     <!-- Affichage -->
@@ -2171,7 +2170,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
           <input type="checkbox" id="param-annuaire-contact-visible" style="width:16px;height:16px">
           Afficher mon téléphone et email dans l'annuaire public Tafir
         </label>
-        <div style="font-size:10px;color:#66746D">Si désactivé, seuls votre nom et secteur restent visibles dans l'annuaire.</div>
+        <div style="font-size:12px;color:#66746D">Si désactivé, seuls votre nom et secteur restent visibles dans l'annuaire.</div>
       </div>
     </div>
     <!-- Préparation DGI -->
@@ -2179,7 +2178,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <div class="p-card-title">🧬 Préparation à la facturation électronique</div>
       <div style="padding:14px 16px">
         <div id="dgi-readiness-status" style="font-size:12px;color:#5B6B64;margin-bottom:10px">Vérification...</div>
-        <div style="font-size:11px;color:#66746D;margin-bottom:10px">À partir du 1er janvier 2027, la loi permet d'utiliser la facture électronique, sans l'imposer. Le seuil et le calendrier ne sont pas publiés. Vous n'avez rien à changer : gardez vos informations légales complètes et ajoutez l'ICE de vos clients professionnels. <a href="/actualites/facturation-electronique-maroc.html" target="_blank" rel="noopener" style="color:#1B5E4B">Lire le point complet</a></div>
+        <div style="font-size:12px;color:#66746D;margin-bottom:10px">À partir du 1er janvier 2027, la loi permet d'utiliser la facture électronique, sans l'imposer. Le seuil et le calendrier ne sont pas publiés. Vous n'avez rien à changer : gardez vos informations légales complètes et ajoutez l'ICE de vos clients professionnels. <a href="/actualites/facturation-electronique-maroc.html" target="_blank" rel="noopener" style="color:#1B5E4B">Lire le point complet</a></div>
         <button onclick="document.getElementById('pe-raison')?.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('pe-raison')?.focus()" style="width:100%;padding:10px;background:#F7EFDC;color:#B8860B;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Compléter mes informations légales</button>
       </div>
     </div>
@@ -2204,7 +2203,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
           <option value="FIFO">FIFO — Premier entré, premier sorti</option>
           <option value="LIFO">LIFO — Dernier entré, premier sorti</option>
         </select>
-        <div style="font-size:11px;color:#66746D;margin-top:6px">Détermine comment le coût de vos articles est calculé automatiquement à chaque entrée/sortie de stock.</div>
+        <div style="font-size:12px;color:#66746D;margin-top:6px">Détermine comment le coût de vos articles est calculé automatiquement à chaque entrée/sortie de stock.</div>
       </div>
     </div>
     <!-- Documents BC/BL -->
@@ -2219,7 +2218,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="p-card" style="margin-bottom:14px;display:none">
       <div class="p-card-title">👥 Équipe</div>
       <div style="padding:14px 16px">
-        <div style="font-size:10px;color:#66746D;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:10px">⚠️ Fonction en construction : vous pouvez inviter des membres et leur attribuer un rôle, mais les écrans de l'app (factures, achats...) ne leur montrent pas encore vos données — cette partie arrive dans une prochaine mise à jour.</div>
+        <div style="font-size:12px;color:#66746D;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:10px">⚠️ Fonction en construction : vous pouvez inviter des membres et leur attribuer un rôle, mais les écrans de l'app (factures, achats...) ne leur montrent pas encore vos données — cette partie arrive dans une prochaine mise à jour.</div>
         <div id="mes-invitations-equipe"></div>
         <div style="display:flex;gap:8px;margin-bottom:8px">
           <input id="equipe-email" class="f-inp" placeholder="Email du membre" style="flex:1">
@@ -2332,8 +2331,10 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="modal-title">➕ Ajouter une ligne</div>
     <label class="a-lbl">Description</label>
     <input class="m-inp" id="ml-desc" placeholder="Ex: Prestation de service">
+    <div class="paire"><div>
     <label class="a-lbl">Quantité</label>
     <input class="m-inp" id="ml-qte" type="number" value="1" step="0.01">
+    </div><div>
     <label class="a-lbl">Unité</label>
     <select class="m-inp" id="ml-unite">
       <option value="u">Unité</option>
@@ -2343,8 +2344,11 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <option value="h">Heure</option>
       <option value="kg">kg</option>
     </select>
+    </div></div>
+    <div class="paire"><div>
     <label class="a-lbl">Prix unitaire HT (MAD)</label>
     <input class="m-inp" id="ml-pu" type="number" placeholder="0.00" step="0.01">
+    </div><div>
     <label class="a-lbl">TVA</label>
     <select class="m-inp" id="ml-tva" onchange="avertirAncienTaux(this)">
       <option value="20" selected>20 %</option>
@@ -2353,6 +2357,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <option value="7">7 % (ancien taux)</option>
       <option value="0">0 % (exonéré)</option>
     </select>
+    </div></div>
     <button class="m-btn" onclick="confirmerLigne()">✓ Ajouter</button>
     <button class="m-btn-sec" onclick="closeAllModals()">Annuler</button>
   </div>
@@ -2619,7 +2624,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <!-- AJOUT (fonction déjà codée, jamais affichée) : accepterSansSignature()
          existait pour laisser un choix à qui ne souhaite pas signer. -->
     <div style="text-align:center;margin-top:10px">
-      <span onclick="accepterSansSignature()" style="font-size:11px;color:#66746D;text-decoration:underline;cursor:pointer">Accepter sans signer</span>
+      <span onclick="accepterSansSignature()" style="font-size:12px;color:#66746D;text-decoration:underline;cursor:pointer">Accepter sans signer</span>
     </div>
   </div>
 </div>
@@ -2637,16 +2642,16 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <input class="form-input" id="search-client-inp" placeholder="🔍 Rechercher un client (ou coller un lien/code)..." oninput="rechercherClientOuLien();document.getElementById('search-client-clear').style.display=this.value?'block':'none'" style="margin-top:12px">
       <span id="search-client-clear" onclick="document.getElementById('search-client-inp').value='';renderClients();this.style.display='none'" style="display:none;position:absolute;right:32px;top:22px;color:#66746D;cursor:pointer;font-size:16px;padding:4px">✕</span>
     </div>
-    <div style="padding:0 20px 10px">
+    <div class="outil-liste" style="padding:0 20px 10px">
       <select id="clients-tri" class="form-input" onchange="renderClients()" style="font-size:12px">
         <option value="defaut">🔤 Trier par nom (A à Z)</option>
         <option value="ca-desc">💰 Trier par chiffre d'affaires (plus gros d'abord)</option>
       </select>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px 10px">
-      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted)">Clients (<span id="clients-count">0</span>)</div>
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted)">Clients (<span id="clients-count">0</span>)</div>
       <div style="display:flex;gap:10px;align-items:center">
-        <span onclick="exporterClientsCSV()" style="font-size:11px;font-weight:500;color:#5B6B64;cursor:pointer">📥 Export CSV</span>
+        <span onclick="exporterClientsCSV()" style="font-size:12px;font-weight:500;color:#5B6B64;cursor:pointer">📥 Export CSV</span>
         <div onclick="goScreen('nouveau-client',null)" style="font-size:12px;font-weight:500;color:var(--orange);cursor:pointer">+ Ajouter</div>
       </div>
     </div>
@@ -2672,8 +2677,8 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <span onclick="
         const masque = document.getElementById('cl-options-avancees').style.display === 'none';
         document.getElementById('cl-options-avancees').style.display = masque ? 'block' : 'none';
-        document.getElementById('cl-lbl-options').textContent = masque ? '▲ Masquer' : '▼ Options avancées (adresse, ICE, conditions...)';
-      " style="font-size:12px;color:#1B5E4B;font-weight:600;cursor:pointer"><span id="cl-lbl-options">▼ Options avancées (adresse, ICE, conditions...)</span></span>
+        document.getElementById('cl-lbl-options').textContent = masque ? '▲ Masquer' : '▼ Adresse, ICE, conditions (facultatif)';
+      " style="font-size:12px;color:#1B5E4B;font-weight:600;cursor:pointer"><span id="cl-lbl-options">▼ Adresse, ICE, conditions (facultatif)</span></span>
     </div>
     <div id="cl-options-avancees" style="display:none">
       <div class="form-section"><div class="form-label">Adresse</div><input class="form-input" id="cl-adresse" placeholder="Ex: 12 Rue Hassan II, Casablanca"></div>
@@ -2705,18 +2710,18 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <div style="background:#fff;border-radius:12px;overflow:hidden;margin-bottom:10px;border:1px solid #EAE4DA" id="dc-infos"></div>
       <!-- Lien Tafir du client -->
       <div id="dc-lien-section" style="display:none;background:#E7F2EC;border-radius:12px;padding:12px 14px;margin-bottom:14px;border:1px solid #E8D9AE">
-        <div style="font-size:11px;font-weight:700;color:#1B5E4B;margin-bottom:6px">🔗 Profil Tafir</div>
-        <div id="dc-lien-banipay" style="font-size:11px;color:#1B5E4B;word-break:break-all;margin-bottom:8px"></div>
+        <div style="font-size:12px;font-weight:700;color:#1B5E4B;margin-bottom:6px">🔗 Profil Tafir</div>
+        <div id="dc-lien-banipay" style="font-size:12px;color:#1B5E4B;word-break:break-all;margin-bottom:8px"></div>
         <div style="display:flex;gap:8px">
-          <button id="dc-btn-copier-lien" style="flex:1;padding:7px;background:#fff;color:#1B5E4B;border:1px solid #E8D9AE;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">📋 Copier</button>
-          <button id="dc-btn-partager-lien" style="flex:1;padding:7px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">📤 Partager</button>
+          <button id="dc-btn-copier-lien" style="flex:1;padding:7px;background:#fff;color:#1B5E4B;border:1px solid #E8D9AE;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📋 Copier</button>
+          <button id="dc-btn-partager-lien" style="flex:1;padding:7px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📤 Partager</button>
         </div>
       </div>
-      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin-bottom:10px">Factures</div>
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin-bottom:10px">Factures</div>
       <div id="dc-factures"></div>
-      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin:16px 0 10px">Devis</div>
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin:16px 0 10px">Devis</div>
       <div id="dc-devis"></div>
-      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin:16px 0 10px">Paiements reçus</div>
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);margin:16px 0 10px">Paiements reçus</div>
       <div id="dc-paiements"></div>
       <button onclick="ouvrirMsgClient()" style="display:flex;align-items:center;gap:12px;background:#E7F2EC;border-radius:12px;padding:14px 16px;cursor:pointer;border:1px solid #E8D9AE;font-size:14px;font-weight:600;color:#1B5E4B;font-family:inherit;width:100%;margin-bottom:8px;margin-top:16px">💬 Envoyer un message</button>
     <button onclick="goScreen('nouvelle',null);setTimeout(()=>{const el=document.getElementById('f-client');if(el)el.value=window._clientNom||'';},100)" style="display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:14px 16px;cursor:pointer;border:1px solid #EAE4DA;font-size:14px;font-weight:500;color:#1B5E4B;font-family:inherit;width:100%;text-align:left;margin-top:12px">
@@ -2736,7 +2741,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <div style="font-size:13px;color:var(--ink-muted);padding:12px 0 16px">Récapitulatif mensuel pour votre déclaration TVA</div>
       <div style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #EAE4DA">
         <table style="width:100%;border-collapse:collapse">
-          <thead><tr style="background:#14241F"><th style="padding:10px 12px;font-size:11px;color:#fff;text-align:left">Mois</th><th style="padding:10px 12px;font-size:11px;color:#fff;text-align:right">HT</th><th style="padding:10px 12px;font-size:11px;color:#9CBB7A;text-align:right">TVA 20%</th><th style="padding:10px 12px;font-size:11px;color:#fff;text-align:right">TTC</th></tr></thead>
+          <thead><tr style="background:#14241F"><th style="padding:10px 12px;font-size:12px;color:#fff;text-align:left">Mois</th><th style="padding:10px 12px;font-size:12px;color:#fff;text-align:right">HT</th><th style="padding:10px 12px;font-size:12px;color:#9CBB7A;text-align:right">TVA 20%</th><th style="padding:10px 12px;font-size:12px;color:#fff;text-align:right">TTC</th></tr></thead>
           <tbody id="tva-body"></tbody>
         </table>
       </div>
@@ -2781,7 +2786,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     </div>
     <div style="padding:12px 20px 0">
       <div class="sec-label" style="padding:0 0 12px">👥 Registre du personnel</div>
-      <div style="font-size:10px;color:#66746D;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:12px">⚠️ Registre simple pour votre suivi — ce n'est pas un système de paie (pas de bulletin conforme, pas de calcul CNSS/AMO/IR).</div>
+      <div style="font-size:12px;color:#66746D;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:12px">⚠️ Registre simple pour votre suivi — ce n'est pas un système de paie (pas de bulletin conforme, pas de calcul CNSS/AMO/IR).</div>
       <div id="employes-resume"></div>
       <input class="f-inp" id="employes-recherche" placeholder="🔍 Rechercher par nom ou poste..." oninput="renderEmployes()" style="margin-bottom:8px">
       <select class="f-inp" id="employes-tri" onchange="renderEmployes()" style="margin-bottom:12px">
@@ -2854,7 +2859,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="topbar"><button class="back-btn" onclick="goScreen(window._retourBcRecus||'hub-ventes',null)">←</button><div class="topbar-brand" style="flex:1;cursor:pointer" onclick="goScreen('dashboard',null)" data-brand>Ta<span>fir</span></div><div class="topbar-right"></div></div>
     <div style="padding:12px 20px 0">
       <div class="sec-label" style="padding:0 0 12px">📋 Bons de commande reçus</div>
-      <div style="font-size:11px;color:#5B6B64;padding-bottom:12px">Bons de commande envoyés par vos clients suite à l'acceptation d'un devis — convertissez-les en facture d'un clic.</div>
+      <div style="font-size:12px;color:#5B6B64;padding-bottom:12px">Bons de commande envoyés par vos clients suite à l'acceptation d'un devis — convertissez-les en facture d'un clic.</div>
       <input class="f-inp" id="bc-recus-recherche" placeholder="🔍 Rechercher par référence..." oninput="renderBCRecus()" style="margin-bottom:8px">
       <select id="bc-recus-tri" class="f-inp" onchange="renderBCRecus()" style="margin-bottom:12px;font-size:12px"><option value="defaut">Ordre d'arrivée</option><option value="statut-asc">🏷️ Par statut</option></select>
       <div id="bc-recus-liste"></div>
@@ -2867,7 +2872,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <div class="topbar"><button class="back-btn" onclick="goScreen(window._retourFacturesRecues||'hub-achats',null)">←</button><div class="topbar-brand" style="flex:1;cursor:pointer" onclick="goScreen('dashboard',null)" data-brand>Ta<span>fir</span></div><div class="topbar-right"></div></div>
     <div style="padding:12px 20px 0">
       <div class="sec-label" style="padding:0 0 12px">📥 Factures reçues</div>
-      <div style="font-size:11px;color:#5B6B64;padding-bottom:12px">Factures envoyées par vos fournisseurs qui utilisent aussi Tafir — importez-les dans vos achats d'un clic, sans ressaisie.</div>
+      <div style="font-size:12px;color:#5B6B64;padding-bottom:12px">Factures envoyées par vos fournisseurs qui utilisent aussi Tafir — importez-les dans vos achats d'un clic, sans ressaisie.</div>
       <input class="f-inp" id="factures-recues-recherche" placeholder="🔍 Rechercher par référence..." oninput="renderFacturesRecues()" style="margin-bottom:8px">
       <select id="factures-recues-tri" class="f-inp" onchange="renderFacturesRecues()" style="margin-bottom:12px;font-size:12px"><option value="defaut">Ordre d'arrivée</option><option value="montant-desc">💰 Montant décroissant</option></select>
       <div id="factures-recues-liste"></div>
@@ -2953,7 +2958,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <datalist id="bc-fournisseurs-datalist"></datalist>
     <input type="hidden" id="bc-fournisseur-id" value="">
     <div style="margin-top:8px;background:#F5E4E1;border-radius:12px;padding:12px">
-      <div style="font-size:11px;font-weight:700;color:#8E2E24;margin-bottom:6px">📲 Fournisseur sur Tafir ?</div>
+      <div style="font-size:12px;font-weight:700;color:#8E2E24;margin-bottom:6px">📲 Fournisseur sur Tafir ?</div>
       <div style="display:flex;gap:8px;margin-bottom:8px">
         <input id="bc-fournisseur-lien" style="flex:1;padding:9px;border:1.5px solid #E0B6AC;border-radius:8px;font-size:12px;font-family:inherit;outline:none;background:#fff" placeholder="Lien du profil...">
         <button onclick="importerFournisseurBCDepuisLien()" style="padding:9px 12px;background:#B23A2E;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Import</button>
@@ -3148,12 +3153,12 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
         <!-- Messages -->
         <div onclick="ouvrirMessagerie()" style="position:relative;cursor:pointer;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:16px">
           💬
-          <span id="cpt-msg-badge" style="position:absolute;top:-2px;right:-2px;background:#B23A2E;color:#fff;border-radius:50%;width:14px;height:14px;font-size:8px;font-weight:700;display:none;align-items:center;justify-content:center">!</span>
+          <span id="cpt-msg-badge" style="position:absolute;top:-2px;right:-2px;background:#B23A2E;color:#fff;border-radius:50%;width:14px;height:14px;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center">!</span>
         </div>
         <!-- Notifications -->
         <div onclick="switchCptNav('notifs')" style="position:relative;cursor:pointer;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:16px">
           🔔
-          <span id="cpt-notif-badge" style="position:absolute;top:-2px;right:-2px;background:#B23A2E;color:#fff;border-radius:50%;width:14px;height:14px;font-size:8px;font-weight:700;display:none;align-items:center;justify-content:center"></span>
+          <span id="cpt-notif-badge" style="position:absolute;top:-2px;right:-2px;background:#B23A2E;color:#fff;border-radius:50%;width:14px;height:14px;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center"></span>
         </div>
         <!-- Mon espace -->
         <div onclick="basculerModeEntreprise()" style="cursor:pointer;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:16px" title="Mes factures & devis">
@@ -3164,24 +3169,24 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
              l'icône avatar seule par un vrai sélecteur à deux entrées.
              "Mon Cabinet" est masqué pour un collaborateur non-titulaire
              — voir chargerMonRoleCabinet() dans equipe-cabinet.js. -->
-        <div id="cpt-switch-cabinet" onclick="renderComptableProfil();goScreen('comptable-profil',null)" style="display:none;cursor:pointer;padding:6px 10px;border-radius:16px;background:rgba(255,255,255,0.15);font-size:11px;font-weight:600;color:#fff;white-space:nowrap">🏢 Mon Cabinet</div>
+        <div id="cpt-switch-cabinet" onclick="renderComptableProfil();goScreen('comptable-profil',null)" style="display:none;cursor:pointer;padding:6px 10px;border-radius:16px;background:rgba(255,255,255,0.15);font-size:12px;font-weight:600;color:#fff;white-space:nowrap">🏢 Mon Cabinet</div>
         <div id="comptable-avatar" onclick="renderComptableProfil();goScreen('comptable-profil',null)" style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;cursor:pointer">C</div>
       </div>
     </div>
     <!-- Nom et email -->
     <div style="margin-bottom:2px">
       <div style="font-size:13px;font-weight:700;color:#fff" id="cpt-nom-display">Comptable</div>
-      <div style="font-size:10px;color:rgba(255,255,255,0.4)" id="cpt-email-display"></div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4)" id="cpt-email-display"></div>
     </div>
     <!-- Navigation onglets -->
     <div id="cpt-tabs" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px">
-      <button class="cpt-tab" id="cpt-nav-dashboard" onclick="switchCptNav('dashboard')" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.9);color:#1B5E4B">📊 Vue globale</button>
-      <button class="cpt-tab" id="cpt-nav-entreprises" onclick="switchCptNav('entreprises')" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">🏢 Entreprises</button>
-      <button class="cpt-tab" id="cpt-nav-traiter" onclick="switchCptNav('traiter')" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">📥 À traiter</button>
-      <button class="cpt-tab" id="cpt-nav-historique" onclick="switchCptNav('historique')" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">📋 Historique</button>
-      <button class="cpt-tab" id="cpt-nav-activite" onclick="switchCptNav('activite')" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">📡 Activité</button>
-      <button class="cpt-tab" id="cpt-nav-notifs" onclick="switchCptNav('notifs')" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">🔔 Notifs</button>
-      <button class="cpt-tab cpt-tab-lien" id="cpt-nav-recruter" onclick="ouvrirRecrutement()" style="padding:6px 14px;border:none;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">👥 Recruter</button>
+      <button class="cpt-tab" id="cpt-nav-dashboard" onclick="switchCptNav('dashboard')" style="padding:6px 14px;border:none;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.9);color:#1B5E4B">📊 Accueil</button>
+      <button class="cpt-tab" id="cpt-nav-entreprises" onclick="switchCptNav('entreprises')" style="padding:6px 14px;border:none;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">🏢 Entreprises</button>
+      <button class="cpt-tab" id="cpt-nav-traiter" onclick="switchCptNav('traiter')" style="padding:6px 14px;border:none;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">📥 À traiter</button>
+      <button class="cpt-tab" id="cpt-nav-historique" onclick="switchCptNav('historique')" style="padding:6px 14px;border:none;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">📋 Historique</button>
+      <button class="cpt-tab" id="cpt-nav-activite" onclick="switchCptNav('activite')" style="padding:6px 14px;border:none;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">📡 Activité</button>
+      <button class="cpt-tab" id="cpt-nav-notifs" onclick="switchCptNav('notifs')" style="padding:6px 14px;border:none;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">🔔 Notifs</button>
+      <button class="cpt-tab cpt-tab-lien" id="cpt-nav-recruter" onclick="ouvrirRecrutement()" style="padding:6px 14px;border:none;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)">👥 Recruter</button>
     </div>
   </div>
   <!-- Contenu dynamique -->
@@ -3194,10 +3199,10 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
     <button onclick="goScreen('comptable',null)" style="background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">←</button>
     <img alt="" id="cpt-ent-logo" style="display:none;width:32px;height:32px;border-radius:8px;object-fit:cover;background:#fff;flex-shrink:0">
     <div style="flex:1;cursor:pointer" onclick="toggleEntrepriseDropdownCpt(event)">
-      <div style="font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:4px" id="cpt-ent-nom">Entreprise <span style="font-size:10px;opacity:0.6">▾</span></div>
-      <div style="font-size:11px;color:rgba(255,255,255,0.5)" id="cpt-ent-sub"></div>
+      <div style="font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:4px" id="cpt-ent-nom">Entreprise <span style="font-size:12px;opacity:0.6">▾</span></div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.5)" id="cpt-ent-sub"></div>
     </div>
-    <button onclick="basculerModeEntreprise()" style="background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">🏢 Mode</button>
+    <button onclick="basculerModeEntreprise()" style="background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">🏢 Mode</button>
   </div>
   <div id="cpt-ent-kpis"></div>
   <!-- Onglets -->
@@ -3236,14 +3241,14 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
       <div id="cpt-profil-av" style="width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;margin:0 auto 12px">C</div>
       <div id="cpt-profil-nom" style="font-size:20px;font-weight:700;color:#fff">Mon compte</div>
       <div id="cpt-profil-cabinet" style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:4px"></div>
-      <div id="cpt-profil-email" style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px"></div>
+      <div id="cpt-profil-email" style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:2px"></div>
     </div>
   </div>
 
   <!-- Lien -->
   <div style="margin:-20px 20px 16px;background:#fff;border-radius:16px;padding:20px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.08)">
     <div style="font-size:12px;font-weight:700;color:#1B5E4B;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.08em">Mon lien profil</div>
-    <div id="cpt-lien-display" style="font-size:11px;color:#5B6B64;background:#F5F6F1;padding:8px;border-radius:8px;word-break:break-all;margin-bottom:12px"></div>
+    <div id="cpt-lien-display" style="font-size:12px;color:#5B6B64;background:#F5F6F1;padding:8px;border-radius:8px;word-break:break-all;margin-bottom:12px"></div>
     <div style="display:flex;gap:8px">
       <button onclick="copierLienComptable()" style="flex:1;padding:10px;background:#E7F2EC;color:#1B5E4B;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📋 Copier</button>
       <button onclick="partagerProfilComptable()" style="flex:1;padding:10px;background:#1B5E4B;color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📤 Partager</button>
@@ -3268,7 +3273,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   <!-- Équipe du cabinet (fondation multi-utilisateurs) -->
   <div style="margin:0 20px 16px;background:#fff;border-radius:16px;padding:16px;border:1px solid #DDE3DA">
     <div style="font-size:13px;font-weight:700;color:#14241F;margin-bottom:8px">👥 Équipe du cabinet</div>
-    <div style="font-size:10px;color:#66746D;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:10px">⚠️ Fonction en construction : vous pouvez inviter des collaborateurs avec un rôle, mais ils ne voient pas encore le portefeuille d'entreprises du cabinet avec leur propre compte — cette partie arrive dans une prochaine mise à jour.</div>
+    <div style="font-size:12px;color:#66746D;background:#F5F6F1;border-radius:8px;padding:8px;margin-bottom:10px">⚠️ Fonction en construction : vous pouvez inviter des collaborateurs avec un rôle, mais ils ne voient pas encore le portefeuille d'entreprises du cabinet avec leur propre compte — cette partie arrive dans une prochaine mise à jour.</div>
     <div id="mes-invitations-cabinet"></div>
     <div style="display:flex;gap:8px;margin-bottom:8px">
       <input id="equipe-cabinet-email" class="f-inp" placeholder="Email du collaborateur" style="flex:1">
@@ -3297,7 +3302,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
 <div class="screen" id="screen-attributions-cabinet" style="background:#F5F6F1">
   <div class="topbar"><button class="back-btn" onclick="goScreen('comptable-profil',null)">←</button><div class="topbar-brand" style="flex:1;cursor:pointer" onclick="goScreen('dashboard',null)" data-brand>Ta<span>fir</span></div><div class="topbar-right"></div></div>
   <div class="hero" style="padding-bottom:16px"><div class="hero-lbl">Attribution des entreprises</div><div class="hero-sub-txt">Qui voit quoi dans votre cabinet</div></div>
-  <div style="padding:0 20px 10px;font-size:11px;color:#5B6B64">Cochez les entreprises que chaque collaborateur peut consulter. Un collaborateur sans aucune case cochée voit encore tout le portefeuille par défaut — cochez au moins une entreprise pour activer la restriction.</div>
+  <div style="padding:0 20px 10px;font-size:12px;color:#5B6B64">Cochez les entreprises que chaque collaborateur peut consulter. Un collaborateur sans aucune case cochée voit encore tout le portefeuille par défaut — cochez au moins une entreprise pour activer la restriction.</div>
   <div style="padding:0 20px" id="attributions-cabinet-content"></div>
   <div class="pb"></div>
 </div>
@@ -3330,7 +3335,7 @@ if((n&&Date.now()-n.quand<36e5)||(o==='carriere'&&/type=(signup|recovery)/.test(
   <div class="nav-item nav-desk" id="nav-fournisseurs" onclick="loadFournisseurs();goScreen('fournisseurs',null)"><i class="ic ic-users nav-ico"></i><div class="nav-lbl">Fournisseurs</div></div>
   <div class="nav-item nav-desk" id="nav-emploi" onclick="ouvrirRecrutement()"><i class="ic ic-users nav-ico"></i><div class="nav-lbl">Recruter</div></div>
   <div class="nav-item nav-desk" id="nav-abonnements-offres" onclick="window._retourMonForfait='dashboard';goScreen('mon-forfait',null)"><i class="ic ic-banknote nav-ico"></i><div class="nav-lbl">Abonnements</div></div>
-  <div class="nav-sep nav-desk">Bientôt disponible</div>
+  <div class="nav-sep nav-desk nav-bientot" id="nav-bientot" role="button" tabindex="0" onclick="document.body.classList.toggle('bientot-ouvert')" onkeydown="if(event.key==='Enter')this.click()">Bientôt disponible</div>
   <div class="nav-item nav-desk" id="nav-releves" onclick="window._retourReleves='dashboard';loadReleves();goScreen('releves',null)"><i class="ic ic-banknote nav-ico"></i><div class="nav-lbl">Relevés</div></div>
   <div class="nav-item nav-desk" id="nav-tresorerie" onclick="goScreen('position-financiere',null)"><i class="ic ic-chart-column nav-ico"></i><div class="nav-lbl">Trésorerie</div></div>
   <div class="nav-item nav-desk" id="nav-abonnements" onclick="goScreen('abonnements',null)"><i class="ic ic-file-stack nav-ico"></i><div class="nav-lbl">Récurrent</div></div>

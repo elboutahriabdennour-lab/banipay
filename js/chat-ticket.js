@@ -62,7 +62,7 @@ function renderMessagesTicket() {
         const nomAffiche = estMoi ? 'Vous' : (m.auteur_nom || (m.auteur === 'agent' ? 'Support' : 'Client'));
         return '<div style="display:flex;justify-content:' + (estMoi ? 'flex-end' : 'flex-start') + ';margin-bottom:8px">' +
           '<div style="max-width:75%;background:' + (estMoi ? '#1B5E4B' : '#F5F6F1') + ';color:' + (estMoi ? '#fff' : '#14241F') + ';padding:8px 12px;border-radius:14px;font-size:13px">' +
-            '<div style="font-size:10px;opacity:0.7;margin-bottom:2px">' + escapeHTML(nomAffiche) + '</div>' +
+            '<div style="font-size:12px;opacity:0.7;margin-bottom:2px">' + escapeHTML(nomAffiche) + '</div>' +
             escapeHTML(m.contenu||'') +
           '</div></div>';
       }).join('');
@@ -109,9 +109,9 @@ function renderMesTicketsSupport() {
         return '<div onclick="ouvrirChatTicket(' + t.id + ',' + valeurPourOnclick(t.sujet||'') + ')" style="background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;border:1px solid #DDE3DA;cursor:pointer">' +
           '<div style="display:flex;justify-content:space-between;margin-bottom:4px">' +
             '<div style="font-size:13px;font-weight:700">' + escapeHTML(t.sujet||'') + '</div>' +
-            '<span style="font-size:10px;font-weight:600;color:#1B5E4B">' + (statutLabel[t.statut]||t.statut) + '</span>' +
+            '<span style="font-size:12px;font-weight:600;color:#1B5E4B">' + (statutLabel[t.statut]||t.statut) + '</span>' +
           '</div>' +
-          '<div style="font-size:11px;color:#66746D">' + formatDateTime(t.created_at) + ' · 👆 Toucher pour discuter</div>' +
+          '<div style="font-size:12px;color:#66746D">' + formatDateTime(t.created_at) + ' · 👆 Toucher pour discuter</div>' +
         '</div>';
       }).join('');
 }

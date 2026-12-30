@@ -25,6 +25,8 @@ function renderProduits() {
   if (tri === 'prix-desc') data = data.slice().sort((a,b) => (Number(b.prix_ht)||0) - (Number(a.prix_ht)||0));
   else if (tri === 'stock-asc') data = data.slice().sort((a,b) => (Number(a.stock)||0) - (Number(b.stock)||0));
   else data = data.slice().sort((a,b) => (a.nom||'').localeCompare(b.nom||'', 'fr'));
+  const rienP = videListe('produits', !STATE.produits.length, '📦', 'Aucun article pour l\'instant', 'Enregistrez vos prix une fois, puis ajoutez-les à vos factures en un clic.', 'Ajouter un article', 'nouveau-produit');
+  if (rienP) { list.innerHTML = rienP; return; }
   if (!data.length) {
     list.innerHTML = `<div class="empty"><div class="empty-ico">📦</div><div class="empty-title">${(q || cat !== 'tous') ? 'Aucun résultat pour ces critères' : 'Aucun article'}</div></div>`;
     return;
@@ -41,17 +43,17 @@ function renderProduits() {
       <div class="card-body">
         <div class="card-name">${escapeHTML(p.nom)}</div>
         <div class="card-ref">${escapeHTML(p.unite||'u')} · ${escapeHTML(p.description||'')}</div>
-        ${enAlerte && !rupture ? '<div style="font-size:10px;color:#B8860B;font-weight:600;margin-top:2px">⚠️ Stock bas (seuil: '+p.seuil_alerte+')</div>' : ''}
+        ${enAlerte && !rupture ? '<div style="font-size:12px;color:#B8860B;font-weight:600;margin-top:2px">⚠️ Stock bas (seuil: '+p.seuil_alerte+')</div>' : ''}
       </div>
       <div class="card-end">
         <div class="card-amt">${fmt(p.prix_ht)} MAD HT</div>
-        ${suiviStock ? `<div style="font-size:10px;color:${stockColor};font-weight:600">${p.stock} en stock</div>` : ''}
+        ${suiviStock ? `<div style="font-size:12px;color:${stockColor};font-weight:600">${p.stock} en stock</div>` : ''}
         <div style="display:flex;gap:4px;margin-top:2px">
-          <button onclick="modifierProduit(${p.id})" style="font-size:11px;background:#E7F2EC;color:#1B5E4B;border:none;border-radius:4px;padding:2px 6px;cursor:pointer">✏️</button>
-          ${suiviStock ? `<button onclick="ouvrirAjustementStock(${p.id})" style="font-size:11px;background:#EEF3E4;color:#6E8F4E;border:none;border-radius:4px;padding:2px 6px;cursor:pointer">⚖️${typeof htmlBadgeVerrou === 'function' ? htmlBadgeVerrou('stock') : ''}</button>
-          <button onclick="ouvrirHistoriqueStock(${p.id})" style="font-size:11px;background:#F5F6F1;color:#5B6B64;border:none;border-radius:4px;padding:2px 6px;cursor:pointer">📦</button>` : ''}
-          <button onclick="archiverProduit(${p.id})" title="Archiver (garde l'historique, retire du catalogue actif)" style="font-size:11px;background:#F7EFDC;color:#B8860B;border:none;border-radius:4px;padding:2px 6px;cursor:pointer">🗄️</button>
-          <button onclick="supprimerProduit(${p.id})" style="font-size:11px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:4px;padding:2px 6px;cursor:pointer">🗑️</button>
+          <button onclick="modifierProduit(${p.id})" style="font-size:12px;background:#E7F2EC;color:#1B5E4B;border:none;border-radius:4px;padding:2px 6px;cursor:pointer">✏️</button>
+          ${suiviStock ? `<button onclick="ouvrirAjustementStock(${p.id})" style="font-size:12px;background:#EEF3E4;color:#6E8F4E;border:none;border-radius:4px;padding:2px 6px;cursor:pointer">⚖️${typeof htmlBadgeVerrou === 'function' ? htmlBadgeVerrou('stock') : ''}</button>
+          <button onclick="ouvrirHistoriqueStock(${p.id})" style="font-size:12px;background:#F5F6F1;color:#5B6B64;border:none;border-radius:4px;padding:2px 6px;cursor:pointer">📦</button>` : ''}
+          <button onclick="archiverProduit(${p.id})" title="Archiver (garde l'historique, retire du catalogue actif)" style="font-size:12px;background:#F7EFDC;color:#B8860B;border:none;border-radius:4px;padding:2px 6px;cursor:pointer">🗄️</button>
+          <button onclick="supprimerProduit(${p.id})" style="font-size:12px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:4px;padding:2px 6px;cursor:pointer">🗑️</button>
         </div>
       </div>
     </div>`;

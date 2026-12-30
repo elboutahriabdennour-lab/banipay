@@ -34,7 +34,7 @@
     else zone.innerHTML = panier.map(function (l, i) {
       return '<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #EAE4DA">'
         + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + e(l.nom) + '</div>'
-        + '<div style="font-size:11px;color:#66746D">' + fmt(l.pu_ttc) + ' MAD TTC</div></div>'
+        + '<div style="font-size:12px;color:#66746D">' + fmt(l.pu_ttc) + ' MAD TTC</div></div>'
         + '<button type="button" data-cq="-1" data-i="' + i + '" style="width:34px;height:34px;border-radius:8px;border:1px solid #DDE3DA;background:#fff;font-size:18px;cursor:pointer">−</button>'
         + '<div style="min-width:30px;text-align:center;font-weight:700">' + e(l.qte) + '</div>'
         + '<button type="button" data-cq="1" data-i="' + i + '" style="width:34px;height:34px;border-radius:8px;border:1px solid #DDE3DA;background:#fff;font-size:18px;cursor:pointer">+</button>'
@@ -62,7 +62,7 @@
     z.innerHTML = l.length ? l.map(function (p) {
       return '<button type="button" data-pid="' + e(p.id) + '" style="text-align:left;padding:10px;border:1px solid #DDE3DA;border-radius:10px;background:#fff;cursor:pointer;font-family:inherit">'
         + '<div style="font-size:12px;font-weight:700;color:#14241F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + e(p.nom) + '</div>'
-        + '<div style="font-size:11px;color:#1B5E4B;font-weight:600">' + fmt(ttcDe(p).ttc) + ' MAD</div></button>';
+        + '<div style="font-size:12px;color:#1B5E4B;font-weight:600">' + fmt(ttcDe(p).ttc) + ' MAD</div></button>';
     }).join('') : '<div style="grid-column:1/-1;text-align:center;color:#66746D;font-size:12px;padding:14px">Aucun article. Ajoutez-en dans « Produits ».</div>';
     z.querySelectorAll('[data-pid]').forEach(function (b) {
       b.onclick = function () { ajouter((STATE.produits || []).filter(function (p) { return String(p.id) === b.getAttribute('data-pid'); })[0]); };
@@ -191,7 +191,7 @@
       + '<div>Paiement : ' + e(libMode) + '</div>'
       + (s.mode === 'especes' ? '<div>Reçu : ' + fmt(s.recu) + ' — Rendu : ' + fmt(s.rendu) + '</div>' : '')
       + '<div style="border-top:1px dashed #000;margin:6px 0"></div>'
-      + '<div style="text-align:center;font-size:10px">Merci de votre visite.<br>Ticket de caisse : ne tient pas lieu de facture.</div></div>';
+      + '<div style="text-align:center;font-size:12px">Merci de votre visite.<br>Ticket de caisse : ne tient pas lieu de facture.</div></div>';
     return h;
   }
 
@@ -225,10 +225,10 @@
       var h = new Date(v.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
       return '<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #DDE3DA;border-radius:10px;padding:9px 10px;margin-bottom:6px">'
         + '<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700">' + e(v.numero) + ' <span style="font-weight:400;color:#66746D">· ' + e(h) + '</span></div>'
-        + (v.client_nom ? '<div style="font-size:11px;color:#6B7A72">' + e(v.client_nom) + '</div>' : '') + '</div>'
+        + (v.client_nom ? '<div style="font-size:12px;color:#6B7A72">' + e(v.client_nom) + '</div>' : '') + '</div>'
         + '<div style="font-size:13px;font-weight:800">' + fmt(v.total_ttc) + '</div>'
-        + (v.facture_ref ? '<span style="font-size:11px;color:#1B5E4B;font-weight:700">🧾 ' + e(v.facture_ref) + '</span>'
-          : '<button type="button" data-tf="' + e(v.id) + '" style="padding:7px 10px;border:none;border-radius:8px;background:#E7F2EC;color:#1B5E4B;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">→ Facture</button>') + '</div>';
+        + (v.facture_ref ? '<span style="font-size:12px;color:#1B5E4B;font-weight:700">🧾 ' + e(v.facture_ref) + '</span>'
+          : '<button type="button" data-tf="' + e(v.id) + '" style="padding:7px 10px;border:none;border-radius:8px;background:#E7F2EC;color:#1B5E4B;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">→ Facture</button>') + '</div>';
     }).join('');
     z.querySelectorAll('[data-tf]').forEach(function (b) { b.onclick = function () { convertirEnFacture(b.getAttribute('data-tf')); }; });
   }

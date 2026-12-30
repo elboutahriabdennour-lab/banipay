@@ -161,14 +161,14 @@ async function chargerInvitationsComptableEnAttente() {
 
 function htmlInvitationsCpt(invitationsCpt) {
   if (!invitationsCpt.length) return '';
-  return '<div style="padding:10px 20px 4px;font-size:11px;font-weight:700;color:#1B5E4B;text-transform:uppercase">Invitations en attente</div>' +
+  return '<div style="padding:10px 20px 4px;font-size:12px;font-weight:700;color:#1B5E4B;text-transform:uppercase">Invitations en attente</div>' +
     invitationsCpt.map(function(inv) {
       return '<div style="margin:8px 20px;background:#E7F2EC;border-radius:14px;padding:16px;border:1px solid #E8D9AE">' +
         '<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">' +
           '<div style="font-size:24px">📊</div>' +
           '<div>' +
             '<div style="font-size:13px;font-weight:700">' + escapeHTML(inv.comptable_email||'') + '</div>' +
-            '<div style="font-size:11px;color:#1B5E4B">Souhaite accéder à vos documents</div>' +
+            '<div style="font-size:12px;color:#1B5E4B">Souhaite accéder à vos documents</div>' +
           '</div>' +
         '</div>' +
         '<div style="display:flex;gap:8px">' +
@@ -204,7 +204,7 @@ function htmlListeNotifications(allNotifs) {
     let separateur = '';
     if (estLue && !separateurAjoute) {
       separateurAjoute = true;
-      separateur = '<div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:#66746D;text-transform:uppercase">Historique</div>';
+      separateur = '<div style="padding:8px 16px 4px;font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase">Historique</div>';
     }
     const typeReel = n.raw && n.raw.type;
     const isDoc = typeReel === 'facture_recue' || typeReel === 'devis_recu';
@@ -228,17 +228,17 @@ function htmlListeNotifications(allNotifs) {
       '<div class="notif-ico">' + (typeIco[typeReel] || n.icon || '🔔') + '</div>' +
       '<div class="notif-body"><div class="notif-title">' + escapeHTML(n.title||'') + '</div>' +
       '<div class="notif-msg">' + escapeHTML(n.body||'') + '</div>' +
-      (n.raw && n.raw.created_at ? '<div style="font-size:10px;color:#66746D;margin-top:2px">' + tempsRelatif(n.raw.created_at) + '</div>' : '') +
-      (isDoc ? '<div style="font-size:10px;color:#66746D;margin-top:4px">👆 Toucher pour voir le document</div><div style="display:flex;gap:6px;margin-top:8px">' +
-        '<button class="btn-doc-accept" data-nid="' + (n.id||'') + '" data-type="' + (meta.doc_type||'') + '" data-docid="' + (meta.doc_id||'') + '" style="flex:1;padding:6px 2px;background:#6E8F4E;color:#fff;border:none;border-radius:8px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit">✅ Accepter</button>' +
-        '<button class="btn-doc-attente" data-nid="' + (n.id||'') + '" data-type="' + (meta.doc_type||'') + '" data-docid="' + (meta.doc_id||'') + '" style="flex:1;padding:6px 2px;background:#F7EFDC;color:#B8860B;border:none;border-radius:8px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit">⏳ Attente</button>' +
-        '<button class="btn-doc-refuse" data-nid="' + (n.id||'') + '" data-type="' + (meta.doc_type||'') + '" data-docid="' + (meta.doc_id||'') + '" style="flex:1;padding:6px 2px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">❌ Refuser</button>' +
+      (n.raw && n.raw.created_at ? '<div style="font-size:12px;color:#66746D;margin-top:2px">' + tempsRelatif(n.raw.created_at) + '</div>' : '') +
+      (isDoc ? '<div style="font-size:12px;color:#66746D;margin-top:4px">👆 Toucher pour voir le document</div><div style="display:flex;gap:6px;margin-top:8px">' +
+        '<button class="btn-doc-accept" data-nid="' + (n.id||'') + '" data-type="' + (meta.doc_type||'') + '" data-docid="' + (meta.doc_id||'') + '" style="flex:1;padding:6px 2px;background:#6E8F4E;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✅ Accepter</button>' +
+        '<button class="btn-doc-attente" data-nid="' + (n.id||'') + '" data-type="' + (meta.doc_type||'') + '" data-docid="' + (meta.doc_id||'') + '" style="flex:1;padding:6px 2px;background:#F7EFDC;color:#B8860B;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">⏳ Attente</button>' +
+        '<button class="btn-doc-refuse" data-nid="' + (n.id||'') + '" data-type="' + (meta.doc_type||'') + '" data-docid="' + (meta.doc_id||'') + '" style="flex:1;padding:6px 2px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">❌ Refuser</button>' +
       '</div>' : '') +
-      (isReponse && meta.action === 'accepter' && meta.doc_type === 'devis' ? '<button class="btn-convertir-facture" data-docid="' + (meta.doc_id||'') + '" style="margin-top:8px;width:100%;padding:7px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">🧾 Convertir en facture</button>' : '') +
-      (isDemande ? '<div style="font-size:10px;color:#66746D;margin-top:4px">👆 Toucher pour voir la demande complète et y répondre</div>' : '') +
-      (isInvitationCpt ? '<div style="font-size:10px;color:#66746D;margin-top:4px">👆 Toucher pour accepter ou refuser</div>' : '') +
-      (n._relanceFactureId ? '<button class="btn-envoyer-relance" data-facture-id="' + n._relanceFactureId + '" data-type-relance="' + n._relanceType + '" style="margin-top:8px;width:100%;padding:6px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">📤 Envoyer la relance</button>' : '') +
-      (n._relanceAchatId ? '<button class="btn-vu-relance-achat" data-achat-id="' + n._relanceAchatId + '" data-type-relance="' + n._relanceAchatType + '" style="margin-top:8px;width:100%;padding:6px;background:#5B6B64;color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">👍 Vu, ne plus rappeler aujourd\'hui</button>' : '') +
+      (isReponse && meta.action === 'accepter' && meta.doc_type === 'devis' ? '<button class="btn-convertir-facture" data-docid="' + (meta.doc_id||'') + '" style="margin-top:8px;width:100%;padding:7px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🧾 Convertir en facture</button>' : '') +
+      (isDemande ? '<div style="font-size:12px;color:#66746D;margin-top:4px">👆 Toucher pour voir la demande complète et y répondre</div>' : '') +
+      (isInvitationCpt ? '<div style="font-size:12px;color:#66746D;margin-top:4px">👆 Toucher pour accepter ou refuser</div>' : '') +
+      (n._relanceFactureId ? '<button class="btn-envoyer-relance" data-facture-id="' + n._relanceFactureId + '" data-type-relance="' + n._relanceType + '" style="margin-top:8px;width:100%;padding:6px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">📤 Envoyer la relance</button>' : '') +
+      (n._relanceAchatId ? '<button class="btn-vu-relance-achat" data-achat-id="' + n._relanceAchatId + '" data-type-relance="' + n._relanceAchatType + '" style="margin-top:8px;width:100%;padding:6px;background:#5B6B64;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">👍 Vu, ne plus rappeler aujourd\'hui</button>' : '') +
       '</div></div>';
   }).join('');
 }
@@ -466,7 +466,7 @@ async function toggleNotifDropdown(event) {
     '<div style="padding:14px 16px;border-bottom:1px solid #DDE3DA;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;border-radius:16px 16px 0 0">' +
       '<div style="font-family:\'Baloo 2\',sans-serif;font-size:15px;font-weight:700;color:#14241F">🔔 Notifications</div>' +
       '<div style="display:flex;gap:8px;align-items:center">' +
-        '<button onclick="marquerToutesNotificationsLues()" style="background:none;color:#1B5E4B;border:none;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">Tout marquer comme lu</button>' +
+        '<button onclick="marquerToutesNotificationsLues()" style="background:none;color:#1B5E4B;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Tout marquer comme lu</button>' +
         '<button onclick="fermerNotifDropdown()" style="background:#EAE4DA;color:#5B6B64;border:none;border-radius:50%;width:26px;height:26px;font-size:14px;cursor:pointer;font-family:inherit">✕</button>' +
       '</div>' +
     '</div>' +
@@ -576,7 +576,7 @@ async function voirDocumentDepuisNotification(type, docId) {
           if (!screen2 || typeof ouvrirModalSignature !== 'function') return;
           const lienSignature = document.createElement('div');
           lienSignature.style.cssText = 'background:#fff;padding:0 16px 12px;text-align:center;flex-shrink:0';
-          lienSignature.innerHTML = '<span style="font-size:11px;color:#1B5E4B;text-decoration:underline;cursor:pointer">✍️ Accepter avec signature électronique</span>';
+          lienSignature.innerHTML = '<span style="font-size:12px;color:#1B5E4B;text-decoration:underline;cursor:pointer">✍️ Accepter avec signature électronique</span>';
           lienSignature.querySelector('span').onclick = function() { ouvrirModalSignature(docId, type, doc.token_public); };
           screen2.appendChild(lienSignature);
         }, 400);
@@ -598,6 +598,7 @@ async function voirDocumentDepuisNotification(type, docId) {
 STATE._historiqueEcrans = STATE._historiqueEcrans || [];
 
 function goScreen(name, options) {
+  if (!document.getElementById('screen-' + name)) { console.warn('écran inconnu :', name); name = sb.token ? 'dashboard' : 'auth'; }
   // Modules pas encore fiables (voir js/mode.js) : un écran verrouillé affiche « bientôt disponible » et on reste où on est.
   if (typeof ecranVerrouille === 'function' && ecranVerrouille(name)) {
     if (typeof afficherVerrou === 'function') afficherVerrou(name);
@@ -780,7 +781,7 @@ function rechercheGlobale() {
     return (f.ref||'').toLowerCase().includes(q) || (f.client||'').toLowerCase().includes(q);
   }).slice(0, 8);
   if (facturesTrouvees.length) {
-    blocs.push('<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">🧾 Factures</div>' +
+    blocs.push('<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">🧾 Factures</div>' +
       facturesTrouvees.map(function(f) {
         return '<div class="card" onclick="openDetail(' + f.id + ')"><div class="card-ico" style="background:#E7F2EC">🧾</div><div class="card-body"><div class="card-name">' + escapeHTML(f.client||'') + '</div><div class="card-ref">' + (f.ref||'') + '</div></div><div class="card-end"><div class="card-amount">' + fmt(f.ttc||0) + ' MAD</div></div></div>';
       }).join(''));
@@ -790,7 +791,7 @@ function rechercheGlobale() {
     return (d.ref||'').toLowerCase().includes(q) || (d.client||'').toLowerCase().includes(q);
   }).slice(0, 8);
   if (devisTrouves.length) {
-    blocs.push('<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">📝 Devis</div>' +
+    blocs.push('<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">📝 Devis</div>' +
       devisTrouves.map(function(d) {
         return '<div class="card" onclick="openDetailDevis(' + d.id + ')"><div class="card-ico" style="background:#F7EFDC">📝</div><div class="card-body"><div class="card-name">' + escapeHTML(d.client||'') + '</div><div class="card-ref">' + (d.ref||'') + '</div></div><div class="card-end"><div class="card-amount">' + fmt(d.ttc||0) + ' MAD</div></div></div>';
       }).join(''));
@@ -800,7 +801,7 @@ function rechercheGlobale() {
     return (c.nom||'').toLowerCase().includes(q) || (c.tel||'').includes(q);
   }).slice(0, 8);
   if (clientsTrouves.length) {
-    blocs.push('<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">👤 Clients</div>' +
+    blocs.push('<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">👤 Clients</div>' +
       clientsTrouves.map(function(c) {
         return '<div class="card" onclick="ouvrirModifClient(' + c.id + ')"><div class="card-ico" style="background:#E7F2EC">👤</div><div class="card-body"><div class="card-name">' + escapeHTML(c.nom||'') + '</div><div class="card-ref">' + (c.tel||'') + '</div></div></div>';
       }).join(''));
@@ -810,7 +811,7 @@ function rechercheGlobale() {
     return (a.fournisseur||'').toLowerCase().includes(q) || (a.ref_fournisseur||'').toLowerCase().includes(q);
   }).slice(0, 8);
   if (achatsTrouves.length) {
-    blocs.push('<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">🛒 Achats</div>' +
+    blocs.push('<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">🛒 Achats</div>' +
       achatsTrouves.map(function(a) {
         return '<div class="card" onclick="ouvrirDetailAchat(' + a.id + ')"><div class="card-ico" style="background:#F5E4E1">🛒</div><div class="card-body"><div class="card-name">' + escapeHTML(a.fournisseur||'') + '</div><div class="card-ref">' + (a.ref_fournisseur||'') + '</div></div><div class="card-end"><div class="card-amount">' + fmt(a.ttc||0) + ' MAD</div></div></div>';
       }).join(''));
@@ -822,7 +823,7 @@ function rechercheGlobale() {
     return (p.nom||'').toLowerCase().includes(q) || (p.description||'').toLowerCase().includes(q);
   }).slice(0, 8);
   if (produitsTrouves.length) {
-    blocs.push('<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">📦 Produits & services</div>' +
+    blocs.push('<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">📦 Produits & services</div>' +
       produitsTrouves.map(function(p) {
         return '<div class="card" onclick="goScreen(\'produits\',null)"><div class="card-ico" style="background:#E7F2EC">📦</div><div class="card-body"><div class="card-name">' + escapeHTML(p.nom||'') + '</div><div class="card-ref">' + (p.prix != null ? fmt(p.prix) + ' MAD' : '') + '</div></div></div>';
       }).join(''));
@@ -832,7 +833,7 @@ function rechercheGlobale() {
     return (bc.ref||'').toLowerCase().includes(q) || (bc.fournisseur||'').toLowerCase().includes(q);
   }).slice(0, 8);
   if (bcTrouves.length) {
-    blocs.push('<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">📋 Bons de commande</div>' +
+    blocs.push('<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">📋 Bons de commande</div>' +
       bcTrouves.map(function(bc) {
         return '<div class="card" onclick="goScreen(\'bons-commande-list\',null)"><div class="card-ico" style="background:#EDE6F0">📋</div><div class="card-body"><div class="card-name">' + escapeHTML(bc.fournisseur||'') + '</div><div class="card-ref">' + (bc.ref||'') + '</div></div></div>';
       }).join(''));
@@ -842,7 +843,7 @@ function rechercheGlobale() {
     return (bl.ref||'').toLowerCase().includes(q) || (bl.client||'').toLowerCase().includes(q);
   }).slice(0, 8);
   if (blTrouves.length) {
-    blocs.push('<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">📦 Bons de livraison</div>' +
+    blocs.push('<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;padding:10px 0 6px">📦 Bons de livraison</div>' +
       blTrouves.map(function(bl) {
         return '<div class="card" onclick="goScreen(\'bons-livraison-list\',null)"><div class="card-ico" style="background:#E7F2EC">📦</div><div class="card-body"><div class="card-name">' + escapeHTML(bl.client||'') + '</div><div class="card-ref">' + (bl.ref||'') + '</div></div></div>';
       }).join(''));
@@ -850,3 +851,13 @@ function rechercheGlobale() {
 
   results.innerHTML = blocs.length ? blocs.join('') : '<div style="text-align:center;padding:30px;color:#66746D;font-size:12px">Aucun résultat pour "' + escapeHTML(q) + '"</div>';
 }
+
+// Relie chaque libellé à son champ : toucher le texte ouvre le champ, et les lecteurs d'écran le lisent.
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.f-lbl,.form-label,.a-lbl,.m-lbl').forEach(function (l) {
+    if (l.htmlFor) return; var p = l.parentElement, c = l.nextElementSibling; if (!c || !p) return;
+    var x = /^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName) ? c : c.querySelector && c.querySelector('input:not([type=hidden]),select,textarea'); if (!x || !x.id || x.labels && x.labels.length) return;
+    if (l.tagName === 'LABEL') l.htmlFor = x.id; else x.setAttribute('aria-label', l.textContent.replace('*', '').trim());
+  });
+  document.querySelectorAll('input[placeholder]:not([aria-label]),select:not([aria-label])').forEach(function (x) { if (!(x.labels && x.labels.length)) x.setAttribute('aria-label', (x.placeholder || (x.options && x.options[0] && x.options[0].text) || '').replace(/[^\wÀ-ÿ' .,()-]/g, '').trim() || 'Choix'); });
+});

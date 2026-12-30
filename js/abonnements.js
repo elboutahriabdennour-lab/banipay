@@ -98,7 +98,7 @@ function renderAbonnements() {
       '</div>' +
       '<div class="card-end">' +
         '<div class="card-amt">' + fmt(total) + ' ' + (a.devise||'MAD') + '</div>' +
-        '<div style="font-size:10px;font-weight:600;color:' + (statutColors[a.statut]||'#5B6B64') + '">' + (statutLabels[a.statut]||a.statut) + '</div>' +
+        '<div style="font-size:12px;font-weight:600;color:' + (statutColors[a.statut]||'#5B6B64') + '">' + (statutLabels[a.statut]||a.statut) + '</div>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -246,7 +246,7 @@ function renderDetailAbonnement() {
 
   const lignesEl = el('dab-lignes');
   if (lignesEl) lignesEl.innerHTML = lignes.map(function(l) {
-    return '<div class="d-ligne"><div><div style="font-size:13px;font-weight:500">' + l.desc + '</div><div style="font-size:11px;color:#66746D">' + l.qte + ' ' + (l.unite||'u') + ' × ' + fmt(l.pu) + ' MAD</div></div><div style="font-size:13px;font-weight:600">' + fmt(l.qte*l.pu) + ' MAD</div></div>';
+    return '<div class="d-ligne"><div><div style="font-size:13px;font-weight:500">' + l.desc + '</div><div style="font-size:12px;color:#66746D">' + l.qte + ' ' + (l.unite||'u') + ' × ' + fmt(l.pu) + ' MAD</div></div><div style="font-size:13px;font-weight:600">' + fmt(l.qte*l.pu) + ' MAD</div></div>';
   }).join('');
 
   const actEl = el('dab-actions');

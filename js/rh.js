@@ -34,8 +34,8 @@ function renderEmployes() {
   if (resume) {
     resume.innerHTML =
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">' +
-        '<div style="background:#E7F2EC;border-radius:12px;padding:12px"><div style="font-size:11px;color:#1B5E4B;font-weight:600">👥 Effectif actif</div><div style="font-size:18px;font-weight:800;color:#1B5E4B">' + actifs.length + '</div></div>' +
-        '<div style="background:#E7F2EC;border-radius:12px;padding:12px"><div style="font-size:11px;color:#134436;font-weight:600">💰 Masse salariale/mois</div><div style="font-size:18px;font-weight:800;color:#134436">' + fmt(masseSalariale) + ' MAD</div></div>' +
+        '<div style="background:#E7F2EC;border-radius:12px;padding:12px"><div style="font-size:12px;color:#1B5E4B;font-weight:600">👥 Effectif actif</div><div style="font-size:18px;font-weight:800;color:#1B5E4B">' + actifs.length + '</div></div>' +
+        '<div style="background:#E7F2EC;border-radius:12px;padding:12px"><div style="font-size:12px;color:#134436;font-weight:600">💰 Masse salariale/mois</div><div style="font-size:18px;font-weight:800;color:#134436">' + fmt(masseSalariale) + ' MAD</div></div>' +
       '</div>';
   }
   container.innerHTML = !employesAffiches.length
@@ -47,7 +47,7 @@ function renderEmployes() {
           '<div class="card-ico" style="background:#E7F2EC">🧑‍💼</div>' +
           '<div class="card-body"><div class="card-name">' + escapeHTML(e.nom||'') + '</div>' +
           '<div class="card-ref">' + escapeHTML(e.poste||'') + (e.date_entree ? ' · depuis ' + e.date_entree : '') + '</div>' +
-          '<span style="font-size:9px;font-weight:600;color:' + statutColor + '">' + statutLabel + '</span></div>' +
+          '<span style="font-size:11px;font-weight:600;color:' + statutColor + '">' + statutLabel + '</span></div>' +
           '<div class="card-end"><div class="card-amount">' + fmt(e.salaire_mensuel||0) + ' MAD</div></div>' +
         '</div>';
       }).join('');

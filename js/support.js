@@ -135,16 +135,16 @@ function renderTicketsSupport() {
         return '<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;border:1px solid #DDE3DA">' +
           '<div style="display:flex;justify-content:space-between;margin-bottom:6px">' +
             '<div><div style="font-size:13px;font-weight:700">' + escapeHTML(t.sujet||'') + '</div>' +
-            '<div style="font-size:11px;color:#66746D">' + escapeHTML(t.nom||t.email||'') + ' · ' + escapeHTML(t.email||'') + '</div></div>' +
-            '<span style="font-size:10px;font-weight:600;color:' + (statutColor[t.statut]||'#66746D') + '">' + (statutLabel[t.statut]||t.statut) + '</span>' +
+            '<div style="font-size:12px;color:#66746D">' + escapeHTML(t.nom||t.email||'') + ' · ' + escapeHTML(t.email||'') + '</div></div>' +
+            '<span style="font-size:12px;font-weight:600;color:' + (statutColor[t.statut]||'#66746D') + '">' + (statutLabel[t.statut]||t.statut) + '</span>' +
           '</div>' +
           '<div style="font-size:12px;color:#5B6B64;background:#F5F6F1;padding:8px;border-radius:8px;margin-bottom:8px">' + escapeHTML(t.message||'') + '</div>' +
           (function() {
             const c = (STATE._compteursMessagesTickets || {})[t.id];
             if (!c) return '';
-            return '<div style="font-size:11px;color:#1B5E4B;background:#E7F2EC;padding:6px 8px;border-radius:8px;margin-bottom:8px">💬 ' + c.nb_messages + ' message(s) — dernier (' + (c.dernier_auteur === 'agent' ? 'vous' : 'client') + ') : "' + escapeHTML((c.dernier_message||'').slice(0,60)) + (c.dernier_message && c.dernier_message.length > 60 ? '…' : '') + '"</div>';
+            return '<div style="font-size:12px;color:#1B5E4B;background:#E7F2EC;padding:6px 8px;border-radius:8px;margin-bottom:8px">💬 ' + c.nb_messages + ' message(s) — dernier (' + (c.dernier_auteur === 'agent' ? 'vous' : 'client') + ') : "' + escapeHTML((c.dernier_message||'').slice(0,60)) + (c.dernier_message && c.dernier_message.length > 60 ? '…' : '') + '"</div>';
           })() +
-          '<div style="font-size:10px;color:#66746D;margin-bottom:8px">' + formatDateTime(t.created_at) + '</div>' +
+          '<div style="font-size:12px;color:#66746D;margin-bottom:8px">' + formatDateTime(t.created_at) + '</div>' +
           // FIX (retour utilisateur) : aucune notion d'assignation
           // n'existait — tous les agents voyaient tous les tickets sans
           // distinction de qui traite quoi. Le bandeau ci-dessous
@@ -152,12 +152,12 @@ function renderTicketsSupport() {
           // silencieusement si le champ assigne_a_nom n'est pas encore
           // renvoyé par get_tous_tickets_support, pour ne jamais rien
           // casser avant la migration SQL correspondante).
-          (t.assigne_a_nom ? '<div style="font-size:11px;font-weight:600;color:' + (t.assigne_a === monId ? '#6E8F4E' : '#B8860B') + ';margin-bottom:8px">👤 Pris en charge par ' + (t.assigne_a === monId ? 'vous' : escapeHTML(t.assigne_a_nom)) + '</div>' : '') +
+          (t.assigne_a_nom ? '<div style="font-size:12px;font-weight:600;color:' + (t.assigne_a === monId ? '#6E8F4E' : '#B8860B') + ';margin-bottom:8px">👤 Pris en charge par ' + (t.assigne_a === monId ? 'vous' : escapeHTML(t.assigne_a_nom)) + '</div>' : '') +
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-            (!t.assigne_a || t.assigne_a === monId ? '<button onclick="prendreEnChargeTicket(' + t.id + ')" style="flex:1;padding:7px;background:' + (t.assigne_a === monId ? '#F5F6F1' : '#E7F2EC') + ';color:' + (t.assigne_a === monId ? '#5B6B64' : '#134436') + ';border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">' + (t.assigne_a === monId ? '↩️ Libérer' : '🙋 Prendre en charge') + '</button>' : '') +
-            (t.statut !== 'en_cours' ? '<button onclick="changerStatutTicket(' + t.id + ',\'en_cours\')" style="flex:1;padding:7px;background:#E7F2EC;color:#1B5E4B;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">⏳ En cours</button>' : '') +
-            (t.statut !== 'resolu' ? '<button onclick="changerStatutTicket(' + t.id + ',\'resolu\')" style="flex:1;padding:7px;background:#EEF3E4;color:#6E8F4E;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">✅ Résolu</button>' : '') +
-            '<button onclick="ouvrirChatTicket(' + t.id + ',' + valeurPourOnclick(t.sujet||'') + ')" style="flex:1;padding:7px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">💬 Discuter</button>' +
+            (!t.assigne_a || t.assigne_a === monId ? '<button onclick="prendreEnChargeTicket(' + t.id + ')" style="flex:1;padding:7px;background:' + (t.assigne_a === monId ? '#F5F6F1' : '#E7F2EC') + ';color:' + (t.assigne_a === monId ? '#5B6B64' : '#134436') + ';border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">' + (t.assigne_a === monId ? '↩️ Libérer' : '🙋 Prendre en charge') + '</button>' : '') +
+            (t.statut !== 'en_cours' ? '<button onclick="changerStatutTicket(' + t.id + ',\'en_cours\')" style="flex:1;padding:7px;background:#E7F2EC;color:#1B5E4B;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">⏳ En cours</button>' : '') +
+            (t.statut !== 'resolu' ? '<button onclick="changerStatutTicket(' + t.id + ',\'resolu\')" style="flex:1;padding:7px;background:#EEF3E4;color:#6E8F4E;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">✅ Résolu</button>' : '') +
+            '<button onclick="ouvrirChatTicket(' + t.id + ',' + valeurPourOnclick(t.sujet||'') + ')" style="flex:1;padding:7px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">💬 Discuter</button>' +
           '</div>' +
         '</div>';
       }).join('');
@@ -220,7 +220,7 @@ function renderStatsSupport() {
     cartes.map(function(c) {
       return '<div style="background:#fff;border-radius:14px;padding:16px;text-align:center;border:1px solid #DDE3DA">' +
         '<div style="font-size:24px;font-weight:800;color:' + c.couleur + '">' + c.val + '</div>' +
-        '<div style="font-size:11px;color:#66746D;margin-top:4px">' + c.label + '</div>' +
+        '<div style="font-size:12px;color:#66746D;margin-top:4px">' + c.label + '</div>' +
       '</div>';
     }).join('') +
   '</div>';
@@ -259,8 +259,8 @@ function renderAgentsSupport() {
   html += agents.map(function(a) {
     return '<div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;border:1px solid #DDE3DA;display:flex;justify-content:space-between;align-items:center">' +
       '<div><div style="font-size:12px;font-weight:700">' + escapeHTML(a.nom||a.email) + '</div>' +
-      '<div style="font-size:10px;color:#66746D">' + escapeHTML(a.email) + ' · ' + (a.role === 'admin' ? '👑 Admin' : 'Agent') + '</div></div>' +
-      (estAdmin ? '<button onclick="retirerAgentSupport(' + a.id + ')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;font-family:inherit">Retirer</button>' : '') +
+      '<div style="font-size:12px;color:#66746D">' + escapeHTML(a.email) + ' · ' + (a.role === 'admin' ? '👑 Admin' : 'Agent') + '</div></div>' +
+      (estAdmin ? '<button onclick="retirerAgentSupport(' + a.id + ')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit">Retirer</button>' : '') +
     '</div>';
   }).join('');
 

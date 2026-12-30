@@ -50,12 +50,12 @@ function renderDemandesDevis() {
         return '<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;border:1px solid #DDE3DA">' +
           '<div style="display:flex;justify-content:space-between;margin-bottom:6px">' +
             '<div><div style="font-size:13px;font-weight:700">' + escapeHTML(d.client_nom || 'Client') + '</div>' +
-            '<div style="font-size:11px;color:#66746D">' + formatDateTime(d.created_at) + '</div></div>' +
-            '<span style="font-size:10px;font-weight:700;color:' + (statutColor[d.statut]||'#66746D') + '">' + (statutLabel[d.statut]||d.statut) + '</span>' +
+            '<div style="font-size:12px;color:#66746D">' + formatDateTime(d.created_at) + '</div></div>' +
+            '<span style="font-size:12px;font-weight:700;color:' + (statutColor[d.statut]||'#66746D') + '">' + (statutLabel[d.statut]||d.statut) + '</span>' +
           '</div>' +
           '<div style="font-size:12px;color:#14241F;margin-bottom:10px;white-space:pre-wrap">' + escapeHTML(d.description || '') + '</div>' +
-          (d.client_tel ? '<div style="font-size:11px;color:#5B6B64;margin-bottom:2px">📞 ' + escapeHTML(d.client_tel) + '</div>' : '') +
-          (d.client_email ? '<div style="font-size:11px;color:#5B6B64;margin-bottom:10px">✉️ ' + escapeHTML(d.client_email) + '</div>' : '<div style="margin-bottom:10px"></div>') +
+          (d.client_tel ? '<div style="font-size:12px;color:#5B6B64;margin-bottom:2px">📞 ' + escapeHTML(d.client_tel) + '</div>' : '') +
+          (d.client_email ? '<div style="font-size:12px;color:#5B6B64;margin-bottom:10px">✉️ ' + escapeHTML(d.client_email) + '</div>' : '<div style="margin-bottom:10px"></div>') +
           (d.statut === 'nouvelle'
             ? '<div style="display:flex;gap:6px">' +
                 '<button onclick="convertirDemandeEnDevis(' + d.id + ')" style="flex:1;padding:9px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">📝 Créer le devis</button>' +

@@ -38,13 +38,13 @@ function renderMarche() {
     const estOffre = a.type === 'offre';
     return '<div class="card" style="margin:0 20px 10px" onclick="ouvrirAnnonceMarche(' + valeurPourOnclick(a.id) + ')">' +
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">' +
-        '<span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:12px;background:' + (estOffre ? '#EEF3E4' : '#F7EFDC') + ';color:' + (estOffre ? '#55702E' : '#96751B') + '">' + (estOffre ? '🛠️ OFFRE' : '🔍 DEMANDE') + '</span>' +
+        '<span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;background:' + (estOffre ? '#EEF3E4' : '#F7EFDC') + ';color:' + (estOffre ? '#55702E' : '#96751B') + '">' + (estOffre ? '🛠️ OFFRE' : '🔍 DEMANDE') + '</span>' +
         (a.prix ? '<span style="font-size:13px;font-weight:700;color:#0F172A">' + fmt(a.prix) + ' MAD</span>' : '') +
       '</div>' +
       (a.photo ? '<img src="' + a.photo + '" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px">' : '') +
       '<div style="font-size:14px;font-weight:700;margin-bottom:4px">' + escapeHTML(a.titre || '') + '</div>' +
       '<div style="font-size:12px;color:#5B6B64">' + [a.secteur, a.ville].filter(Boolean).map(escapeHTML).join(' · ') + '</div>' +
-      (a.date_limite ? '<div style="font-size:11px;color:#B8860B;margin-top:4px">📅 Avant le ' + formatDate(a.date_limite) + '</div>' : '') +
+      (a.date_limite ? '<div style="font-size:12px;color:#B8860B;margin-top:4px">📅 Avant le ' + formatDate(a.date_limite) + '</div>' : '') +
     '</div>';
   }).join('');
 }
@@ -58,7 +58,7 @@ function ouvrirAnnonceMarche(id) {
   overlay.innerHTML =
     '<div style="background:#fff;border-radius:18px;padding:24px;max-width:340px;width:100%;max-height:85vh;overflow-y:auto">' +
       '<div style="display:flex;justify-content:space-between;align-items:center">' +
-        '<span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:12px;background:' + (estOffre ? '#EEF3E4' : '#F7EFDC') + ';color:' + (estOffre ? '#55702E' : '#96751B') + '">' + (estOffre ? '🛠️ OFFRE' : '🔍 DEMANDE') + '</span>' +
+        '<span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;background:' + (estOffre ? '#EEF3E4' : '#F7EFDC') + ';color:' + (estOffre ? '#55702E' : '#96751B') + '">' + (estOffre ? '🛠️ OFFRE' : '🔍 DEMANDE') + '</span>' +
         (a.prix ? '<span style="font-size:16px;font-weight:800;color:#0F172A">' + fmt(a.prix) + ' MAD</span>' : '') +
       '</div>' +
       (a.photo ? '<img src="' + a.photo + '" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin:12px 0">' : '') +
@@ -119,7 +119,7 @@ function previewPhotoAnnonce(event) {
     STATE._photoAnnonceData = e.target.result;
     const preview = el('na-photo-preview');
     if (preview) preview.innerHTML = '<img src="' + e.target.result + '" style="max-width:100%;border-radius:10px;border:1px solid #DDE3DA">' +
-      '<button type="button" onclick="retirerPhotoAnnonce()" style="width:100%;margin-top:6px;padding:8px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">✕ Retirer la photo</button>';
+      '<button type="button" onclick="retirerPhotoAnnonce()" style="width:100%;margin-top:6px;padding:8px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">✕ Retirer la photo</button>';
   };
   reader.readAsDataURL(file);
 }
@@ -177,11 +177,11 @@ function renderMesAnnonces() {
   list.innerHTML = data.map(function(a) {
     return '<div style="background:#fff;border-radius:12px;padding:14px;margin:0 20px 10px;border:1px solid #DDE3DA">' +
       '<div style="font-size:13px;font-weight:700;margin-bottom:4px">' + escapeHTML(a.titre || '') + '</div>' +
-      '<div style="font-size:11px;color:#5B6B64;margin-bottom:10px">' + (statutLabels[a.statut] || a.statut) + '</div>' +
+      '<div style="font-size:12px;color:#5B6B64;margin-bottom:10px">' + (statutLabels[a.statut] || a.statut) + '</div>' +
       (a.statut === 'active' ? '<div style="display:flex;gap:6px">' +
-        '<button onclick="changerStatutAnnonce(\'' + a.id + '\',\'pourvue\')" style="flex:1;padding:8px;background:#EEF3E4;color:#55702E;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">✅ Marquer pourvue</button>' +
-        '<button onclick="supprimerAnnonce(\'' + a.id + '\')" style="flex:1;padding:8px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">🗑️ Supprimer</button>' +
-      '</div>' : '<button onclick="supprimerAnnonce(\'' + a.id + '\')" style="width:100%;padding:8px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">🗑️ Supprimer</button>') +
+        '<button onclick="changerStatutAnnonce(\'' + a.id + '\',\'pourvue\')" style="flex:1;padding:8px;background:#EEF3E4;color:#55702E;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">✅ Marquer pourvue</button>' +
+        '<button onclick="supprimerAnnonce(\'' + a.id + '\')" style="flex:1;padding:8px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">🗑️ Supprimer</button>' +
+      '</div>' : '<button onclick="supprimerAnnonce(\'' + a.id + '\')" style="width:100%;padding:8px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">🗑️ Supprimer</button>') +
     '</div>';
   }).join('');
 }

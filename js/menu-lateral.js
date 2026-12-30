@@ -73,8 +73,9 @@ function ouvrirMenuLateral(event) {
   });
   var h = '';
   groupes.forEach(function (g) {
-    h += '<div class="ml-titre"></div>';
+    var plus = g[0] === 'Bientôt disponible'; if (plus) h += '<details class="ml-plus"><summary>Bientôt disponible (' + g[1].length + ')</summary>'; h += '<div class="ml-titre"></div>';
     g[1].forEach(function (m) { var lock = (m.ecran || m.verrou) && typeof ecranVerrouille === 'function' && ecranVerrouille(m.ecran || m.verrou); h += '<button class="ml-it' + (lock ? ' ml-verrou' : '') + '" data-id="' + m.id + '"><i class="ic ic-' + (m.icone || 'package') + ' ml-ico"></i><span></span>' + (lock ? '<b class="tf-cadenas" aria-hidden="true">🔒</b>' : '') + '</button>'; });
+    if (plus) h += '</details>';
   });
   var o = document.createElement('div');
   o.id = 'ml-overlay';

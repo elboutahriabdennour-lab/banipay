@@ -70,12 +70,12 @@ function renderAchats() {
       (typeof checkboxSelection === 'function' ? checkboxSelection('achats', a.id) : '') +
       '<div class="card-ico" style="background:#F5E4E1;font-size:20px">' + (catIcons[a.categorie] || '📄') + '</div>' +
       '<div class="card-body">' +
-        '<div class="card-name">' + escapeHTML(a.fournisseur || '—') + (a.fournisseur_banipay ? ' <span style="font-size:9px;background:#E7F2EC;color:#1B5E4B;padding:1px 5px;border-radius:4px;font-weight:600">BP</span>' : (a.origine === 'auto_acceptation' ? ' <span style="font-size:9px;background:#EEF3E4;color:#55702E;padding:1px 5px;border-radius:4px;font-weight:600">AUTO</span>' : '')) + '</div>' +
+        '<div class="card-name">' + escapeHTML(a.fournisseur || '—') + (a.fournisseur_banipay ? ' <span style="font-size:11px;background:#E7F2EC;color:#1B5E4B;padding:1px 5px;border-radius:4px;font-weight:600">BP</span>' : (a.origine === 'auto_acceptation' ? ' <span style="font-size:11px;background:#EEF3E4;color:#55702E;padding:1px 5px;border-radius:4px;font-weight:600">AUTO</span>' : '')) + '</div>' +
         '<div class="card-ref">' + escapeHTML(a.ref_fournisseur || '') + ' · ' + (a.date_achat || '') + '</div>' +
       '</div>' +
       '<div class="card-end">' +
         '<div class="card-amount" style="color:#B23A2E">' + fmt(a.ttc || 0) + '</div>' +
-        '<div style="font-size:10px;padding:2px 6px;border-radius:4px;background:' + (statutBg[a.statut] || '#EAE4DA') + ';color:' + (statutColor[a.statut] || '#5B6B64') + ';font-weight:600;margin-top:4px">' + (statutLabel[a.statut] || a.statut || '') + '</div>' +
+        '<div style="font-size:12px;padding:2px 6px;border-radius:4px;background:' + (statutBg[a.statut] || '#EAE4DA') + ';color:' + (statutColor[a.statut] || '#5B6B64') + ';font-weight:600;margin-top:4px">' + (statutLabel[a.statut] || a.statut || '') + '</div>' +
         (function() {
           // AJOUT (demande utilisateur) : même bouton de rapprochement
           // que côté comptable, pour que l'entreprise puisse rapprocher
@@ -89,7 +89,7 @@ function renderAchats() {
           const libelle = estTotal ? 'Rapprochée' : (aDesLiens ? 'Partiel' : 'Rapprocher');
           const couleurFond = estTotal ? '#1B5E4B' : (aDesLiens ? '#E7F2EC' : '#E7F2EC');
           const couleurTexte = estTotal ? '#fff' : (aDesLiens ? '#96751B' : '#1B5E4B');
-          return '<button onclick="event.stopPropagation();ouvrirRapprochementDepuisFacture(' + a.id + ',\'achat\')" title="Rapprocher avec une transaction bancaire" style="font-size:9px;color:' + couleurTexte + ';background:' + couleurFond + ';border:none;border-radius:4px;padding:2px 6px;cursor:pointer;margin-top:3px;font-family:inherit;font-weight:600">🏦 ' + libelle + '</button>';
+          return '<button onclick="event.stopPropagation();ouvrirRapprochementDepuisFacture(' + a.id + ',\'achat\')" title="Rapprocher avec une transaction bancaire" style="font-size:11px;color:' + couleurTexte + ';background:' + couleurFond + ';border:none;border-radius:4px;padding:2px 6px;cursor:pointer;margin-top:3px;font-family:inherit;font-weight:600">🏦 ' + libelle + '</button>';
         })() +
       '</div>' +
     '</div>';
@@ -271,7 +271,7 @@ function renderLignesAchat() {
   if (!c) return;
   c.innerHTML = STATE.lignesAchat.map(function(l, i) {
     return '<div class="ligne-item">' +
-      '<div class="ligne-body"><div class="ligne-desc">' + escapeHTML(l.desc) + (l.produit_id ? ' <span style="color:#55702E;font-size:10px">📦</span>' : '') + '</div>' +
+      '<div class="ligne-body"><div class="ligne-desc">' + escapeHTML(l.desc) + (l.produit_id ? ' <span style="color:#55702E;font-size:12px">📦</span>' : '') + '</div>' +
       '<div class="ligne-meta">' + l.qte + ' ' + (l.unite||'u') + ' × ' + fmt(l.pu) + ' MAD</div></div>' +
       '<div class="ligne-amt">' + fmt(l.qte * l.pu) + ' MAD</div>' +
       '<button class="ligne-del" onclick="STATE.lignesAchat.splice(' + i + ',1);renderLignesAchat()">×</button>' +
@@ -341,7 +341,7 @@ function previewAchatPJ(event) {
   const reader = new FileReader();
   reader.onload = function(e) {
     const isImage = file.type.startsWith('image/');
-    const boutonRetirer = '<button type="button" onclick="retirerPhotoAchat()" style="margin-top:6px;width:100%;padding:8px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">✕ Retirer cette pièce jointe</button>';
+    const boutonRetirer = '<button type="button" onclick="retirerPhotoAchat()" style="margin-top:6px;width:100%;padding:8px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">✕ Retirer cette pièce jointe</button>';
     preview.innerHTML = (isImage
       ? '<img src="' + e.target.result + '" style="max-width:100%;border-radius:10px;border:1px solid #DDE3DA">'
       : (file.type === 'application/pdf' ? '<iframe class="ad-pdf" src="' + e.target.result + '" title="Facture" style="width:100%;height:70vh;border:1px solid #DDE3DA;border-radius:10px;background:#fff"></iframe>' : '') + '<div style="background:#F5F6F1;border-radius:10px;padding:10px;font-size:12px;color:#5B6B64;border:1px solid #DDE3DA;margin-top:6px">📎 ' + file.name + ' (' + (file.size/1024).toFixed(0) + ' KB)</div>')
@@ -475,20 +475,20 @@ function ouvrirDetailAchat(id) {
     '<div style="background:linear-gradient(135deg,#B23A2E,#8E2E24);padding:14px 20px;display:flex;align-items:center;gap:12px">' +
       '<button onclick="document.getElementById(\'achat-detail-overlay\').remove()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">←</button>' +
       '<div><div style="font-size:14px;font-weight:700;color:#fff">' + escapeHTML(a.fournisseur || '') + '</div>' +
-      '<div style="font-size:11px;color:rgba(255,255,255,0.6)">' + (a.ref_fournisseur || '') + '</div></div>' +
-      (a.fournisseur_banipay ? '<span style="margin-left:auto;background:rgba(255,255,255,0.2);color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;font-weight:600">Tafir</span>' : '') +
+      '<div style="font-size:12px;color:rgba(255,255,255,0.6)">' + (a.ref_fournisseur || '') + '</div></div>' +
+      (a.fournisseur_banipay ? '<span style="margin-left:auto;background:rgba(255,255,255,0.2);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;font-weight:600">Tafir</span>' : '') +
     '</div>' +
 
     '<div class="ad-cols"><div class="ad-gauche">' +
     '<div style="margin:16px;background:#fff;border-radius:16px;padding:16px;border:1px solid #DDE3DA">' +
       '<div style="display:flex;justify-content:space-between;margin-bottom:12px">' +
-        '<div><div style="font-size:11px;color:#66746D">Date</div><div style="font-size:13px;font-weight:600">' + (a.date_achat || '—') + '</div></div>' +
-        '<div style="text-align:right"><div style="font-size:11px;color:#66746D">Total TTC</div><div style="font-size:18px;font-weight:800;color:#B23A2E">' + fmt(a.ttc || 0) + ' MAD</div></div>' +
+        '<div><div style="font-size:12px;color:#66746D">Date</div><div style="font-size:13px;font-weight:600">' + (a.date_achat || '—') + '</div></div>' +
+        '<div style="text-align:right"><div style="font-size:12px;color:#66746D">Total TTC</div><div style="font-size:18px;font-weight:800;color:#B23A2E">' + fmt(a.ttc || 0) + ' MAD</div></div>' +
       '</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">' +
-        '<div style="background:#F5F6F1;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#66746D">HT</div><div style="font-size:12px;font-weight:700">' + fmt(a.ht || 0) + '</div></div>' +
-        '<div style="background:#EDE6F0;border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:#7C5CA6">TVA ' + (a.tva_taux || 20) + '%</div><div style="font-size:12px;font-weight:700;color:#7C5CA6">' + fmt(a.tva || 0) + '</div></div>' +
-        '<div style="background:' + (a.statut === 'payee' ? '#EEF3E4' : '#F7EFDC') + ';border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:' + (a.statut === 'payee' ? '#55702E' : '#B8860B') + '">' + (a.statut === 'payee' ? 'Payée' : 'En attente') + '</div></div>' +
+        '<div style="background:#F5F6F1;border-radius:8px;padding:8px;text-align:center"><div style="font-size:12px;color:#66746D">HT</div><div style="font-size:12px;font-weight:700">' + fmt(a.ht || 0) + '</div></div>' +
+        '<div style="background:#EDE6F0;border-radius:8px;padding:8px;text-align:center"><div style="font-size:12px;color:#7C5CA6">TVA ' + (a.tva_taux || 20) + '%</div><div style="font-size:12px;font-weight:700;color:#7C5CA6">' + fmt(a.tva || 0) + '</div></div>' +
+        '<div style="background:' + (a.statut === 'payee' ? '#EEF3E4' : '#F7EFDC') + ';border-radius:8px;padding:8px;text-align:center"><div style="font-size:12px;color:' + (a.statut === 'payee' ? '#55702E' : '#B8860B') + '">' + (a.statut === 'payee' ? 'Payée' : 'En attente') + '</div></div>' +
       '</div>' +
       '<div style="font-size:12px;color:#5B6B64">Catégorie: ' + (catLabels[a.categorie] || a.categorie || '—') + '</div>' +
       (a.note ? '<div style="margin-top:8px;font-size:12px;color:#5B6B64;background:#F5F6F1;padding:8px;border-radius:8px">📝 ' + escapeHTML(a.note) + '</div>' : '') +
@@ -501,8 +501,8 @@ function ouvrirDetailAchat(id) {
         '<div style="font-size:12px;font-weight:700;color:#14241F;margin-bottom:10px">Détail des articles/prestations</div>' +
         lignes.map(function(l) {
           return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F5F6F1">' +
-            '<div><div style="font-size:12px;font-weight:600">' + escapeHTML(l.desc||'') + (l.produit_id ? ' <span style="color:#55702E;font-size:10px">📦 stock</span>' : '') + '</div>' +
-            '<div style="font-size:11px;color:#66746D">' + l.qte + ' ' + (l.unite||'u') + ' × ' + fmt(l.pu) + ' MAD</div></div>' +
+            '<div><div style="font-size:12px;font-weight:600">' + escapeHTML(l.desc||'') + (l.produit_id ? ' <span style="color:#55702E;font-size:12px">📦 stock</span>' : '') + '</div>' +
+            '<div style="font-size:12px;color:#66746D">' + l.qte + ' ' + (l.unite||'u') + ' × ' + fmt(l.pu) + ' MAD</div></div>' +
             '<div style="font-size:12px;font-weight:700">' + fmt((Number(l.qte)||0)*(Number(l.pu)||0)) + ' MAD</div>' +
           '</div>';
         }).join('') +
@@ -511,10 +511,10 @@ function ouvrirDetailAchat(id) {
 
     (a.facture_source_id ?
       '<div style="margin:0 16px 16px">' +
-        '<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">🔗 Documents liés</div>' +
+        '<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">🔗 Documents liés</div>' +
         '<div onclick="voirFactureOrigineAchat(\'' + a.facture_source_id + '\')" style="cursor:pointer;background:#fff;border:1px solid #DDE3DA;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px">' +
           '<span style="font-size:18px">🧾</span>' +
-          '<div style="flex:1"><div style="font-size:11px;color:#66746D">Facture d\'origine</div><div style="font-size:13px;font-weight:600">Voir le document</div></div>' +
+          '<div style="flex:1"><div style="font-size:12px;color:#66746D">Facture d\'origine</div><div style="font-size:13px;font-weight:600">Voir le document</div></div>' +
           '<span style="color:#66746D">→</span>' +
         '</div>' +
       '</div>' : '') +
@@ -523,7 +523,7 @@ function ouvrirDetailAchat(id) {
       '<div style="margin:0 16px 16px;background:#E7F2EC;border-radius:16px;padding:16px;border:1px solid #CFE3E2;cursor:pointer" onclick="voirFicheFournisseur(\'' + (a.fournisseur_id || '') + '\')">' +
         '<div style="font-size:12px;font-weight:700;color:#1B5E4B;margin-bottom:8px">🔗 Fournisseur sur Tafir</div>' +
         '<div style="font-size:13px;font-weight:600">' + escapeHTML(a.fournisseur || '') + '</div>' +
-        '<div style="font-size:11px;color:#5B6B64;margin-top:4px">Appuyez pour voir la fiche</div>' +
+        '<div style="font-size:12px;color:#5B6B64;margin-top:4px">Appuyez pour voir la fiche</div>' +
       '</div>' : '') +
 
 
@@ -536,7 +536,7 @@ function ouvrirDetailAchat(id) {
           const parts = String(ref).split('|');
           return '<div style="background:#F5E4E1;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:12px">' +
             '<div style="display:flex;justify-content:space-between"><span style="color:#5B6B64">' + escapeHTML(parts[0]||'') + '</span><span style="font-weight:700;color:#8E2E24">' + fmt(Math.abs(parseFloat(parts[1])||0)) + ' MAD</span></div>' +
-            (parts[2] ? '<div style="font-size:11px;color:#66746D;margin-top:2px">' + escapeHTML(parts[2]) + '</div>' : '') +
+            (parts[2] ? '<div style="font-size:12px;color:#66746D;margin-top:2px">' + escapeHTML(parts[2]) + '</div>' : '') +
           '</div>';
         }).join('') +
       '</div>' : '') +
@@ -576,7 +576,7 @@ async function voirFicheFournisseur(fournisseurId) {
       '<div style="background:#14241F;padding:14px 20px;display:flex;align-items:center;gap:12px">' +
         '<button onclick="this.closest(\'div[style*=fixed]\').remove()" style="background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">←</button>' +
         '<div style="font-size:14px;font-weight:700;color:#fff">' + escapeHTML(p.raison || '') + '</div>' +
-        '<span style="margin-left:auto;background:#1B5E4B;color:#fff;font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600">Tafir</span>' +
+        '<span style="margin-left:auto;background:#1B5E4B;color:#fff;font-size:12px;padding:3px 8px;border-radius:6px;font-weight:600">Tafir</span>' +
       '</div>' +
 
       '<div style="padding:16px">' +

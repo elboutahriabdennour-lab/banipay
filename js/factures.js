@@ -134,8 +134,10 @@ function renderFactureList() {
   } else {
     data = data.slice().sort(function(a, b) { return new Date(b.date_emission||0) - new Date(a.date_emission||0); });
   }
+  const rienF = videListe('mes-factures', !STATE.factures.length, '📋', 'Aucune facture pour l\'instant', 'Un client, une ligne, un prix : c\'est prêt.', 'Créer une facture', 'nouvelle');
+  if (rienF) { list.innerHTML = rienF; return; }
   if (!data.length) {
-    list.innerHTML = `<div class="empty"><div class="empty-ico">📋</div><div class="empty-title">Aucune facture</div><div>${q ? 'Aucun résultat pour cette recherche' : 'Créez votre première facture'}</div></div>`;
+    list.innerHTML = `<div class="empty"><div class="empty-ico">📋</div><div class="empty-title">Aucune facture</div><div>${q ? 'Aucun résultat pour cette recherche' : 'Rien dans cette catégorie'}</div></div>`;
     return;
   }
   const icons = { attente:'🧱', retard:'⚠️', payee:'✅', envoyee:'📤' };
@@ -155,7 +157,7 @@ function renderFactureList() {
         ${(function() {
           const n = (STATE._compteursNotesFactures || {})[f.id];
           if (!n) return '';
-          return '<div style="margin-top:4px;font-size:10px;color:#1B5E4B;background:#E7F2EC;display:inline-block;padding:2px 7px;border-radius:8px">💬 ' + n.nb_notes + '</div>';
+          return '<div style="margin-top:4px;font-size:12px;color:#1B5E4B;background:#E7F2EC;display:inline-block;padding:2px 7px;border-radius:8px">💬 ' + n.nb_notes + '</div>';
         })()}
       </div>
       <div class="card-end">
@@ -172,9 +174,9 @@ function renderFactureList() {
           const libelle = estTotal ? 'Rapprochée' : (aDesLiens ? 'Partiel' : 'Rapprocher');
           const couleurFond = estTotal ? '#1B5E4B' : (aDesLiens ? '#E7F2EC' : '#E7F2EC');
           const couleurTexte = estTotal ? '#fff' : (aDesLiens ? '#96751B' : '#1B5E4B');
-          return `<button onclick="event.stopPropagation();ouvrirRapprochementDepuisFacture(${f.id},'facture')" title="Rapprocher avec une transaction bancaire" style="font-size:9px;color:${couleurTexte};background:${couleurFond};border:none;border-radius:4px;padding:2px 6px;cursor:pointer;margin-top:3px;font-family:inherit;font-weight:600">🏦 ${libelle}</button>`;
+          return `<button onclick="event.stopPropagation();ouvrirRapprochementDepuisFacture(${f.id},'facture')" title="Rapprocher avec une transaction bancaire" style="font-size:11px;color:${couleurTexte};background:${couleurFond};border:none;border-radius:4px;padding:2px 6px;cursor:pointer;margin-top:3px;font-family:inherit;font-weight:600">🏦 ${libelle}</button>`;
         })()}
-        ${!enSelection ? `<button onclick="event.stopPropagation();creerAvoirDepuisFacture(${f.id})" style="font-size:10px;background:#EDE6F0;color:#7C5CA6;border:none;border-radius:4px;padding:2px 6px;cursor:pointer;margin-top:3px;font-family:inherit">↩️ Avoir</button>` : ''}
+        ${!enSelection ? `<button onclick="event.stopPropagation();creerAvoirDepuisFacture(${f.id})" style="font-size:12px;background:#EDE6F0;color:#7C5CA6;border:none;border-radius:4px;padding:2px 6px;cursor:pointer;margin-top:3px;font-family:inherit">↩️ Avoir</button>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -322,7 +324,7 @@ function filtrerProduits() {
     <div class="produit-picker-item" onclick="ajouterDepuisCatalogue(${p.id})">
       <div>
         <div style="font-size:13px;font-weight:600;color:#14241F">${escapeHTML(p.nom)}</div>
-        <div style="font-size:11px;color:#66746D">${p.unite||'u'} · ${fmt(p.prix_ht)} MAD HT</div>
+        <div style="font-size:12px;color:#66746D">${p.unite||'u'} · ${fmt(p.prix_ht)} MAD HT</div>
       </div>
       <div style="color:#1B5E4B;font-size:22px;font-weight:300">＋</div>
     </div>`).join('') : '<div style="text-align:center;padding:20px;color:#66746D">Aucun article</div>';
@@ -454,8 +456,8 @@ function renderDetail() {
   }
   setEl('detail-client', f.client);
   setEl('detail-amount', fmt(f.ttc) + ' ' + dv + ' TTC');
-  const metaParts = [f.ref, f.date_emission||'', f.echeance ? 'Éch: '+f.echeance : '', f.paiement||''].filter(Boolean);
-  setEl('detail-ref', metaParts.join(' · '));
+  const metaParts = [f.ref, dateCourte(f.date_emission), f.echeance ? 'échéance ' + dateCourte(f.echeance) : '', f.paiement||''].filter(Boolean);
+  setEl('detail-ref', metaParts.join(', '));
 
   const prog = el('detail-paiement-prog');
   if (prog && recu > 0) {
@@ -485,7 +487,7 @@ function renderDetail() {
     <div class="d-ligne">
       <div>
         <div style="font-size:13px;font-weight:500">${escapeHTML(l.desc)}</div>
-        <div style="font-size:11px;color:#66746D">${l.qte} ${l.unite||'u'} × ${fmt(l.pu)} ${dv}</div>
+        <div style="font-size:12px;color:#66746D">${l.qte} ${l.unite||'u'} × ${fmt(l.pu)} ${dv}</div>
       </div>
       <div style="font-size:13px;font-weight:600">${fmt(l.qte*l.pu)} ${dv}</div>
     </div>`).join('');
@@ -531,11 +533,11 @@ function renderDetail() {
     if (blTrouve) liens.push({ icone: '📦', label: 'Bon de livraison', ref: blTrouve.ref, action: 'voirBonLivraison(' + blTrouve.id + ')' });
 
     docsLiesEl.innerHTML = !liens.length ? '' :
-      '<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">🔗 Documents liés</div>' +
+      '<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">🔗 Documents liés</div>' +
       liens.map(function(l) {
         return '<div ' + (l.action ? 'onclick="' + l.action + '" style="cursor:pointer"' : '') + ' style="background:#fff;border:1px solid #DDE3DA;border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px' + (l.action ? ';cursor:pointer' : '') + '">' +
           '<span style="font-size:18px">' + l.icone + '</span>' +
-          '<div style="flex:1"><div style="font-size:11px;color:#66746D">' + l.label + '</div><div style="font-size:13px;font-weight:600">' + escapeHTML(l.ref||'') + '</div></div>' +
+          '<div style="flex:1"><div style="font-size:12px;color:#66746D">' + l.label + '</div><div style="font-size:13px;font-weight:600">' + escapeHTML(l.ref||'') + '</div></div>' +
           (l.action ? '<span style="color:#66746D">→</span>' : '') +
         '</div>';
       }).join('');
@@ -556,10 +558,10 @@ function renderDetail() {
       const solde = Number(f.ttc || 0) - totalAvoirs;
       const ecart = totalAvoirs > Number(f.ttc || 0) + 0.01;
       lettrageEl.innerHTML =
-        '<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">↩️ Avoirs liés (lettrage)</div>' +
+        '<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">↩️ Avoirs liés (lettrage)</div>' +
         avoirsLies.map(function(a) {
           return '<div onclick="exportAvoirPDF(\'' + a.id + '\')" style="background:#fff;border:1px solid #DDE3DA;border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">' +
-            '<div><div style="font-size:11px;color:#66746D">' + escapeHTML(a.motif||'') + '</div><div style="font-size:13px;font-weight:600">' + escapeHTML(a.ref||'') + '</div></div>' +
+            '<div><div style="font-size:12px;color:#66746D">' + escapeHTML(a.motif||'') + '</div><div style="font-size:13px;font-weight:600">' + escapeHTML(a.ref||'') + '</div></div>' +
             '<div style="font-size:13px;font-weight:700;color:#8E2E24">-' + fmt(a.ttc) + ' MAD</div>' +
           '</div>';
         }).join('') +
@@ -587,12 +589,12 @@ function renderDetail() {
         rapprochementsEl.innerHTML = '';
       } else {
         rapprochementsEl.innerHTML =
-          '<div style="font-size:11px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">🏦 Rapprochements bancaires (' + transactionsLiees.length + ')</div>' +
+          '<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;margin-bottom:6px">🏦 Rapprochements bancaires (' + transactionsLiees.length + ')</div>' +
           transactionsLiees.map(function(ref) {
             const parts = String(ref).split('|');
             return '<div style="background:#EEF3E4;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:12px">' +
               '<div style="display:flex;justify-content:space-between"><span style="color:#5B6B64">' + escapeHTML(parts[0]||'') + '</span><span style="font-weight:700;color:#55702E">' + fmt(Math.abs(parseFloat(parts[1])||0)) + ' MAD</span></div>' +
-              (parts[2] ? '<div style="font-size:11px;color:#66746D;margin-top:2px">' + escapeHTML(parts[2]) + '</div>' : '') +
+              (parts[2] ? '<div style="font-size:12px;color:#66746D;margin-top:2px">' + escapeHTML(parts[2]) + '</div>' : '') +
             '</div>';
           }).join('');
       }
@@ -660,6 +662,7 @@ function renderDetail() {
   actions.push(`<button class="action-item" onclick="dupliquerFacture(${f.id})"><div class="action-ico" style="background:#EDE6F0">📋</div>Dupliquer</button>`);
   actions.push(`<button class="action-item danger" onclick="supprimerFacture(${f.id})"><div class="action-ico" style="background:#F5E4E1">🗑️</div>Supprimer</button>`);
   actEl.innerHTML = actions.join('');
+  rangerActions(actEl, /^Envoyer/);
   if (typeof pdfSigneMontrer === 'function') pdfSigneMontrer(actEl, 'facture', f);
   if (typeof _afficherApercuFacture === 'function') _afficherApercuFacture(f);
 }
@@ -756,7 +759,7 @@ function genRecuPaiement(id) {
     <div class="row"><span style="color:#5B6B64">Référence</span><span>${escapeHTML(f.ref)}</span></div>
     ${f.chantier ? `<div class="row"><span style="color:#5B6B64">Projet</span><span>${escapeHTML(f.chantier)}</span></div>` : ''}
     <div class="total"><span>Montant reçu</span><span>${fmt(f.ttc)} ${f.devise||'MAD'}</span></div>
-    <div style="font-size:11px;color:#66746D;text-align:center;margin-top:12px;padding-top:12px;border-top:1px solid #EAE4DA">
+    <div style="font-size:12px;color:#66746D;text-align:center;margin-top:12px;padding-top:12px;border-top:1px solid #EAE4DA">
       ${escapeHTML(p.raison||'')} · ${escapeHTML(p.tel||'')} · ${escapeHTML(p.email||'')}
     </div>
   </div>
@@ -1018,7 +1021,7 @@ async function renderHistoriquePaiements(factureId) {
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
           <div class="badge" style="background:#EEF3E4;color:#6E8F4E">${p.type || 'paiement'}</div>
-          <button onclick="supprimerPaiement(${p.id},'${factureId}')" style="font-size:11px;color:#B23A2E;background:none;border:none;cursor:pointer">🗑️</button>
+          <button onclick="supprimerPaiement(${p.id},'${factureId}')" style="font-size:12px;color:#B23A2E;background:none;border:none;cursor:pointer">🗑️</button>
         </div>
       </div>`).join('');
   } catch(e) { liste.innerHTML = '<div class="empty"><div>Erreur de chargement</div></div>'; }
@@ -1085,7 +1088,7 @@ function filterRelances(filter, btn) {
       </div>
       <div class="card-end">
         <div style="font-size:13px;font-weight:700;color:#B23A2E">${fmt(restant)} MAD</div>
-        <button onclick="relancerWhatsApp(${f.id})" style="font-size:11px;background:#EEF3E4;color:#55702E;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;margin-top:3px;font-family:inherit">📱 WhatsApp</button>
+        <button onclick="relancerWhatsApp(${f.id})" style="font-size:12px;background:#EEF3E4;color:#55702E;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;margin-top:3px;font-family:inherit">📱 WhatsApp</button>
       </div>
     </div>`;
   }).join('');

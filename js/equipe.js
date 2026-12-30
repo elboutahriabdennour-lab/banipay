@@ -79,8 +79,8 @@ function renderEquipe() {
     : membres.map(function(m) {
         return '<div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;border:1px solid #DDE3DA;display:flex;justify-content:space-between;align-items:center">' +
           '<div><div style="font-size:12px;font-weight:700">' + escapeHTML(m.email) + '</div>' +
-          '<div style="font-size:10px;color:#66746D">' + (labelsRole[m.role]||m.role) + ' · ' + (labelsStatut[m.statut]||m.statut) + '</div></div>' +
-          '<button onclick="revoquerMembreEquipe(' + m.id + ')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;font-family:inherit">Retirer</button>' +
+          '<div style="font-size:12px;color:#66746D">' + (labelsRole[m.role]||m.role) + ' · ' + (labelsStatut[m.statut]||m.statut) + '</div></div>' +
+          '<button onclick="revoquerMembreEquipe(' + m.id + ')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit">Retirer</button>' +
         '</div>';
       }).join('');
 }

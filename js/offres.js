@@ -129,7 +129,7 @@ function aAccesFeature(code) {
 function htmlBadgeVerrou(code) {
   if (STATE.mesFeatures === undefined) return '';
   if (aAccesFeature(code)) return '';
-  return '<span style="display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;background:#F5F6F1;color:#66746D;padding:2px 6px;border-radius:8px;margin-left:6px;vertical-align:middle">🔒 Pro</span>';
+  return '<span style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;background:#F5F6F1;color:#66746D;padding:2px 6px;border-radius:8px;margin-left:6px;vertical-align:middle">🔒 Pro</span>';
 }
 // Applique le cadenas visuel directement sur des éléments DOM déjà en
 // place dans la page statique (contrairement à htmlBadgeVerrou, qui sert
@@ -153,7 +153,7 @@ function appliquerVerrousVisuels() {
   if (zoneOcr) {
     zoneOcr.innerHTML = aAccesFeature('ocr_achats')
       ? ''
-      : '<span style="font-size:10px;color:#66746D">🔒 La lecture automatique du montant/fournisseur nécessite le forfait Pro</span>';
+      : '<span style="font-size:12px;color:#66746D">🔒 La lecture automatique du montant/fournisseur nécessite le forfait Pro</span>';
   }
 }
 // Version "verrou visible" — à utiliser UNIQUEMENT pour les
@@ -218,7 +218,7 @@ function renderMonForfait() {
     ];
     zone.innerHTML = F.map(function (f) {
       return '<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;border:2px solid ' + (f.actif ? '#1B5E4B' : '#DDE3DA') + ';position:relative' + (f.actif ? '' : ';opacity:.85') + '">' +
-        '<div style="position:absolute;top:-10px;right:14px;background:' + (f.actif ? '#1B5E4B' : '#5B6B64') + ';color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px">' + (f.actif ? '✓ ' : '🔒 ') + f.etat + '</div>' +
+        '<div style="position:absolute;top:-10px;right:14px;background:' + (f.actif ? '#1B5E4B' : '#5B6B64') + ';color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px">' + (f.actif ? '✓ ' : '🔒 ') + f.etat + '</div>' +
         '<div style="font-size:15px;font-weight:800;color:#14241F;margin-bottom:4px">' + f.nom + '</div>' +
         '<div style="font-size:12px;color:#5B6B64;margin-bottom:10px">' + (f.actif ? 'Gratuit pendant le lancement' : 'Tarif communiqué au lancement') + '</div>' +
         f.pts.map(function (t) { return '<div style="font-size:12px;color:#5B6B64;padding:3px 0">' + (f.actif ? '✅ ' : '🔒 ') + t + '</div>'; }).join('') +
@@ -232,7 +232,7 @@ function renderMonForfait() {
     // DEMANDE : plus aucun prix de forfait affiché nulle part dans l'app —
     // seuls le nom et les fonctionnalités incluses restent visibles.
     return '<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;border:2px solid ' + (estActuelle ? '#1B5E4B' : '#DDE3DA') + ';position:relative">' +
-      (estActuelle ? '<div style="position:absolute;top:-10px;right:14px;background:#1B5E4B;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px">VOTRE FORFAIT</div>' : '') +
+      (estActuelle ? '<div style="position:absolute;top:-10px;right:14px;background:#1B5E4B;color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:10px">VOTRE FORFAIT</div>' : '') +
       '<div style="font-size:15px;font-weight:800;color:#14241F;margin-bottom:10px">' + escapeHTML(o.nom) + '</div>' +
       (features.length
         ? features.map(function(f) { return '<div style="font-size:12px;color:#5B6B64;padding:3px 0">✅ ' + escapeHTML(f.nom) + '</div>'; }).join('')

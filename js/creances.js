@@ -63,22 +63,22 @@
     var total = r2(liste.reduce(function (s, o) { return s + o.du; }, 0));
     var retard = r2(liste.reduce(function (s, o) { return s + o.retard; }, 0));
     var h = '<div style="display:flex;gap:8px;margin-bottom:12px">'
-      + '<div style="flex:1;background:#fff;border:1px solid #DDE3DA;border-radius:12px;padding:12px"><div style="font-size:11px;color:#66746D">Total à encaisser</div><div style="font-size:18px;font-weight:800;color:#14241F">' + e(mad(total)) + '</div></div>'
-      + '<div style="flex:1;background:#fff;border:1px solid #DDE3DA;border-radius:12px;padding:12px"><div style="font-size:11px;color:#66746D">Dont en retard</div><div style="font-size:18px;font-weight:800;color:' + (retard > 0 ? '#B3402F' : '#14241F') + '">' + e(mad(retard)) + '</div></div></div>';
+      + '<div style="flex:1;background:#fff;border:1px solid #DDE3DA;border-radius:12px;padding:12px"><div style="font-size:12px;color:#66746D">Total à encaisser</div><div style="font-size:18px;font-weight:800;color:#14241F">' + e(mad(total)) + '</div></div>'
+      + '<div style="flex:1;background:#fff;border:1px solid #DDE3DA;border-radius:12px;padding:12px"><div style="font-size:12px;color:#66746D">Dont en retard</div><div style="font-size:18px;font-weight:800;color:' + (retard > 0 ? '#B3402F' : '#14241F') + '">' + e(mad(retard)) + '</div></div></div>';
     if (!liste.length) h += '<div style="text-align:center;color:#6B7A72;font-size:13px;padding:30px 10px">Aucun client ne vous doit d\'argent. 🎉</div>';
     liste.forEach(function (o, i) {
       var depasse = o.limite && o.du > o.limite;
       h += '<div style="background:#fff;border:1px solid #DDE3DA;border-radius:12px;margin-bottom:8px;overflow:hidden">'
         + '<div data-cr-ouvrir="' + i + '" style="display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer">'
         + '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + e(o.nom) + '</div>'
-        + '<div style="font-size:11px;color:#6B7A72">' + o.n + ' facture' + (o.n > 1 ? 's' : '') + (o.plusAncienne ? ' · depuis le ' + e(o.plusAncienne) : '') + '</div>'
-        + (o.retard > 0 ? '<div style="font-size:11px;color:#B3402F;font-weight:600">En retard : ' + e(mad(o.retard)) + '</div>' : '')
-        + (depasse ? '<div style="font-size:11px;color:#B8860B;font-weight:600">⚠️ Au-dessus de la limite de crédit (' + e(mad(o.limite)) + ')</div>' : '')
+        + '<div style="font-size:12px;color:#6B7A72">' + o.n + ' facture' + (o.n > 1 ? 's' : '') + (o.plusAncienne ? ' · depuis le ' + e(o.plusAncienne) : '') + '</div>'
+        + (o.retard > 0 ? '<div style="font-size:12px;color:#B3402F;font-weight:600">En retard : ' + e(mad(o.retard)) + '</div>' : '')
+        + (depasse ? '<div style="font-size:12px;color:#B8860B;font-weight:600">⚠️ Au-dessus de la limite de crédit (' + e(mad(o.limite)) + ')</div>' : '')
         + '</div><div style="font-size:15px;font-weight:800">' + e(mad(o.du)) + '</div></div>'
         + '<div id="cr-det-' + i + '" style="display:none;border-top:1px solid #EAE4DA;padding:8px 12px">'
         + o.factures.map(function (f) {
           return '<div data-cr-facture="' + e(f.id) + '" style="display:flex;gap:8px;padding:7px 0;font-size:12px;cursor:pointer"><div style="flex:1">' + e(f.ref || '') + (f._enRetard ? ' <span style="color:#B3402F">· en retard</span>' : '')
-            + '<div style="font-size:10px;color:#66746D">émise le ' + e(String(f.date_emission || '').slice(0, 10)) + (f.echeance ? ' · échéance ' + e(String(f.echeance).slice(0, 10)) : '') + '</div></div><div style="font-weight:700">' + e(mad(reste(f))) + '</div></div>';
+            + '<div style="font-size:12px;color:#66746D">émise le ' + e(String(f.date_emission || '').slice(0, 10)) + (f.echeance ? ' · échéance ' + e(String(f.echeance).slice(0, 10)) : '') + '</div></div><div style="font-weight:700">' + e(mad(reste(f))) + '</div></div>';
         }).join('')
         + '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" data-cr-relance="' + i + '" style="flex:1;padding:10px;border:none;border-radius:10px;background:#25D366;color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">📱 Relancer sur WhatsApp</button>'
         + (o.client ? '<button type="button" data-cr-fiche="' + e(o.client.id) + '" style="padding:10px 14px;border:none;border-radius:10px;background:#E7F2EC;color:#1B5E4B;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">Fiche</button>' : '')

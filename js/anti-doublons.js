@@ -49,7 +49,7 @@ function _adAlerteLecture() {
     if (!d) return;
     var z = document.getElementById('ocr-statut');
     var avert = document.createElement('div');
-    avert.style.cssText = 'margin-top:6px;padding:8px 12px;border-radius:8px;font-size:11px;font-weight:700;line-height:1.5;background:#F5E4E1;color:#B23A2E';
+    avert.style.cssText = 'margin-top:6px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;line-height:1.5;background:#F5E4E1;color:#B23A2E';
     avert.textContent = (d.niveau === 'certain' ? '⛔ Doublon : cette facture est déjà enregistrée (' : '⚠️ Doublon possible : une facture très semblable existe (') + _adDescription(d.achat) + ').';
     if (z && z.parentNode) z.parentNode.appendChild(avert);
   } catch (e) {}

@@ -222,7 +222,7 @@
         + '<div style="font-size:13px;font-weight:700;margin-bottom:2px">' + e(nom || '') + '</div>'
         + (prix ? '<div style="font-size:13px;margin-bottom:4px">' + e(prix) + '</div>' : '')
         + '<svg id="cb-svg" style="max-width:100%"></svg></div>'
-        + '<div style="font-size:11px;color:#66746D;margin:8px 0">Scannez ce code avec la caméra de Tafir pour tester, ou imprimez-le.</div>'
+        + '<div style="font-size:12px;color:#66746D;margin:8px 0">Scannez ce code avec la caméra de Tafir pour tester, ou imprimez-le.</div>'
         + '<div style="display:flex;gap:8px"><button type="button" id="cb-etq-imp" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid #1B5E4B;background:#fff;color:#1B5E4B;font-weight:700;cursor:pointer;font-family:inherit">🖨️ Imprimer</button>'
         + '<button type="button" id="cb-etq-fermer" style="flex:1;padding:12px;border-radius:10px;border:none;background:#1B5E4B;color:#fff;font-weight:700;cursor:pointer;font-family:inherit">Fermer</button></div></div>';
       document.body.appendChild(ov);

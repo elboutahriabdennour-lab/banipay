@@ -13,22 +13,22 @@ function ouvrirScannerQR() {
     <div style="font-size:12px;color:#5B6B64;margin-bottom:20px">Importez un client via son lien Tafir ou manuellement</div>
 
     <div style="background:#F5F6F1;border-radius:14px;padding:16px;margin-bottom:12px">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">🔗 Via lien Tafir</div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">🔗 Via lien Tafir</div>
       <input id="qr-link-input" style="width:100%;padding:12px;border:1.5px solid #DDE3DA;border-radius:10px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box" placeholder="Collez le lien profil Tafir...">
       <button onclick="importerClientDepuisLien()" style="width:100%;margin-top:10px;padding:12px;background:#1B5E4B;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">🔗 Importer</button>
     </div>
 
     <div style="background:#F5F6F1;border-radius:14px;padding:16px;margin-bottom:12px">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">📥 Import en masse (CSV)</div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">📥 Import en masse (CSV)</div>
       <label style="display:block;text-align:center;padding:14px;border:2px dashed #E8D9AE;border-radius:10px;cursor:pointer;color:#1B5E4B;font-size:13px;font-weight:600;background:#E7F2EC">
         📄 Choisir un fichier CSV
         <input type="file" accept=".csv" style="display:none" onchange="importerClientsCSV(event)">
       </label>
-      <button onclick="telechargerTemplateClientsCSV()" style="width:100%;margin-top:8px;padding:8px;background:none;color:#5B6B64;border:none;font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline">Télécharger un modèle vide</button>
+      <button onclick="telechargerTemplateClientsCSV()" style="width:100%;margin-top:8px;padding:8px;background:none;color:#5B6B64;border:none;font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline">Télécharger un modèle vide</button>
     </div>
 
     <div style="background:#F5F6F1;border-radius:14px;padding:16px;margin-bottom:20px">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">✏️ Saisie manuelle</div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#66746D;margin-bottom:10px">✏️ Saisie manuelle</div>
       <button onclick="document.getElementById('scanner-overlay').remove();goScreen('nouveau-client',null)" style="width:100%;padding:12px;background:#EAE4DA;color:#14241F;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">➕ Nouveau client manuellement</button>
     </div>
 
@@ -149,6 +149,8 @@ function renderClients() {
   const el_count = el('clients-count');
   if (el_count) el_count.textContent = q ? (filtered.length + ' sur ' + STATE.clients.length) : STATE.clients.length;
 
+  const rienC = videListe('clients', !STATE.clients.length && !q, '👥', 'Aucun client pour l\'instant', 'Ils s\'ajoutent aussi tout seuls quand vous créez une facture.', 'Ajouter un client', 'nouveau-client');
+  if (rienC) { list.innerHTML = rienC; return; }
   if (!filtered.length) {
     list.innerHTML = q
       ? `<div class="empty"><div class="empty-ico">🔍</div><div class="empty-title">Aucun résultat pour "${escapeHTML(q)}"</div><div style="margin-top:8px"><span onclick="el('search-client-inp').value='';renderClients()" style="color:#1B5E4B;font-weight:600;cursor:pointer;font-size:13px">Effacer la recherche</span></div></div>`
@@ -175,7 +177,7 @@ function renderClients() {
       </div>
       <div class="card-end">
         <div style="font-size:12px;color:#6E8F4E;font-weight:600">${fmtInt(caTotal)} MAD</div>
-        <div style="font-size:10px;color:#66746D">${STATE.factures.filter(f=>f.client===c.nom).length} fact.</div>
+        <div style="font-size:12px;color:#66746D">${STATE.factures.filter(f=>f.client===c.nom).length} fact.</div>
       </div>
     </div>`;
   }).join('');
@@ -477,7 +479,7 @@ function filtrerPickerClients() {
       if (!container || !resultats.length) return;
       const zone = document.createElement('div');
       zone.id = 'clients-picker-annuaire';
-      zone.innerHTML = '<div style="font-size:10px;font-weight:700;color:#66746D;text-transform:uppercase;padding:8px 4px 4px">Sur Tafir</div>' +
+      zone.innerHTML = '<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;padding:8px 4px 4px">Sur Tafir</div>' +
         resultats.map(function(p) {
           return '<div class="card" style="cursor:pointer" onclick="choisirClientPicker(' + valeurPourOnclick(p.raison||'') + ')"><div class="card-ico" style="background:#E7F2EC">📲</div><div class="card-body"><div class="card-name">' + escapeHTML(p.raison||'') + '</div><div class="card-ref">' + escapeHTML(p.secteur||'') + (p.ville?' · '+escapeHTML(p.ville):'') + '</div></div></div>';
         }).join('');

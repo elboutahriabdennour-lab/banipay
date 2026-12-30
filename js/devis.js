@@ -21,6 +21,8 @@ function renderDevisList() {
   } else {
     data = data.slice().sort(function(a, b) { return new Date(b.date_emission||0) - new Date(a.date_emission||0); });
   }
+  const rienD = videListe('devis-list', !STATE.devis.length, '📝', 'Aucun devis pour l\'instant', 'Un devis accepté devient une facture en un clic.', 'Créer un devis', 'nouveau-devis');
+  if (rienD) { list.innerHTML = rienD; return; }
   if (!data.length) {
     list.innerHTML = `<div class="empty"><div class="empty-ico">📝</div><div class="empty-title">${q ? 'Aucun résultat pour cette recherche' : 'Aucun devis'}</div></div>`;
     return;
@@ -36,7 +38,7 @@ function renderDevisList() {
       <div class="card-body">
         <div class="card-name">${escapeHTML(d.client)}</div>
         <div class="card-ref">${escapeHTML(d.ref)} · ${d.date_emission||''} · ${d.validite||30}j</div>
-        ${d.statut==='accepte'?'<div style="display:inline-block;background:#EEF3E4;color:#6E8F4E;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:600;margin-top:2px">✅ Accepté</div>':d.statut==='refuse'?'<div style="display:inline-block;background:#F5E4E1;color:#8E2E24;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:600;margin-top:2px">❌ Refusé</div>':''}
+        ${d.statut==='accepte'?'<div style="display:inline-block;background:#EEF3E4;color:#6E8F4E;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:600;margin-top:2px">✅ Accepté</div>':d.statut==='refuse'?'<div style="display:inline-block;background:#F5E4E1;color:#8E2E24;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:600;margin-top:2px">❌ Refusé</div>':''}
       </div>
       <div class="card-end">
         <div class="card-amt">${fmt(d.ttc)} ${d.devise||'MAD'}</div>
@@ -207,7 +209,7 @@ function renderDetailDevis() {
   }
   setEl('dv-client', d.client);
   setEl('dv-amount', fmt(d.ttc)+' '+dv+' TTC');
-  setEl('dv-ref', `${d.ref} · ${d.date_emission||''} · Validité: ${d.validite||30}j`);
+  setEl('dv-ref', `${d.ref}, ${dateCourte(d.date_emission)}, valable ${d.validite||30} jours`);
   const lignesEl = el('dv-lignes');
   // FIX (même bug que factures.js/renderDetail) : garde contre des lignes
   // stockées comme texte JSON brut plutôt qu'un vrai tableau — sans ça,
@@ -215,7 +217,7 @@ function renderDetailDevis() {
   const lignesDevis = typeof d.lignes === 'string' ? JSON.parse(d.lignes || '[]') : (d.lignes || []);
   if (lignesEl) lignesEl.innerHTML = lignesDevis.map(l=>`
     <div class="d-ligne">
-      <div><div style="font-size:13px;font-weight:500">${l.desc}</div><div style="font-size:11px;color:#66746D">${l.qte} ${l.unite||'u'} × ${fmt(l.pu)} ${dv}</div></div>
+      <div><div style="font-size:13px;font-weight:500">${l.desc}</div><div style="font-size:12px;color:#66746D">${l.qte} ${l.unite||'u'} × ${fmt(l.pu)} ${dv}</div></div>
       <div style="font-size:13px;font-weight:600">${fmt(l.qte*l.pu)} ${dv}</div>
     </div>`).join('');
   const totEl = el('dv-totals');
@@ -240,10 +242,6 @@ function renderDetailDevis() {
 
   actions.push(`<button class="action-item" style="color:#1B5E4B;border-left-color:#1B5E4B" onclick="ouvrirModalEnvoi('devis',${d.id})"><div class="action-ico" style="background:#E7F2EC">📨</div>Envoyer</button>`);
 
-  if (d.statut === 'envoye') {
-    actions.push(`<button class="action-item success" onclick="changerStatutDevis(${d.id},'accepte')"><div class="action-ico" style="background:#EEF3E4">✅</div>Marquer accepté</button>`);
-    actions.push(`<button class="action-item danger" onclick="changerStatutDevis(${d.id},'refuse')"><div class="action-ico" style="background:#F5E4E1">❌</div>Marquer refusé</button>`);
-  }
   if (d.statut === 'accepte') {
     actions.push(`<button class="action-item" style="color:#1B5E4B;border-left-color:#1B5E4B" onclick="convertirEnFacture(${d.id})"><div class="action-ico" style="background:#E7F2EC">🧾</div>Convertir en facture</button>`);
   }
@@ -252,6 +250,7 @@ function renderDetailDevis() {
   actions.push(`<button class="action-item" onclick="dupliquerDevis(${d.id})"><div class="action-ico" style="background:#EDE6F0">📋</div>Dupliquer</button>`);
   actions.push(`<button class="action-item danger" onclick="supprimerDevis(${d.id})"><div class="action-ico" style="background:#F5E4E1">🗑️</div>Supprimer</button>`);
   actEl.innerHTML = actions.join('');
+  rangerActions(actEl, d.statut === 'accepte' ? /^Convertir en facture/ : /^Envoyer/);
   if (typeof pdfSigneMontrer === 'function') pdfSigneMontrer(actEl, 'devis', d);
 }
 
@@ -472,7 +471,7 @@ function rechercherFournisseurBC() {
       const list = el('fournisseur-bc-picker-list');
       if (!list) return;
       if (resultats.length) {
-        list.innerHTML += '<div style="font-size:10px;font-weight:700;color:#66746D;text-transform:uppercase;padding:8px 4px 4px">Sur Tafir</div>' +
+        list.innerHTML += '<div style="font-size:12px;font-weight:700;color:#66746D;text-transform:uppercase;padding:8px 4px 4px">Sur Tafir</div>' +
           resultats.map(function(p) {
             return '<div class="card" onclick="choisirFournisseurBC(' + valeurPourOnclick(p.raison||'') + ',' + valeurPourOnclick(p.id) + ')"><div class="card-ico" style="background:#E7F2EC">📲</div><div class="card-body"><div class="card-name">' + escapeHTML(p.raison||'') + '</div><div class="card-ref">' + escapeHTML(p.secteur||'') + (p.ville?' · '+escapeHTML(p.ville):'') + '</div></div></div>';
           }).join('');
@@ -726,7 +725,7 @@ function renderFacturesRecues() {
       '</div>' +
       '<div style="font-size:12px;color:#5B6B64;margin-bottom:8px">' + escapeHTML(f.date_emission || '') + '</div>' +
       (f.achat_genere_id
-        ? '<div style="font-size:11px;color:#6E8F4E;font-weight:600">✅ Déjà importée dans vos achats</div>'
+        ? '<div style="font-size:12px;color:#6E8F4E;font-weight:600">✅ Déjà importée dans vos achats</div>'
         : '<button onclick="convertirFactureEnAchat(\'' + f.id + '\')" style="width:100%;padding:9px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">📥 Importer dans mes achats</button>') +
     '</div>';
   }).join('');
@@ -813,12 +812,12 @@ function renderBCRecus() {
         const dejaConverti = bc.facture_generee_id ? true : false;
         return '<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;border:1px solid #DDE3DA">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
-            '<div><div style="font-size:13px;font-weight:700">' + (bc.ref||'') + '</div><div style="font-size:11px;color:#66746D">' + (bc.date_commande||'') + ' · ' + (statutLabel[bc.statut]||bc.statut) + '</div></div>' +
+            '<div><div style="font-size:13px;font-weight:700">' + (bc.ref||'') + '</div><div style="font-size:12px;color:#66746D">' + (bc.date_commande||'') + ' · ' + (statutLabel[bc.statut]||bc.statut) + '</div></div>' +
             '<div style="font-size:13px;font-weight:800">' + fmt(ht*1.2) + ' MAD</div>' +
           '</div>' +
-          (bc.note ? '<div style="font-size:11px;color:#5B6B64;margin-top:6px;background:#F5F6F1;padding:6px 8px;border-radius:6px">' + escapeHTML(bc.note) + '</div>' : '') +
+          (bc.note ? '<div style="font-size:12px;color:#5B6B64;margin-top:6px;background:#F5F6F1;padding:6px 8px;border-radius:6px">' + escapeHTML(bc.note) + '</div>' : '') +
           (dejaConverti
-            ? '<div style="margin-top:8px;font-size:11px;color:#6E8F4E;font-weight:600">✅ Déjà converti en facture</div>'
+            ? '<div style="margin-top:8px;font-size:12px;color:#6E8F4E;font-weight:600">✅ Déjà converti en facture</div>'
             : '<button onclick="convertirBCEnFacture(' + bc.id + ')" style="width:100%;margin-top:8px;padding:9px;background:#1B5E4B;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🧾 Convertir en facture</button>') +
         '</div>';
       }).join('');
@@ -904,12 +903,12 @@ function renderBonsCommandeListe() {
       (typeof checkboxSelection === 'function' ? checkboxSelection('bc', bc.id) : '') +
       '<div class="card-ico" style="background:#EDE6F0">📋</div>' +
       '<div class="card-body"><div class="card-name">' + escapeHTML(bc.fournisseur||'') + '</div><div class="card-ref">' + (bc.ref||'') + ' · ' + (bc.date_commande||'') + '</div>' +
-        '<span style="font-size:9px;font-weight:600;color:' + (statutColor[bc.statut]||'#66746D') + '">' + (statutLabel[bc.statut]||bc.statut) + '</span>' +
+        '<span style="font-size:11px;font-weight:600;color:' + (statutColor[bc.statut]||'#66746D') + '">' + (statutLabel[bc.statut]||bc.statut) + '</span>' +
       '</div>' +
       '<div class="card-end"><div class="card-amount">' + fmt(ht*1.2) + ' MAD</div>' +
         (!enSelection ? '<div style="display:flex;gap:4px;margin-top:6px">' +
-          (bc.statut === 'brouillon' ? '<button onclick="event.stopPropagation();ouvrirModalEnvoi(\'bon-commande\',' + bc.id + ')" style="padding:5px 8px;background:#7C5CA6;color:#fff;border:none;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">📤</button>' : '') +
-          '<button onclick="event.stopPropagation();supprimerBonCommande(' + bc.id + ')" style="padding:5px 8px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">🗑️</button>' +
+          (bc.statut === 'brouillon' ? '<button onclick="event.stopPropagation();ouvrirModalEnvoi(\'bon-commande\',' + bc.id + ')" style="padding:5px 8px;background:#7C5CA6;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📤</button>' : '') +
+          '<button onclick="event.stopPropagation();supprimerBonCommande(' + bc.id + ')" style="padding:5px 8px;background:#F5E4E1;color:#B23A2E;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">🗑️</button>' +
         '</div>' : '') +
       '</div>' +
     '</div>';
@@ -1238,12 +1237,12 @@ function renderAvoirList() {
         <div>
           <div style="font-size:13px;font-weight:700;color:#8E2E24">↩️ ${escapeHTML(a.ref||'')}</div>
           <div style="font-size:12px;color:#14241F;margin-top:2px">${escapeHTML(a.client||'')}</div>
-          <div style="font-size:11px;color:#5B6B64;margin-top:2px">${escapeHTML(a.motif||'')} · ${a.date_emission||''}</div>
-          ${a.facture_origine_ref?`<div style="font-size:10px;color:#66746D">Facture: ${a.facture_origine_ref}</div>`:''}
+          <div style="font-size:12px;color:#5B6B64;margin-top:2px">${escapeHTML(a.motif||'')} · ${a.date_emission||''}</div>
+          ${a.facture_origine_ref?`<div style="font-size:12px;color:#66746D">Facture: ${a.facture_origine_ref}</div>`:''}
         </div>
         <div style="text-align:right">
           <div style="font-size:14px;font-weight:700;color:#8E2E24">-${fmt(a.ttc||0)} MAD</div>
-          <button onclick="exportAvoirPDF('${a.id}')" style="background:#F5E4E1;color:#8E2E24;border:none;border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer;margin-top:4px">📄 PDF</button>
+          <button onclick="exportAvoirPDF('${a.id}')" style="background:#F5E4E1;color:#8E2E24;border:none;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;margin-top:4px">📄 PDF</button>
         </div>
       </div>
     </div>
@@ -1333,7 +1332,7 @@ async function traiterActionDocument(docId, type, action, signatureData, token) 
             <div style="font-size:13px;color:#5B6B64;margin-top:4px">Client : <strong>${escapeHTML(d.client)}</strong></div>
           </div>
           <p style="color:#5B6B64;font-size:13px">Aucune action supplémentaire n'est nécessaire.</p>
-          <div style="margin-top:24px;font-size:11px;color:#66746D">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>
+          <div style="margin-top:24px;font-size:12px;color:#66746D">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>
         </div>
       `;
       return;
@@ -1390,8 +1389,8 @@ async function traiterActionDocument(docId, type, action, signatureData, token) 
         </div>
         <p style="color:#5B6B64;font-size:13px">${messageFinal}</p>
         ${(action === 'accepter' && !isFacture && sb.user?.id) ? '<button id="btn-convertir-bc-manuel" style="width:100%;padding:12px;background:#7C5CA6;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px">📋 Convertir en bon de commande</button>' : ''}
-        <div style="margin-top:24px;font-size:11px;color:#66746D">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>
-        <div style="margin-top:16px;font-size:11px;color:#66746D">Redirection dans <span id="compte-redirect">4</span>s...</div>
+        <div style="margin-top:24px;font-size:12px;color:#66746D">Propulsé par <strong style="color:#1B5E4B">Tafir</strong></div>
+        <div style="margin-top:16px;font-size:12px;color:#66746D">Redirection dans <span id="compte-redirect">4</span>s...</div>
       </div>
     `;
     const btnBCManuel = document.getElementById('btn-convertir-bc-manuel');

@@ -28,27 +28,27 @@ function renderPositionFinanciere() {
 
   container.innerHTML =
     '<div style="background:linear-gradient(160deg,#0F1F1A,#134436);border-radius:16px;padding:20px;margin-bottom:16px">' +
-      '<div style="font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">Solde net estimé</div>' +
+      '<div style="font-size:12px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">Solde net estimé</div>' +
       '<div style="font-size:30px;font-weight:800;color:' + (soldeNet >= 0 ? '#9CBB7A' : '#D98177') + '">' + fmt(soldeNet) + ' MAD</div>' +
-      '<div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px">À recevoir + valeur du stock − à payer</div>' +
+      '<div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px">À recevoir + valeur du stock − à payer</div>' +
     '</div>' +
 
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">' +
       '<div style="background:#EEF3E4;border-radius:12px;padding:14px">' +
-        '<div style="font-size:11px;font-weight:600;color:#55702E">💰 À recevoir</div>' +
+        '<div style="font-size:12px;font-weight:600;color:#55702E">💰 À recevoir</div>' +
         '<div style="font-size:18px;font-weight:800;color:#55702E">' + fmt(aRecevoir) + ' MAD</div>' +
-        '<div style="font-size:10px;color:#55702E;margin-top:2px">' + nbFacturesImpayees + ' facture(s) impayée(s)</div>' +
+        '<div style="font-size:12px;color:#55702E;margin-top:2px">' + nbFacturesImpayees + ' facture(s) impayée(s)</div>' +
       '</div>' +
       '<div style="background:#F5E4E1;border-radius:12px;padding:14px">' +
-        '<div style="font-size:11px;font-weight:600;color:#B23A2E">🛒 À payer</div>' +
+        '<div style="font-size:12px;font-weight:600;color:#B23A2E">🛒 À payer</div>' +
         '<div style="font-size:18px;font-weight:800;color:#B23A2E">' + fmt(aPayer) + ' MAD</div>' +
-        '<div style="font-size:10px;color:#B23A2E;margin-top:2px">' + nbAchatsImpayes + ' achat(s) en attente</div>' +
+        '<div style="font-size:12px;color:#B23A2E;margin-top:2px">' + nbAchatsImpayes + ' achat(s) en attente</div>' +
       '</div>' +
     '</div>' +
 
     (suiviStock ?
       '<div style="background:#E7F2EC;border-radius:12px;padding:14px;margin-bottom:16px">' +
-        '<div style="font-size:11px;font-weight:600;color:#134436">📦 Valeur du stock</div>' +
+        '<div style="font-size:12px;font-weight:600;color:#134436">📦 Valeur du stock</div>' +
         '<div style="font-size:18px;font-weight:800;color:#134436">' + fmt(valeurStock) + ' MAD</div>' +
       '</div>' : '') +
 
@@ -58,11 +58,11 @@ function renderPositionFinanciere() {
       var j = caisseJours(m + '-01', m + '-31'); if (!j.length) return '';
       var tot = j.reduce(function (s, x) { return s + x.ttc; }, 0), esp = j.reduce(function (s, x) { return s + x.especes; }, 0);
       return '<div style="background:#F7EFDC;border-radius:12px;padding:14px;margin-bottom:16px">' +
-        '<div style="font-size:11px;font-weight:600;color:#8A6A12">🛒 Ventes de caisse ce mois (déjà encaissées)</div>' +
+        '<div style="font-size:12px;font-weight:600;color:#8A6A12">🛒 Ventes de caisse ce mois (déjà encaissées)</div>' +
         '<div style="font-size:18px;font-weight:800;color:#8A6A12">' + fmt(tot) + ' MAD</div>' +
-        '<div style="font-size:10px;color:#8A6A12;margin-top:2px">dont ' + fmt(esp) + ' MAD en espèces · non incluses dans le solde net ci-dessus</div></div>';
+        '<div style="font-size:12px;color:#8A6A12;margin-top:2px">dont ' + fmt(esp) + ' MAD en espèces · non incluses dans le solde net ci-dessus</div></div>';
     })() +
-    '<div style="font-size:11px;color:#66746D;text-align:center;padding:0 8px">Estimation indicative basée sur les factures/achats enregistrés dans Tafir — ne remplace pas un état de trésorerie comptable complet.</div>' +
+    '<div style="font-size:12px;color:#66746D;text-align:center;padding:0 8px">Estimation indicative basée sur les factures/achats enregistrés dans Tafir — ne remplace pas un état de trésorerie comptable complet.</div>' +
     '<div style="padding:16px 0"><button onclick="exporterEcrituresComptables(STATE.factures, STATE.achats, STATE.paiements, STATE.profil)" style="width:100%;padding:12px;background:#0F1F1A;color:#fff;border:none;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">📤 Export comptable (CSV, plan comptable marocain)</button></div>' +
     '<button onclick="goScreen(\'rapprochement\',null)" style="width:100%;padding:12px;background:#1B5E4B;color:#fff;border:none;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">🔗 Rapprocher mes paiements</button>';
 }
@@ -109,11 +109,11 @@ function renderRapprochement() {
         '<button onclick="toggleRapprochementFacture(' + f.id + ')" style="width:32px;height:32px;border-radius:8px;border:2px solid ' + (f.rapproche ? '#6E8F4E' : '#DDE3DA') + ';background:' + (f.rapproche ? '#EEF3E4' : '#fff') + ';font-size:16px;cursor:pointer;flex-shrink:0;font-family:inherit">' + (f.rapproche ? '✓' : '') + '</button>' +
         '<div style="flex:1;min-width:0">' +
           '<div style="font-size:13px;font-weight:700">' + escapeHTML(f.client||'') + '</div>' +
-          '<div style="font-size:11px;color:#66746D">' + (f.ref||'') + ' · ' + (f.date_emission||'') + '</div>' +
+          '<div style="font-size:12px;color:#66746D">' + (f.ref||'') + ' · ' + (f.date_emission||'') + '</div>' +
         '</div>' +
         '<div style="text-align:right;flex-shrink:0">' +
           '<div style="font-size:13px;font-weight:700">' + fmt(f.ttc||0) + ' MAD</div>' +
-          '<div style="font-size:10px;color:' + (recu >= Number(f.ttc||0) ? '#6E8F4E' : '#B8860B') + '">' + fmt(recu) + ' MAD reçu(s)</div>' +
+          '<div style="font-size:12px;color:' + (recu >= Number(f.ttc||0) ? '#6E8F4E' : '#B8860B') + '">' + fmt(recu) + ' MAD reçu(s)</div>' +
         '</div>' +
       '</div>';
     }).join('');
@@ -345,7 +345,7 @@ function renderRapportMargeChantiers() {
         '<div style="font-size:14px;font-weight:700">' + escapeHTML(c.nom) + '</div>' +
         '<div style="font-size:14px;font-weight:800;color:' + (positif ? '#6E8F4E' : '#B23A2E') + '">' + (positif ? '+' : '') + fmt(c.marge) + ' MAD</div>' +
       '</div>' +
-      '<div style="display:flex;justify-content:space-between;font-size:11px;color:#5B6B64">' +
+      '<div style="display:flex;justify-content:space-between;font-size:12px;color:#5B6B64">' +
         '<span>💰 Revenus : ' + fmt(c.revenus) + ' MAD (' + c.nbFactures + ' facture(s))</span>' +
         '<span>🛒 Dépenses : ' + fmt(c.depenses) + ' MAD (' + c.nbAchats + ' achat(s))</span>' +
       '</div>' +

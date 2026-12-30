@@ -18,7 +18,7 @@ function _resumeHub(items) {
     items.map(function(it) {
       return '<div style="background:#fff;border-radius:14px;padding:12px 10px;text-align:center;border:1px solid var(--border)">' +
         '<div style="font-size:17px;font-weight:800;color:' + it.couleur + '">' + it.valeur + '</div>' +
-        '<div style="font-size:9px;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:0.04em;margin-top:2px">' + it.label + '</div>' +
+        '<div style="font-size:11px;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:0.04em;margin-top:2px">' + it.label + '</div>' +
       '</div>';
     }).join('') +
   '</div>';
@@ -27,11 +27,11 @@ function _resumeHub(items) {
 function _tuileHub(icone, titre, sousTitre, montant, couleurAccent, couleurFondBadge, onclick, alerte) {
   return '<div onclick="' + onclick + '" style="background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px;border:1px solid var(--border);position:relative">' +
     '<div style="width:42px;height:42px;border-radius:12px;background:' + couleurFondBadge + ';display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0">' + icone +
-      (alerte ? '<span style="position:absolute;top:10px;left:40px;background:var(--brique);color:#fff;font-size:9px;font-weight:700;border-radius:8px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 3px">' + alerte + '</span>' : '') +
+      (alerte ? '<span style="position:absolute;top:10px;left:40px;background:var(--brique);color:#fff;font-size:11px;font-weight:700;border-radius:8px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 3px">' + alerte + '</span>' : '') +
     '</div>' +
     '<div style="flex:1;min-width:0">' +
       '<div style="font-size:13px;font-weight:700;color:var(--ink)">' + titre + '</div>' +
-      '<div style="font-size:11px;color:var(--ink-soft);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + sousTitre + '</div>' +
+      '<div style="font-size:12px;color:var(--ink-soft);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + sousTitre + '</div>' +
     '</div>' +
     (montant != null
       ? '<div style="font-size:13px;font-weight:800;color:' + couleurAccent + ';flex-shrink:0;text-align:right">' + montant + '</div>'

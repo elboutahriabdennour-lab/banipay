@@ -77,13 +77,13 @@ function renderDevisRecusAcceptes() {
         return '<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;border:1px solid #DDE3DA">' +
           '<div style="display:flex;justify-content:space-between;margin-bottom:6px">' +
             '<div><div style="font-size:13px;font-weight:700">' + escapeHTML(d.ref||'') + '</div>' +
-            '<div style="font-size:11px;color:#66746D">' + escapeHTML(x.emetteurRaison || d.client || '') + ' · ' + (d.date_emission||'') + '</div></div>' +
+            '<div style="font-size:12px;color:#66746D">' + escapeHTML(x.emetteurRaison || d.client || '') + ' · ' + (d.date_emission||'') + '</div></div>' +
             '<div style="font-size:13px;font-weight:800">' + fmt(d.ttc||0) + ' MAD</div>' +
           '</div>' +
           (x.dejaConverti
-            ? '<div style="font-size:11px;color:#6E8F4E;font-weight:600">✅ Déjà converti en bon de commande</div>'
+            ? '<div style="font-size:12px;color:#6E8F4E;font-weight:600">✅ Déjà converti en bon de commande</div>'
             : '<button onclick="convertirDevisRecuEnBC(' + d.id + ')" style="width:100%;padding:9px;background:#7C5CA6;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:6px">📋 Convertir en bon de commande</button>') +
-          '<button onclick="supprimerDevisRecu(\'' + x.notifId + '\')" style="width:100%;padding:7px;background:none;color:#B23A2E;border:1px solid #F5E4E1;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">✕ Retirer de la liste</button>' +
+          '<button onclick="supprimerDevisRecu(\'' + x.notifId + '\')" style="width:100%;padding:7px;background:none;color:#B23A2E;border:1px solid #F5E4E1;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">✕ Retirer de la liste</button>' +
         '</div>';
       }).join('');
 }

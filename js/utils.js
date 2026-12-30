@@ -233,7 +233,7 @@ function appliquerFiltresHistorique() {
       '<div style="flex:1">' +
         '<div style="font-size:13px;font-weight:600">' + (typeLabels[l.type_doc] || l.type_doc) + ' — ' + (actionLabels[l.action] || l.action) + '</div>' +
         (l.details ? '<div style="font-size:12px;color:#5B6B64;margin-top:2px">' + escapeHTML(l.details) + '</div>' : '') +
-        '<div style="font-size:11px;color:#66746D;margin-top:3px">' + formatDateTime(l.created_at) + (l.acteur_email ? ' · ' + escapeHTML(l.acteur_email) : '') + '</div>' +
+        '<div style="font-size:12px;color:#66746D;margin-top:3px">' + formatDateTime(l.created_at) + (l.acteur_email ? ' · ' + escapeHTML(l.acteur_email) : '') + '</div>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -491,4 +491,22 @@ function avertirAncienTaux(sel) {
   if (sel && (sel.value === '7' || sel.value === '14')) {
     showToast('Le taux ' + sel.value + ' % n\'existe plus depuis le 1er janvier 2026. Vérifiez avec votre comptable.', 'error');
   }
+}
+
+// Liste vide : une phrase, un bouton, et les outils de tri cachés tant qu'il n'y a rien à trier.
+function videListe(ecran, vide, ico, titre, texte, bouton, cible) {
+  var sc = document.getElementById('screen-' + ecran); if (sc) sc.classList.toggle('liste-vide', !!vide);
+  return !vide ? '' : '<div class="empty"><div class="empty-ico">' + ico + '</div><div class="empty-title">' + titre + '</div><div>' + texte + '</div><button type="button" class="s-btn blue empty-btn" onclick="goScreen(\'' + cible + '\',null)">' + bouton + '</button></div>';
+}
+
+function dateCourte(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (d || ''); }
+// Fiche facture ou devis : une action principale, les plus utiles en dessous, le reste replié.
+function rangerActions(z, principale) {
+  var bs = Array.from(z.querySelectorAll('button.action-item')), txt = function (b) { var c = b.cloneNode(true), i = c.querySelector('.action-ico'); if (i) i.remove(); return c.textContent.trim(); };
+  if (bs.length < 5) return;
+  var p = bs.find(function (b) { return principale.test(txt(b)); }), utiles = bs.filter(function (b) { return b !== p && /^(Voir PDF|Aperçu PDF|Marquer accepté$|Marquer payée|Enregistrer un paiement|Envoyer)/.test(txt(b)); }), reste = bs.filter(function (b) { return b !== p && utiles.indexOf(b) < 0; });
+  var d = document.createElement('details'), s = document.createElement('summary'); d.className = 'autres-actions'; s.textContent = 'Autres actions (' + reste.length + ')'; d.append(s);
+  reste.forEach(function (b) { b.style.flex = ''; b.style.marginBottom = ''; d.append(b); });
+  Array.from(z.children).forEach(function (e) { if (e.tagName === 'DIV' && !e.textContent.trim()) e.remove(); });
+  if (p) { p.classList.add('principale'); z.append(p); } utiles.forEach(function (b) { z.append(b); }); z.append(d);
 }

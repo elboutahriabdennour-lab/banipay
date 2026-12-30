@@ -62,8 +62,8 @@ function renderPhotosChantier() {
       '<img src="' + p.photo + '" style="width:100%;max-height:280px;object-fit:cover;display:block">' +
       '<div style="padding:12px 14px">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
-          '<span style="font-size:11px;font-weight:700;color:#5B6B64">' + formatDate(p.date_prise) + '</span>' +
-          '<button onclick="supprimerPhotoChantier(\'' + p.id + '\')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:6px;padding:4px 8px;font-size:10px;cursor:pointer">🗑️</button>' +
+          '<span style="font-size:12px;font-weight:700;color:#5B6B64">' + formatDate(p.date_prise) + '</span>' +
+          '<button onclick="supprimerPhotoChantier(\'' + p.id + '\')" style="background:#F5E4E1;color:#B23A2E;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer">🗑️</button>' +
         '</div>' +
         (p.note ? '<div style="font-size:12px;color:#14241F">' + escapeHTML(p.note) + '</div>' : '') +
       '</div>' +

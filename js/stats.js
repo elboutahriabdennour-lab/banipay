@@ -183,9 +183,9 @@ function renderFiltresActifsStats() {
   if (!chips.length) { zone.innerHTML = ''; return; }
   zone.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
     chips.map(function(c) {
-      return '<span style="background:#E7F2EC;color:#1B5E4B;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px">' + escapeHTML(c.label) + '<span onclick="' + c.fn + '()" style="cursor:pointer;font-weight:800">✕</span></span>';
+      return '<span style="background:#E7F2EC;color:#1B5E4B;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px">' + escapeHTML(c.label) + '<span onclick="' + c.fn + '()" style="cursor:pointer;font-weight:800">✕</span></span>';
     }).join('') +
-    '<span onclick="effacerFiltresStats()" style="font-size:11px;color:#66746D;text-decoration:underline;cursor:pointer">Tout effacer</span>' +
+    '<span onclick="effacerFiltresStats()" style="font-size:12px;color:#66746D;text-decoration:underline;cursor:pointer">Tout effacer</span>' +
   '</div>';
 }
 function changerPeriodeStats(periode, btn) {
@@ -276,7 +276,7 @@ async function renderAnalyseAvancee() {
 
   zone.innerHTML =
     '<div style="background:#fff;border-radius:14px;padding:16px;border:1px solid #DDE3DA;margin-bottom:14px;text-align:center">' +
-      '<div style="font-size:11px;color:#66746D">Total — ' + filtres.length + ' élément(s)</div>' +
+      '<div style="font-size:12px;color:#66746D">Total — ' + filtres.length + ' élément(s)</div>' +
       '<div style="font-size:24px;font-weight:800;color:#1B5E4B">' + fmt(total) + ' MAD</div>' +
     '</div>' +
     '<div style="background:#fff;border-radius:14px;padding:14px;border:1px solid #DDE3DA;margin-bottom:14px">' +
@@ -287,7 +287,7 @@ async function renderAnalyseAvancee() {
             const h = Math.max(4, Math.round(parMois[m] / maxMois * 100));
             return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">' +
               '<div style="width:100%;background:#1B5E4B;border-radius:4px 4px 0 0;height:' + h + 'px" title="' + fmt(parMois[m]) + ' MAD"></div>' +
-              '<div style="font-size:8px;color:#66746D">' + m.slice(5) + '</div>' +
+              '<div style="font-size:11px;color:#66746D">' + m.slice(5) + '</div>' +
             '</div>';
           }).join('') + '</div>'
         : '<div style="text-align:center;color:#66746D;font-size:12px;padding:20px">Aucune donnée sur cette période</div>') +
@@ -313,9 +313,9 @@ function _renderAnalyseStock(mouvements, zone) {
   const corrections = mouvements.filter(function(m) { return m.type === 'correction'; }).length;
   zone.innerHTML =
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">' +
-      '<div style="background:#EEF3E4;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#6E8F4E">' + entrees + '</div><div style="font-size:10px;color:#6E8F4E">Entrées</div></div>' +
-      '<div style="background:#F5E4E1;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#B23A2E">' + sorties + '</div><div style="font-size:10px;color:#B23A2E">Sorties</div></div>' +
-      '<div style="background:#F7EFDC;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#B8860B">' + corrections + '</div><div style="font-size:10px;color:#B8860B">Corrections</div></div>' +
+      '<div style="background:#EEF3E4;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#6E8F4E">' + entrees + '</div><div style="font-size:12px;color:#6E8F4E">Entrées</div></div>' +
+      '<div style="background:#F5E4E1;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#B23A2E">' + sorties + '</div><div style="font-size:12px;color:#B23A2E">Sorties</div></div>' +
+      '<div style="background:#F7EFDC;border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#B8860B">' + corrections + '</div><div style="font-size:12px;color:#B8860B">Corrections</div></div>' +
     '</div>' +
     '<div style="background:#fff;border-radius:14px;padding:14px;border:1px solid #DDE3DA">' +
       '<div style="font-size:13px;font-weight:700;margin-bottom:10px">Derniers mouvements</div>' +
@@ -367,30 +367,30 @@ function _renderOngletEnsemble() {
     <div style="background:linear-gradient(135deg,#0F1F1A,#1B5E4B);border-radius:18px;padding:18px;grid-column:span 2;box-shadow:0 4px 16px rgba(27,94,75,0.18)">
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px 12px">
         <div style="text-align:center">
-          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.55);margin-bottom:6px">CA Total</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.55);margin-bottom:6px">CA Total</div>
           <div style="font-size:19px;font-weight:800;color:#fff">${fmt(caTotal)}</div>
-          <div style="font-size:9px;color:rgba(255,255,255,0.45)">MAD</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.45)">MAD</div>
         </div>
         <div style="text-align:center;border-left:1px solid rgba(255,255,255,0.15);padding-left:8px">
-          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.55);margin-bottom:6px">Encaissé</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.55);margin-bottom:6px">Encaissé</div>
           <div style="font-size:19px;font-weight:800;color:#9CBB7A">${fmt(caEncaisse)}</div>
-          <div style="font-size:9px;color:#9CBB7A">${txRecouvrement}%</div>
+          <div style="font-size:11px;color:#9CBB7A">${txRecouvrement}%</div>
         </div>
         <div style="text-align:center;border-top:1px solid rgba(255,255,255,0.15);padding-top:12px">
-          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.55);margin-bottom:6px">En attente</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.55);margin-bottom:6px">En attente</div>
           <div style="font-size:19px;font-weight:800;color:#E4C77A">${fmt(caEnAttente)}</div>
-          <div style="font-size:9px;color:rgba(255,255,255,0.45)">MAD</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.45)">MAD</div>
         </div>
         <div style="text-align:center;border-left:1px solid rgba(255,255,255,0.15);border-top:1px solid rgba(255,255,255,0.15);padding-left:8px;padding-top:12px">
-          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.55);margin-bottom:6px">En retard</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.55);margin-bottom:6px">En retard</div>
           <div style="font-size:19px;font-weight:800;color:#E0A99C">${fmt(caEnRetard)}</div>
-          <div style="font-size:9px;color:rgba(255,255,255,0.45)">MAD</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.45)">MAD</div>
         </div>
       </div>
       <div style="margin-top:14px;height:6px;background:rgba(255,255,255,0.15);border-radius:3px;overflow:hidden">
         <div style="height:100%;background:linear-gradient(90deg,#9CBB7A ${txRecouvrement}%,#E4C77A ${txRecouvrement}%,#E4C77A ${txRecouvrement+Math.round(caEnAttente/Math.max(caTotal,1)*100)}%,#E0A99C 0%);border-radius:3px"></div>
       </div>
-      <div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:6px;text-align:right">Taux de recouvrement : ${txRecouvrement}%</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:6px;text-align:right">Taux de recouvrement : ${txRecouvrement}%</div>
     </div>
   `;
 
@@ -422,7 +422,7 @@ function _renderOngletEnsemble() {
       <div style="background:#fff;border-radius:14px;padding:14px;border:1px solid #DDE3DA">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
           <div style="font-size:13px;font-weight:700;color:#0F1F1A">📈 CA mensuel</div>
-          <div style="font-size:11px;color:#5B6B64">Ce mois : <strong style="color:#1B5E4B">${fmt(caMois)} MAD</strong></div>
+          <div style="font-size:12px;color:#5B6B64">Ce mois : <strong style="color:#1B5E4B">${fmt(caMois)} MAD</strong></div>
         </div>
         <svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">
           <defs>
@@ -437,7 +437,7 @@ function _renderOngletEnsemble() {
           ${pts.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6" fill="#1B5E4B" stroke="#fff" stroke-width="1.3"/>`).join('')}
           ${pts.filter((_,i)=>i%2===0||i===pts.length-1).map(p=>`<text x="${p.x.toFixed(1)}" y="${H}" text-anchor="middle" font-size="8" fill="#66746D">${p.m.label}</text>`).join('')}
         </svg>
-        <div style="display:flex;gap:16px;margin-top:6px;font-size:10px">
+        <div style="display:flex;gap:16px;margin-top:6px;font-size:12px">
           <span style="color:#1B5E4B">— CA facturé</span>
           <span style="color:#6E8F4E">- - Encaissé</span>
         </div>
@@ -456,15 +456,15 @@ function _renderOngletEnsemble() {
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
           <div style="text-align:center;background:#EEF3E4;border-radius:10px;padding:10px">
             <div style="font-size:20px;font-weight:800;color:#55702E">${payees}</div>
-            <div style="font-size:10px;color:#55702E;margin-top:2px">Payées</div>
+            <div style="font-size:12px;color:#55702E;margin-top:2px">Payées</div>
           </div>
           <div style="text-align:center;background:#E7F2EC;border-radius:10px;padding:10px">
             <div style="font-size:20px;font-weight:800;color:#134436">${attente}</div>
-            <div style="font-size:10px;color:#134436;margin-top:2px">En attente</div>
+            <div style="font-size:12px;color:#134436;margin-top:2px">En attente</div>
           </div>
           <div style="text-align:center;background:#F5E4E1;border-radius:10px;padding:10px">
             <div style="font-size:20px;font-weight:800;color:#8E2E24">${retard}</div>
-            <div style="font-size:10px;color:#8E2E24;margin-top:2px">En retard</div>
+            <div style="font-size:12px;color:#8E2E24;margin-top:2px">En retard</div>
           </div>
         </div>
         <div style="height:8px;background:#F5F6F1;border-radius:4px;overflow:hidden;display:flex">
@@ -506,7 +506,7 @@ function _renderOngletDetail() {
           <div style="margin-bottom:12px;cursor:pointer" onclick="filtrerParClientStats(${valeurPourOnclick(c.nom)})">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
               <div style="display:flex;align-items:center;gap:8px">
-                <div style="width:22px;height:22px;border-radius:50%;background:${couleursAccent[i]};color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">${i+1}</div>
+                <div style="width:22px;height:22px;border-radius:50%;background:${couleursAccent[i]};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${i+1}</div>
                 <span style="font-size:12px;font-weight:600;${STATE.statsFiltreClient===c.nom?'text-decoration:underline':''}">${escapeHTML(c.nom)}</span>
               </div>
               <span style="font-size:12px;font-weight:700;color:#0F1F1A">${fmt(c.ca)} MAD</span>
@@ -514,7 +514,7 @@ function _renderOngletDetail() {
             <div style="height:5px;background:#F5F6F1;border-radius:3px">
               <div style="height:100%;background:${couleursAccent[i]};border-radius:3px;width:${Math.round(c.ca/maxClient*100)}%"></div>
             </div>
-            <div style="font-size:10px;color:#66746D;margin-top:2px">${c.count} facture(s) · toucher pour filtrer</div>
+            <div style="font-size:12px;color:#66746D;margin-top:2px">${c.count} facture(s) · toucher pour filtrer</div>
           </div>
         `).join('') : '<div style="text-align:center;padding:14px;color:#66746D;font-size:12px">Aucune donnée</div>'}
       </div>`;
@@ -544,7 +544,7 @@ function _renderOngletDetail() {
             '<span style="font-size:12px;font-weight:700;color:#0F1F1A">' + fmt(p.montant) + ' MAD</span>' +
           '</div>' +
           '<div style="height:5px;background:#F5F6F1;border-radius:3px"><div style="height:100%;background:' + couleursAccent[i] + ';border-radius:3px;width:' + Math.round(p.montant/maxProduit*100) + '%"></div></div>' +
-          '<div style="font-size:10px;color:#66746D;margin-top:2px">' + p.qte + ' unité(s) vendue(s)</div>' +
+          '<div style="font-size:12px;color:#66746D;margin-top:2px">' + p.qte + ' unité(s) vendue(s)</div>' +
         '</div>';
       }).join('') + '</div>' : '';
   }
@@ -574,7 +574,7 @@ function _renderOngletDetail() {
             '<span style="font-size:12px;font-weight:700;color:#B23A2E">' + fmt(fo.montant) + ' MAD</span>' +
           '</div>' +
           '<div style="height:5px;background:#F5F6F1;border-radius:3px"><div style="height:100%;background:#B23A2E;border-radius:3px;width:' + Math.round(fo.montant/maxFournisseur*100) + '%"></div></div>' +
-          '<div style="font-size:10px;color:#66746D;margin-top:2px">' + fo.count + ' achat(s) · toucher pour filtrer</div>' +
+          '<div style="font-size:12px;color:#66746D;margin-top:2px">' + fo.count + ' achat(s) · toucher pour filtrer</div>' +
         '</div>';
       }).join('') + '</div>' : '';
   }
@@ -650,12 +650,12 @@ function _renderOngletPrevision() {
   zone.innerHTML =
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">' +
       '<div style="background:linear-gradient(135deg,#55702E,#6E8F4E);border-radius:14px;padding:14px">' +
-        '<div style="font-size:11px;color:rgba(255,255,255,0.75);font-weight:600">💰 Marge estimée</div>' +
+        '<div style="font-size:12px;color:rgba(255,255,255,0.75);font-weight:600">💰 Marge estimée</div>' +
         '<div style="font-size:19px;font-weight:800;color:#fff">' + fmt(margeTotale) + ' MAD</div>' +
-        '<div style="font-size:9px;color:rgba(255,255,255,0.65)">Sur ' + ventesAvecMarge + ' ligne(s) liée(s) au catalogue</div>' +
+        '<div style="font-size:11px;color:rgba(255,255,255,0.65)">Sur ' + ventesAvecMarge + ' ligne(s) liée(s) au catalogue</div>' +
       '</div>' +
       '<div style="background:linear-gradient(135deg,#134436,#1B5E4B);border-radius:14px;padding:14px">' +
-        '<div style="font-size:11px;color:rgba(255,255,255,0.75);font-weight:600">🧾 CA total (payé)</div>' +
+        '<div style="font-size:12px;color:rgba(255,255,255,0.75);font-weight:600">🧾 CA total (payé)</div>' +
         '<div style="font-size:19px;font-weight:800;color:#fff">' + fmt(factures.reduce(function(s,f){return s+(f.ttc||0);},0)) + ' MAD</div>' +
       '</div>' +
     '</div>' +
@@ -666,11 +666,11 @@ function _renderOngletPrevision() {
         return '<div style="padding:12px 14px;' + (i<previsions.length-1?'border-bottom:1px solid #F5F6F1':'') + '">' +
           '<div style="display:flex;justify-content:space-between"><span style="font-size:12px;font-weight:600">' + nomMois + '</span>' +
           '<span style="font-size:13px;font-weight:800;color:' + (pr.net>=0?'#55702E':'#B23A2E') + '">' + fmt(pr.net) + ' MAD</span></div>' +
-          '<div style="font-size:10px;color:#66746D">À recevoir : ' + fmt(pr.aRecevoir) + ' · À payer : ' + fmt(pr.aPayer) + '</div>' +
+          '<div style="font-size:12px;color:#66746D">À recevoir : ' + fmt(pr.aRecevoir) + ' · À payer : ' + fmt(pr.aPayer) + '</div>' +
         '</div>';
       }).join('') +
     '</div>' +
-    '<div style="font-size:10px;color:#66746D;text-align:center;padding:6px">Estimation basée sur les échéances déjà enregistrées — ne remplace pas une vraie prévision de trésorerie professionnelle.</div>';
+    '<div style="font-size:12px;color:#66746D;text-align:center;padding:6px">Estimation basée sur les échéances déjà enregistrées — ne remplace pas une vraie prévision de trésorerie professionnelle.</div>';
 }
 
 // ============================================================
@@ -779,9 +779,9 @@ function filtrerAnnuaire() {
       <div style="display:flex;align-items:center;gap:12px">
         <div style="width:44px;height:44px;border-radius:12px;background:#E7F2EC;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${secteurEmoji[e.secteur]||'🏢'}</div>
         <div style="flex:1">
-          <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px">${escapeHTML(e.raison||'')}${estProfilComplet(e) ? '<span title="Profil complet" style="font-size:11px;background:#EEF3E4;color:#55702E;padding:1px 6px;border-radius:8px;font-weight:700">✓ Profil complet</span>' : ''}</div>
-          <div style="font-size:11px;color:#5B6B64;margin-top:2px">${e._type === 'comptable' ? '🧮 Cabinet comptable' + (e._nomPerso ? ' · ' + escapeHTML(e._nomPerso) : '') : escapeHTML(e.secteur||'') + (e.ville?' · 📍'+escapeHTML(e.ville):'')}</div>
-          ${e.tel?`<div style="font-size:11px;color:#66746D">📞 ${escapeHTML(e.tel)}</div>`:''}
+          <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px">${escapeHTML(e.raison||'')}${estProfilComplet(e) ? '<span title="Profil complet" style="font-size:12px;background:#EEF3E4;color:#55702E;padding:1px 6px;border-radius:8px;font-weight:700">✓ Profil complet</span>' : ''}</div>
+          <div style="font-size:12px;color:#5B6B64;margin-top:2px">${e._type === 'comptable' ? '🧮 Cabinet comptable' + (e._nomPerso ? ' · ' + escapeHTML(e._nomPerso) : '') : escapeHTML(e.secteur||'') + (e.ville?' · 📍'+escapeHTML(e.ville):'')}</div>
+          ${e.tel?`<div style="font-size:12px;color:#66746D">📞 ${escapeHTML(e.tel)}</div>`:''}
         </div>
         <div style="font-size:18px;color:#66746D">›</div>
       </div>
