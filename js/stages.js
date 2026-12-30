@@ -525,7 +525,7 @@
         var pq = pan(), pc = complet(a); pq.append(el('h2', offre ? 'Compléter mon offre' : 'Compléter mon profil'), el('p', 'Complète à ' + pc + ' %. Plus elle est précise, plus les rapprochements sont justes. Le lien de l\'annonce ne change pas.', 'st-aide'));
         if (T.connecte()) questionner(pq, Object.assign({}, a), jeton, function (x, rep) { if (rep) charger(); }); else pq.append(T.porte('Connectez-vous pour compléter', 'Avec le compte qui a publié l\'annonce.', '/carriere/gerer.html#' + jeton)); L.splice(Math.max(0, L.length - 1), 0, ['completer', 'Compléter', pc < 100 ? pc + ' %' : 0, pq]);
       }
-      if (!offre && enligne) { var pj = pan(); pj.append(el('h2', 'Mon CV pour les recruteurs')); if (T.connecte()) cvProfil(pj, jeton); else pj.append(T.porte('Connectez-vous pour joindre votre CV', 'Avec le compte qui a publié le profil.', '/carriere/gerer.html#' + jeton)); L.splice(1, 0, ['cv', 'Mon CV', 0, pj]); }
+      if (!offre && enligne) { var pj = pan(); pj.append(el('h2', 'Mon CV pour les recruteurs')); if (T.connecte()) cvProfil(pj, jeton); else pj.append(T.porte('Connectez-vous pour joindre votre CV', 'Avec le compte qui a publié le profil.', '/carriere/gerer.html?cv=1#' + jeton)); L.splice(1, 0, ['cv', 'Mon CV', 0, pj]); }
       // Peu de correspondances : on montre aussi le même métier, avec ce qui diffère.
       if (enligne && r.matchs.length < 3) donnees().then(function (x) {
         var l = (x.annonces || []).filter(function (m) { return m.sens !== a.sens && m.metier === a.metier && !r.matchs.some(function (y) { return y.slug === m.slug; }); }).slice(0, 5); if (!l.length) return;
@@ -539,7 +539,7 @@
       faire('supprimer', 'Supprimer', 'r', 'Supprimer cette annonce et les informations liées ? C\'est définitif.');
       gb.append(bs, z); c.append(T.onglets(L));
       if (r.neuf) etape('stage-confirme');
-      try { var vers = sessionStorage.getItem('tafir_completer'); if (vers) { sessionStorage.removeItem('tafir_completer'); var bo = $('ong-' + (vers === 'cv' ? 'cv' : 'completer')); if (bo) bo.click(); } } catch (e) {}
+      try { var vers = sessionStorage.getItem('tafir_completer') || (new URLSearchParams(location.search).get('cv') && !r.neuf ? 'cv' : ''); if (vers) { sessionStorage.removeItem('tafir_completer'); var bo = $('ong-' + (vers === 'cv' ? 'cv' : 'completer')); if (bo) bo.click(); } } catch (e) {}
     };
     charger();
   }

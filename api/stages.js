@@ -222,7 +222,7 @@ const ACTIONS = {
     const r = await rpc('stage_ouvrir', { p_secret: secret(), p_jeton: String(b.jeton || '') });
     if (!r) return [404, 'Ce lien n\'est plus valable.'];
     if (r.neuf) { const l = nouveaux(r.annonce, await rpc('stage_mots_publics').catch(function () { return []; })); if (l.length) await rpc('stage_mots_noter', { p_secret: secret(), p: l }).catch(function () {}); }
-    if (r.neuf && r.annonce.statut === 'publiee' && b.email) { const of = r.annonce.sens === 'offre'; await envoyer(b.email, of ? 'Votre offre est en ligne' : 'Votre profil est en ligne', ['Bonjour,', '« ' + r.annonce.titre + ' » est en ligne pour 45 jours.', of ? 'À chaque candidature, vous recevez un e-mail avec le message et le CV. Vous retrouvez tout au même endroit, classé selon la correspondance avec votre offre.' : 'Vous recevez un e-mail quand un recruteur vous écrit, ou quand une offre correspond.', r.matchs.length ? r.matchs.length + (of ? ' profil' : ' offre') + (r.matchs.length > 1 ? 's correspondent' : ' correspond') + ' déjà.' : '', 'Il manque des précisions ? Répondez à quelques questions dans l\'onglet « Compléter » : les rapprochements seront plus justes.'], [of ? 'Ouvrir mon offre' : 'Ouvrir mon profil', lienGerer(b.jeton)]).catch(function () {}); }
+    if (r.neuf && r.annonce.statut === 'publiee' && b.email) { const of = r.annonce.sens === 'offre'; await envoyer(b.email, of ? 'Votre offre est en ligne' : 'Votre profil est en ligne', ['Bonjour,', '« ' + r.annonce.titre + ' » est en ligne pour 45 jours.', of ? 'À chaque candidature, vous recevez un e-mail avec le message et le CV. Vous retrouvez tout au même endroit, classé selon la correspondance avec votre offre.' : 'Vous recevez un e-mail quand un recruteur vous écrit, ou quand une offre correspond. Pensez à joindre votre CV : ouvrez votre profil, puis « Mon CV ».', r.matchs.length ? r.matchs.length + (of ? ' profil' : ' offre') + (r.matchs.length > 1 ? 's correspondent' : ' correspond') + ' déjà.' : '', 'Il manque des précisions ? Répondez à quelques questions dans l\'onglet « Compléter » : les rapprochements seront plus justes.'], [of ? 'Ouvrir mon offre' : 'Ouvrir mon profil', lienGerer(b.jeton)]).catch(function () {}); }
     // Une offre est en ligne tout de suite : les contrôles sont faits à la publication, sans relecture.
     if (r.neuf && r.annonce.sens === 'offre' && r.annonce.statut === 'publiee') { await alerter(r.annonce.id); await prevenirAbonnes(r.annonce.id, r.annonce); }
     if (r.neuf) await rpc('stage_base_annonce', { p_secret: secret(), p_jeton: String(b.jeton) }).catch(function () {});
@@ -298,6 +298,19 @@ const ACTIONS = {
     if (!r) return [404, 'Candidature introuvable.'];
     if (r.envoyer) await envoyer(r.email, (r.statut === 'retenu' ? 'Bonne nouvelle pour votre candidature : ' : 'Votre candidature : ') + r.titre, ['Bonjour ' + r.nom + ',', r.statut === 'retenu' ? 'Votre candidature « ' + r.titre + ' » a retenu l\'attention de ' + O.nom(r.chez, 'offre') + '. Le recruteur vous écrira pour la suite.' : O.nom(r.chez, 'offre') + ' a étudié votre candidature « ' + r.titre + ' » et ne la retient pas pour ce poste. Merci de l\'intérêt que vous lui avez porté.', r.statut === 'retenu' ? 'Ne versez jamais d\'argent pour un stage ou un emploi.' : 'D\'autres offres paraissent sur Tafir. Votre recherche peut aussi être visible des recruteurs.'], r.statut === 'retenu' ? ['Préparer mon CV', SITE + '/carriere/cv.html'] : ['Voir les offres', SITE + '/carriere/candidats'], t.email);
     return [200, { statut: r.statut, prevenu: r.envoyer }];
+  },
+  // Administration : demande leur CV, une seule fois, aux candidats dont le profil en ligne n'en a pas.
+  async demander_cv(b, ip, jeton) {
+    if (!jeton) return [401, 'Connexion requise.'];
+    const l = (await rpc('stage_admin_sans_cv', {}, jeton)).slice(0, 15); // 15 par clic : l'envoi doit finir en 30 secondes
+    let n = 0, rates = 0;
+    for (const p of l) {
+      if (!(await rpc('stage_admin_cv_demande', { p_id: p.id, p_oui: true }, jeton))) continue;
+      const ok = await envoyer(p.email, 'Ajoutez votre CV à votre profil', ['Bonjour ' + p.nom + ',', 'Votre profil « ' + p.titre + ' » est en ligne sur Tafir, mais il n\'a pas encore de CV. Un recruteur vous connaît mieux quand il peut l\'ouvrir.', 'Vous avez déjà un CV en PDF ? Touchez le bouton, connectez-vous avec le même compte, puis joignez-le.', 'Vous n\'en avez pas ? Créez-le gratuitement, en PDF ou en Word : ' + SITE + '/carriere/cv.html\nIl vous sera ensuite proposé au moment de le joindre.', 'C\'est facultatif, et vous pouvez le retirer quand vous voulez. Les personnes connectées à Tafir pourront l\'ouvrir.', 'Vous recevez cette demande une seule fois, car votre profil est en ligne.'], ['Joindre mon CV', SITE + '/carriere/gerer.html?cv=1#' + p.jeton]).catch(function () { return false; });
+      if (ok) n++; else { rates++; await rpc('stage_admin_cv_demande', { p_id: p.id, p_oui: false }, jeton).catch(function () {}); }
+      await new Promise(function (r) { setTimeout(r, 550); }); // deux e-mails par seconde au plus chez Resend
+    }
+    return [200, { envoyes: n, rates: rates }];
   },
   async activer(b, ip, jeton) {
     if (!jeton) return [401, 'Connexion requise.'];

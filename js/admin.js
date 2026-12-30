@@ -33,7 +33,7 @@
 
   // ── Onglets : chaque bloc est rangé d’après son titre ──
   var ONGLETS = { jour: 'À traiter', gens: 'Personnes', carriere: 'Carrière', envois: 'Messages', chiffres: 'Chiffres', acces: 'Accès' }, _onglet = 'jour', _afaire = {},
-    RANGE = { 'À traiter': 'jour', 'Ce qui s’est passé': 'jour', 'Qui utilise quoi': 'gens', 'À faire': 'gens', 'Voir les personnes': 'gens', 'Stages et emplois': 'carriere', 'Entreprises à vérifier': 'carriere', 'Mots à vérifier': 'carriere', 'LinkedIn': 'envois', 'E-mails de la plateforme': 'envois', 'Base de contacts': 'envois', 'Prospection par email': 'envois', 'Administrateurs': 'acces' };
+    RANGE = { 'À traiter': 'jour', 'Ce qui s’est passé': 'jour', 'Qui utilise quoi': 'gens', 'À faire': 'gens', 'Voir les personnes': 'gens', 'Stages et emplois': 'carriere', 'Entreprises à vérifier': 'carriere', 'Candidats sans CV': 'carriere', 'Mots à vérifier': 'carriere', 'LinkedIn': 'envois', 'E-mails de la plateforme': 'envois', 'Base de contacts': 'envois', 'Prospection par email': 'envois', 'Administrateurs': 'acces' };
   function ranger() {
     var box = document.getElementById('ad-contenu'); if (!box) return;
     box.querySelectorAll('.cx-bloc').forEach(function (b) { var t = b.querySelector('h3'); b.hidden = (RANGE[t && t.textContent] || 'chiffres') !== _onglet; });
@@ -44,7 +44,7 @@
   // Ce qui attend une décision, avec le bouton qui y mène.
   function aTraiter() {
     var z = document.getElementById('ad-afaire'); if (!z) return;
-    var l = [['activer', 'Plateforme Carrière à activer', 'carriere'], ['annonces', 'Offres en attente de publication', 'carriere'], ['entreprises', 'Entreprises à vérifier', 'carriere'], ['emails', 'Limite d’e-mails presque atteinte', 'envois'], ['aider', 'Personnes à aider à démarrer', 'gens'], ['confirmer', 'E-mails jamais confirmés', 'gens'], ['proposer_logiciel', 'Recruteurs à qui proposer le logiciel', 'gens'], ['relancer', 'Personnes à relancer', 'gens']].filter(function (x) { return _afaire[x[0]]; });
+    var l = [['activer', 'Plateforme Carrière à activer', 'carriere'], ['annonces', 'Offres en attente de publication', 'carriere'], ['entreprises', 'Entreprises à vérifier', 'carriere'], ['sanscv', 'Candidats à qui demander leur CV', 'carriere'], ['emails', 'Limite d’e-mails presque atteinte', 'envois'], ['aider', 'Personnes à aider à démarrer', 'gens'], ['confirmer', 'E-mails jamais confirmés', 'gens'], ['proposer_logiciel', 'Recruteurs à qui proposer le logiciel', 'gens'], ['relancer', 'Personnes à relancer', 'gens']].filter(function (x) { return _afaire[x[0]]; });
     z.innerHTML = '<div class="cx-bloc"><h3>À traiter</h3>' + (l.length ? l.map(function (x) { return '<button class="ad-tache" data-va="' + x[2] + '" data-quoi="' + x[0] + '"><span>' + x[1] + '</span><b>' + nb(_afaire[x[0]]) + '</b></button>'; }).join('') : '<div class="cx-note">Rien ne vous attend.</div>') + '</div>';
     z.querySelectorAll('[data-va]').forEach(function (b) { b.onclick = function () { if (b.dataset.va === 'gens') { _f = { parcours: '', profil: '', suite: b.dataset.quoi }; renderUsage(); } ouvrirOnglet(b.dataset.va); }; });
     ranger();
@@ -130,12 +130,15 @@
     var env = null;
     try { var re = await appel('stage_admin_envois'); if (re.ok) env = await re.json(); } catch (x) {}
     h += '</div><div class="cx-bloc"><h3>E-mails de la plateforme</h3>' + (env ? '<div class="ad-ligne"><span>Envoyés depuis 24 heures</span><b>' + nb(env.jour) + ' sur ' + nb(env.plafond) + '</b></div><div class="cx-note">' + (env.jour >= env.plafond * .8 ? 'Attention, la limite est presque atteinte. Au-delà, les nouvelles annonces sont refusées jusqu’au lendemain. ' : '') + 'L’offre gratuite de Resend s’arrête à 100 e-mails par jour, inscriptions à Tafir comprises. Augmentez cette limite seulement après être passé à l’offre payante.</div>' + champ(env.plafond, 'id="ad-plafond" type="number" min="20" max="5000"', 'Limite par jour') + '<button class="ad-maj" data-st="plafond" style="margin-top:8px">Enregistrer la limite</button>' : '<div class="cx-note">Lancez le SQL 076 dans Supabase, puis revenez ici.</div>');
+    var scv = null;
+    try { var rs = await appel('stage_admin_sans_cv'); if (rs.ok) scv = await rs.json(); } catch (x) {}
+    h += '</div><div class="cx-bloc"><h3>Candidats sans CV</h3>' + (!scv ? '<div class="cx-note">Lancez les SQL 089 et 090 dans Supabase, puis revenez ici.</div>' : scv.length ? '<div class="cx-note">Leur profil est en ligne sans CV. Chaque personne reçoit un seul e-mail, qui propose de joindre son CV ou d’en créer un.</div>' + scv.map(function (x) { return '<div class="ad-ligne"><span>' + e(x.nom) + ', ' + e(x.ville) + '<br><small>' + e(x.email) + '</small></span></div>'; }).join('') + '<button class="ad-maj" data-st="demander-cv" style="margin-top:8px">Demander leur CV (' + nb(scv.length) + ')</button>' : '<div class="cx-note">Personne à relancer : chacun a joint son CV ou a déjà reçu la demande.</div>');
     var base = null;
     try { var rb = await appel('stage_base_liste'); if (rb.ok) base = await rb.json(); } catch (x) {}
     var nbs = function (s) { return nb((base || []).filter(function (c) { return c.sens === s; }).length); };
     h += '</div><div class="cx-bloc"><h3>Base de contacts</h3>' + (base ? '<div class="ad-ligne"><span>Entreprises et cabinets</span><b>' + nbs('entreprise') + '</b></div><div class="ad-ligne"><span>Candidats</span><b>' + nbs('candidat') + '</b></div><div class="ad-ligne"><span>Acceptent vos nouveautés</span><b>' + nb(base.filter(function (c) { return c.infos; }).length) + '</b></div><div class="cx-note">Seules les personnes qui ont donné leur accord et confirmé leur e-mail sont ici. Pour une campagne, écrivez uniquement à celles qui acceptent les nouveautés, et téléchargez la liste à nouveau avant chaque envoi : certaines se désinscrivent.</div><button class="ad-maj" data-st="csv-infos">Télécharger la liste pour une campagne</button> <button class="ad-maj" data-st="csv">Télécharger toute la base</button>' : '<div class="cx-note">Lancez le SQL 074 dans Supabase, puis revenez ici.</div>');
     z.innerHTML = h + '</div>';
-    _afaire.activer = d.actif ? 0 : 1; _afaire.annonces = d.annonces.filter(function (a) { return a.statut === 'a_valider'; }).length; _afaire.entreprises = (ent || []).filter(function (x) { return x.statut === 'attente'; }).length; _afaire.emails = env && env.jour >= env.plafond * .8 ? 1 : 0;
+    _afaire.activer = d.actif ? 0 : 1; _afaire.annonces = d.annonces.filter(function (a) { return a.statut === 'a_valider'; }).length; _afaire.entreprises = (ent || []).filter(function (x) { return x.statut === 'attente'; }).length; _afaire.sanscv = (scv || []).length; _afaire.emails = env && env.jour >= env.plafond * .8 ? 1 : 0;
     aTraiter();
     z.querySelectorAll('[data-st]').forEach(function (b) {
       b.onclick = function () {
@@ -145,6 +148,10 @@
         if (q === 'enregistrer') { var o = {}; z.querySelectorAll('[data-corr="' + b.dataset.i + '"] [data-k]').forEach(function (x) { o[x.dataset.k] = x.value; }); return adminRpc('stage_admin_corriger', { p_id: a.id, p: o }); }
         if (q === 'mot-oui' || q === 'mot-non') { var zm = b.closest('[data-mot]'), fz = zm.querySelector('[data-k=famille]'); return adminRpc('stage_admin_mot', { p_id: zm.dataset.mot, p_action: q === 'mot-oui' ? 'valider' : 'ignorer', p_texte: zm.querySelector('[data-k=texte]').value, p_famille: fz ? fz.value : '' }); }
         if (q === 'csv' || q === 'csv-infos') return telechargerBase(base.filter(function (c) { return q === 'csv' || c.infos; }));
+        if (q === 'demander-cv') {
+          if (!confirm('Envoyer cet e-mail à ' + scv.length + (scv.length > 1 ? ' personnes ?' : ' personne ?'))) return; b.disabled = true; b.textContent = 'Envoi en cours…';
+          fetch('/api/stages', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sb.token }, body: JSON.stringify({ action: 'demander_cv' }) }).then(function (r) { return r.json(); }).then(function (x) { showToast(x.erreur ? '❌ ' + x.erreur : '✅ ' + x.envoyes + ' e-mail(s) envoyé(s)' + (x.rates ? ', ' + x.rates + ' à refaire' : ''), x.erreur ? 'error' : 'success'); renderStages(); }, function () { showToast('❌ Connexion impossible', 'error'); renderStages(); }); return;
+        }
         if (q === 'activer') return stagesApi({ action: 'activer' });
         if (q === 'ent-oui' || q === 'ent-non') return stagesApi({ action: 'verifier', email: b.dataset.m, choix: q === 'ent-oui' ? 'verifiee' : 'refusee' });
         if (q === 'post' || q === 'semaine') {
