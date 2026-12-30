@@ -249,3 +249,7 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:1}h2{font-weight:750;letter
 @media(max-width:380px){.haut .logo{font-size:22px}.haut nav{gap:10px;font-size:14px}}
 @media(max-width:350px){.haut .logo{font-size:20px}.haut nav{gap:9px;font-size:13.5px}}
 .porte-compte{background:var(--papier);border-radius:14px;padding:24px;max-width:460px;font-weight:400;color:var(--encre)}.porte-compte h2{font-size:22px;margin:0 0 6px}.porte-compte p{margin:0 0 16px;font-weight:400;color:var(--douce)}.porte-compte .b{width:100%;margin:0 0 10px}.boite .porte-compte,.panneau .porte-compte{padding:6px 0 0;background:none}.boite .porte-compte h2,.panneau .porte-compte h2{font-size:19px}
+/* Consultations et correspondances */
+.ma-carte{padding:0 0 22px;margin-bottom:22px;border-bottom:1px solid var(--ligne)}.ma-carte .ma-ligne{border-bottom:0;padding-bottom:6px}.ma-carte .consulte{margin:0 0 6px;font-weight:600}.ma-carte h3{font:700 18px/1.3 'Gabarito','Inter',sans-serif;margin:18px 0 6px}.ma-carte .st-aide{margin:4px 0 0}
+.m-proches{margin:26px 0}.croise{margin:26px 0 0}
+.ma-carte .ecr:last-child{border-bottom:0}

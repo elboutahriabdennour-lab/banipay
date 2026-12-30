@@ -5,7 +5,7 @@
   function bt(x, c, f) { var b = el('button', x, 'b ' + c); b.type = 'button'; b.onclick = function () { f(b); }; return b; }
   function lien(x, u, c) { var a = el('a', x, c); a.href = u; return a; }
   function etape(n) { try { window.va('pageview', { route: '/etape/' + n, path: '/etape/' + n }); } catch (e) {} }
-  function tete(titre, sous) { document.getElementById('c-titre').textContent = titre; document.getElementById('c-sous').textContent = sous; }
+  function tete(titre, sous) { document.getElementById('c-titre').textContent = titre; document.getElementById('c-sous').textContent = sous; document.getElementById('c-chiffres').hidden = true; }
   function msg() { var p = el('p', '', 'st-msg'); p.setAttribute('role', 'status'); p.dire = function (t, ko) { p.textContent = t; p.className = 'st-msg ' + (ko ? 'ko' : 'ok'); }; return p; }
   function champ(id, texte, type, auto) { var l = el('label', texte), i = el('input'); l.htmlFor = i.id = id; i.type = type; i.autocomplete = auto; i.maxLength = 160; return [l, i]; }
   var mailOk = function (e) { return /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(e); };
@@ -76,10 +76,22 @@
       var a = el('section', null, 'bloc'); a.append(el('h2', 'Mes annonces')); c.append(a);
       if (!r.annonces.length) a.append(el('p', 'Vous n\'avez pas encore d\'annonce. Une fois publiée, elle apparaît ici avec les correspondances.', 'st-aide'));
       var mes = [];
+      var A = window.TafirAnnonces, tot = { v: 0, m: 0, c: 0 };
       r.annonces.forEach(function (x) {
-        var l = lien('', '/carriere/gerer.html#' + x.jeton, 'ma-ligne'), g = el('span'); g.append(el('b', x.titre), el('span', [x.sens === 'offre' ? 'Offre' : 'Recherche', x.ville, x.statut === 'publiee' ? dit(x.matchs, 'correspondance', 'correspondances') : ''].filter(Boolean).join(', ')));
-        l.append(g, el('em', ETAT[x.statut] || '', 'st-' + x.statut)); a.append(l); x.messages.forEach(function (k) { mes.push([x, k]); });
+        var offre = x.sens === 'offre', n = x.matchs, k = el('article', null, 'ma-carte'), l = lien('', '/carriere/gerer.html#' + x.jeton, 'ma-ligne'), g = el('span');
+        g.append(el('b', x.titre), el('span', (offre ? 'Offre' : 'Recherche') + ', ' + x.ville)); l.append(g, el('em', ETAT[x.statut] || '', 'st-' + x.statut)); k.append(l);
+        if (x.vues && x.statut !== 'a_valider' && x.statut !== 'a_confirmer') k.append(el('p', A.vues(x.vues), 'consulte'));
+        if (x.proches && x.proches.length) {
+          k.append(el('h3', offre ? dit(n, 'profil correspond', 'profils correspondent') : dit(n, 'offre correspond', 'offres correspondent')));
+          x.proches.slice(0, 3).forEach(function (m) { k.append(A.proche(x, m)); });
+          if (n > 3) k.append(lien('Voir les ' + n + ' correspondances', '/carriere/gerer.html#' + x.jeton));
+        } else if (x.statut === 'publiee') k.append(el('p', 'Pas encore de correspondance. Un e-mail vous prévient dès qu\'il y en a une.', 'st-aide'));
+        a.append(k); tot.v += (x.vues || {}).total || 0; tot.m += n; tot.c += x.messages.length; x.messages.forEach(function (q) { mes.push([x, q]); });
       });
+      if (r.annonces.length) {
+        var ch = document.getElementById('c-chiffres'); ch.replaceChildren(); ch.hidden = false;
+        (r.annonces[0].vues ? [[tot.v, tot.v > 1 ? 'consultations' : 'consultation']] : []).concat([[tot.m, tot.m > 1 ? 'correspondances' : 'correspondance'], [tot.c, tot.c > 1 ? 'messages reçus' : 'message reçu']]).forEach(function (y) { var d = el('div'); d.append(el('dt', y[1]), el('dd', String(y[0]))); ch.append(d); });
+      }
       var b = el('section', null, 'bloc'); b.append(el('h2', 'Messages reçus')); c.append(b); mes.sort(function (x, y) { return new Date(y[1].le) - new Date(x[1].le); });
       if (!mes.length) b.append(el('p', 'Aucun message pour l\'instant.', 'st-aide'));
       mes.forEach(function (x) { var k = x[1], d = el('article', null, 'mot'); d.append(el('b', k.nom), el('p', 'Pour « ' + x[0].titre + ' », le ' + new Date(k.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }), 'st-aide'), el('p', k.message, 'corps-mot'), lien('Répondre à ' + k.email, 'mailto:' + encodeURIComponent(k.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Votre message pour « ' + x[0].titre + ' »'))); b.append(d); });

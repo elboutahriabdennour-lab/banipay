@@ -5,7 +5,7 @@
   function etape(n) { try { window.va('pageview', { route: '/etape/' + n, path: '/etape/' + n }); } catch (e) {} }
   async function api(corps) {
     var r, d = {};
-    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && ['publier', 'inscrire', 'contacter'].indexOf(corps.action) >= 0) h.Authorization = 'Bearer ' + s.t;
+    var h = { 'Content-Type': 'application/json' }, s = T && await T.session().catch(function () { return null; }); if (s && ['publier', 'inscrire', 'contacter', 'vue', 'compte'].indexOf(corps.action) >= 0) h.Authorization = 'Bearer ' + s.t;
     try { r = await fetch('/api/stages', { method: 'POST', headers: h, body: JSON.stringify(corps) }); d = await r.json(); } catch (e) { return { erreur: 'Connexion impossible. Vérifiez votre réseau puis réessayez.' }; }
     return r.ok ? d : { erreur: d.erreur || 'Un problème est survenu. Réessayez.' };
   }
@@ -43,7 +43,20 @@
     c.append(t, co); if (lettre) { var s = el('span', lettre, 'ltr'); s.setAttribute('aria-label', 'Correspondance'); c.append(s); } return c;
   }
 
-  window.TafirEcrire = ecrire; // utilisé aussi par l'atelier de CV
+  window.TafirEcrire = ecrire; // utilisé aussi par l'atelier de CV et « Mon compte »
+  // Ce que deux annonces ont en commun, en mots.
+  function commun(a, m) {
+    var mc = (a.details || {}).competences || [], com = ((m.details || {}).competences || []).filter(function (x) { return mc.indexOf(x) >= 0; });
+    return [m.metier === a.metier && 'même métier', (a.details || {}).contrat && (a.details || {}).contrat === (m.details || {}).contrat && 'même contrat', norme(m.ville) === norme(a.ville) && 'même ville', com.length && com.length + (com.length > 1 ? ' compétences communes' : ' compétence commune')].filter(Boolean).join(', ');
+  }
+  function proche(a, m, l) { var e = ecrire(m, '/carriere/a/' + m.slug + '#contact', l), r = commun(a, m); if (r) e.querySelector('.corps').append(el('span', 'En commun : ' + r, 'raison')); return e; }
+  // « 5 personnes l'ont consultée, dont 2 cette semaine »
+  function vues(v) {
+    if (!v) return ''; if (!v.total) return 'Pas encore consultée.';
+    var q = [v.entreprises && v.entreprises + (v.entreprises > 1 ? ' entreprises' : ' entreprise'), v.candidats && v.candidats + (v.candidats > 1 ? ' candidats' : ' candidat')].filter(Boolean).join(' et ');
+    return v.total + (v.total > 1 ? ' personnes l\'ont consultée' : ' personne l\'a consultée') + (q ? ', dont ' + q : '') + (v.semaine === v.total ? '.' : '. ' + (v.semaine ? v.semaine + ' ces 7 derniers jours.' : 'Aucune ces 7 derniers jours.'));
+  }
+  window.TafirAnnonces = { proche: proche, vues: vues };
 
   if ($('st-liste')) {
     var choix = { type: '', metier: '' }, param = new URLSearchParams(location.search);
@@ -83,6 +96,8 @@
   reserver($('st-alertes'), 'Connectez-vous pour activer vos alertes', 'Un compte gratuit suffit.', location.pathname + '#alertes', function (s) { adresse('l-email', s); });
 
   var fc = $('st-contact');
+  // Consultation : comptée une fois par personne, quand la page est vraiment regardée quelques secondes.
+  if (fc) { var reg = 0, tv = setInterval(function () { if (document.visibilityState !== 'visible') return; if (++reg >= 3) { clearInterval(tv); api({ action: 'vue', slug: fc.dataset.slug }); } }, 1000); }
   if (fc) fc.addEventListener('submit', async function (e) {
     e.preventDefault();
     var b = fc.querySelector('button'), z = $('c-etat'); b.disabled = true; dire(z, 'Envoi en cours…');
@@ -212,6 +227,11 @@
       oublier(); etape('stage-publie'); if (r.compte) {
         var off = sens() === 'offre', lg = el('a', 'Gérer mon annonce', 'b'); lg.href = '/carriere/gerer.html#' + r.jeton; $('m-titre').textContent = off ? 'Votre offre est envoyée' : 'Votre recherche est en ligne';
         $('m-texte').textContent = off ? 'Nous la relisons avant de la mettre en ligne. Vous recevrez un e-mail, et vous pouvez la suivre dans « Mon compte ».' : 'Elle est visible pendant 45 jours. Vous recevrez un e-mail quand une offre correspond.'; $('m-rien').replaceChildren(lg);
+        api({ action: 'compte' }).then(function (c) {
+          var moi = (c.annonces || []).find(function (x) { return x.jeton === r.jeton; }); if (!moi || !moi.proches || !moi.proches.length) return;
+          var n = moi.proches.length, zp = $('m-proches'); zp.append(el('h2', off ? (n > 1 ? n + ' profils correspondent déjà' : 'Un profil correspond déjà') : (n > 1 ? n + ' offres correspondent déjà' : 'Une offre correspond déjà')));
+          moi.proches.slice(0, 5).forEach(function (m) { zp.append(proche(moi, m)); }); zp.hidden = false;
+        });
       } else $('p-mail').textContent = $('p-email').value.trim(); $('st-saisie').hidden = true; $('m-factures').hidden = !(sens() === 'offre' || $('p-contrat').value === 'Freelance ou mission' && !enStage()); $('m-cv').hidden = sens() === 'offre'; $('st-merci').hidden = false; window.scrollTo(0, 0);
     });
   }
@@ -227,8 +247,9 @@
       var a = r.annonce, z = el('p', '', 'st-msg'), offre = a.sens === 'offre', enligne = a.statut === 'publiee';
       var sc = el('div', null, 'scene fine' + (offre ? ' entr' : '')), sl = el('div', null, 'large'); ici(a.sens); sl.append(el('p', offre ? 'Espace entreprises' : 'Espace candidats', 'nature'), el('h1', a.titre), el('p', STATUT[a.statut], 'etat')); sc.append(sl);
       if (enligne) {
-        var ch = el('dl', null, 'chiffres'); [[Math.max(0, Math.ceil((new Date(a.expire_le) - Date.now()) / 864e5)), 'jours restants'], [r.matchs.length, r.matchs.length > 1 ? 'correspondances' : 'correspondance'], [r.contacts || 0, r.contacts > 1 ? 'messages reçus' : 'message reçu']].forEach(function (x) { var d = el('div'); d.append(el('dt', x[1]), el('dd', String(x[0]))); ch.append(d); }); sl.append(ch);
-        if (r.contacts) sl.append(el('p', 'Les messages sont dans votre boîte e-mail.', 'note'));
+        var ch = el('dl', null, 'chiffres'); (r.vues ? [[r.vues.total, r.vues.total > 1 ? 'personnes l\'ont consultée' : 'personne l\'a consultée']] : []).concat([[Math.max(0, Math.ceil((new Date(a.expire_le) - Date.now()) / 864e5)), 'jours restants'], [r.matchs.length, r.matchs.length > 1 ? 'correspondances' : 'correspondance'], [r.contacts || 0, r.contacts > 1 ? 'messages reçus' : 'message reçu']]).forEach(function (x) { var d = el('div'); d.append(el('dt', x[1]), el('dd', String(x[0]))); ch.append(d); }); sl.append(ch);
+        if (r.vues && r.vues.total) sl.append(el('p', vues(r.vues), 'note'));
+        if (r.contacts) sl.append(el('p', 'Les messages sont dans votre boîte e-mail et dans « Mon compte ».', 'note'));
       } else if (a.statut === 'a_valider') {
         var su = el('ol', null, 'suivi'); [['Annonce reçue', 1], ['E-mail confirmé', 1], ['Relecture', 0], ['En ligne', 0]].forEach(function (x) { su.append(el('li', x[0], x[1] ? 'fait' : '')); }); sl.append(su);
       }
@@ -239,9 +260,7 @@
         var th = el('h2', offre ? 'Profils proches ' : 'Offres proches '); th.append(el('span', String(r.matchs.length))); eux.append(th);
         if (!r.matchs.length) { var vd = el('div', null, 'vide'); vd.append(el('p', 'Aucune correspondance pour l\'instant. Vous recevrez un e-mail dès qu\'il y en a une.')); eux.append(vd); }
         r.matchs.forEach(function (m) {
-          var e = ecrire(m, '/carriere/a/' + m.slug + '#contact', 'A'), mc = (a.details || {}).competences || [], com = ((m.details || {}).competences || []).filter(function (x) { return mc.indexOf(x) >= 0; });
-          var rai = [m.metier === a.metier && 'même métier', (a.details || {}).contrat && (a.details || {}).contrat === (m.details || {}).contrat && 'même contrat', norme(m.ville) === norme(a.ville) && 'même ville', com.length && com.length + (com.length > 1 ? ' compétences communes' : ' compétence commune')].filter(Boolean).join(', ');
-          if (rai) e.querySelector('.corps').append(el('span', 'En commun : ' + rai, 'raison')); eux.append(e);
+          eux.append(proche(a, m, 'A'));
         });
         t.append(moi, eux); c.append(t);
         var pb = el('div', null, 'bloc'), pz = el('div', null, 'st-partage'); pz.dataset.url = location.origin + '/carriere/a/' + a.slug; pz.dataset.titre = (offre ? 'Offre : ' : 'Recherche : ') + a.titre + ', ' + a.ville; partage(pz);

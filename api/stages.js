@@ -95,6 +95,13 @@ const ACTIONS = {
     const t = await titulaire(jeton); if (!t) return [401, 'Connexion requise.'];
     return [200, await rpc('stage_compte', { p_secret: secret(), p_email: t.email })];
   },
+  // Une personne a regardé une annonce. Les empreintes changent d'une annonce à l'autre : elles ne permettent pas de suivre quelqu'un.
+  async vue(b, ip, jeton, agent) {
+    if (!agent || /bot|crawl|spider|preview|headless|facebookexternalhit|whatsapp\//i.test(agent)) return [200, { ok: true }];
+    const slug = String(b.slug || '').slice(0, 120), t = await titulaire(jeton).catch(function () { return null; }), cle = function (x) { return empreinte(secret() + '|vue|' + slug + '|' + x).slice(0, 32); };
+    await rpc('stage_vue', { p_secret: secret(), p_slug: slug, p_visiteur: cle(ip + agent), p_reseau: cle(ip), p_compte: t ? cle(t.email) : '', p_email: t ? t.email : '' }).catch(function (e) { if (e.statut !== 404) console.error('stages vue', e.message); });
+    return [200, { ok: true }];
+  },
   async compte_effacer(b, ip, jeton) {
     const t = await titulaire(jeton); if (!t) return [401, 'Connexion requise.'];
     await rpc('stage_compte_effacer', { p_secret: secret(), p_email: t.email });
@@ -135,6 +142,7 @@ const ACTIONS = {
     if (r.neuf) await rpc('stage_base_annonce', { p_secret: secret(), p_jeton: String(b.jeton) }).catch(function () {});
     if (r.neuf && r.annonce.sens === 'demande') { await alerter(r.annonce.id); await prevenirAbonnes(r.annonce.id, r.annonce); }
     delete r.annonce.id;
+    r.vues = await rpc('stage_vues_de', { p_secret: secret(), p_jeton: String(b.jeton) }).catch(function () { return null; });
     return [200, r];
   },
   async inscrire(b, ip, jeton) {
@@ -202,7 +210,7 @@ module.exports = async function handler(req, res) {
   const ip = empreinte(secret() + String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0]).slice(0, 24);
   const jeton = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   try {
-    const r = await ACTIONS[b.action](b, ip, jeton);
+    const r = await ACTIONS[b.action](b, ip, jeton, String(req.headers['user-agent'] || '').slice(0, 300));
     return res.status(r[0]).json(typeof r[1] === 'string' ? { erreur: r[1] } : r[1]);
   } catch (e) {
     if (/limite_compte/.test(e.message)) return res.status(429).json({ erreur: 'Vous avez atteint la limite de 10 annonces. Fermez ou supprimez une annonce dans « Mon compte ».' });
