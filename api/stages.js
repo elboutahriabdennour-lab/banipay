@@ -113,7 +113,7 @@ const ACTIONS = {
       if (p.nom.length < 2) return [400, 'Indiquez le nom de votre structure.']; if (p.ice.length !== 15) return [400, 'L\'ICE contient 15 chiffres.'];
     }
     const r = await rpc('stage_entreprise', { p_secret: secret(), p_email: t.email, p: p });
-    if (p && r.statut === 'attente') await envoyer(CONTACT, 'Entreprise à vérifier : ' + p.nom, [p.nom + ' demande le badge « Entreprise vérifiée ».', 'ICE : ' + p.ice + '\nCompte : ' + t.email + (p.site ? '\nSite : ' + p.site : '')], ['Ouvrir l\'administration', SITE + '/app.html']).catch(function () {});
+    if (p && r.statut === 'attente') await envoyer(CONTACT, 'Entreprise à vérifier : ' + p.nom, [p.nom + ' demande le badge « Entreprise vérifiée ».', 'ICE : ' + p.ice + '\nCompte : ' + t.email + (p.site ? '\nSite : ' + p.site : '')], ['Relire et publier l\'offre', SITE + '/admin']).catch(function () {});
     return [200, { entreprise: r }];
   },
   async verifier(b, ip, jeton) {
