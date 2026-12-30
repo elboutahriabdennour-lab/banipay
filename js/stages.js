@@ -135,7 +135,7 @@
   async function preparerCv() {
     var z = $('c-cv'); if (!z) return; z.addEventListener('change', function () { if (z.value === 'fichier') { z.value = ''; $('c-fichier').click(); } });
     $('c-fichier').onchange = function () { var x = this.files[0], a = $('c-cv-aide'); if (!x) return; if (x.size > 1.5e6 || !/\.pdf$/i.test(x.name)) { a.textContent = x.size > 1.5e6 ? 'Ce fichier est trop lourd (1,5 Mo au plus).' : 'Choisissez un fichier PDF.'; this.value = ''; return; } fichierCv = x; var o = z.querySelector('[value=perso]') || el('option'); o.value = 'perso'; o.textContent = x.name; z.insertBefore(o, z.lastElementChild); z.value = 'perso'; };
-    try { await script('/js/cv-modeles.js?v=2'); await script('/js/cv.js?v=9'); await window.TafirCV.pret; window.TafirCV.liste().forEach(function (c, i) { var o = el('option', 'CV ' + window.TafirCV.metier(c).toLowerCase() + (c.titre && c.titre !== window.TafirCV.metier(c) ? ' : ' + c.titre : '')); o.value = 'cv' + i; z.insertBefore(o, z.lastElementChild); }); if (z.querySelector('[value=cv0]')) z.value = 'cv0'; } catch (e) {}
+    try { await script('/js/cv-modeles.js?v=3'); await script('/js/cv.js?v=10'); await window.TafirCV.pret; window.TafirCV.liste().forEach(function (c, i) { var o = el('option', window.TafirCV.nom(c) + (c.titre && c.titre !== window.TafirCV.metier(c) ? ' : ' + c.titre : '')); o.value = 'cv' + i; z.insertBefore(o, z.lastElementChild); }); if (z.querySelector('[value=cv0]')) z.value = 'cv0'; } catch (e) {}
   }
   async function lireCv() {
     var v = $('c-cv') ? $('c-cv').value : ''; if (!v) return null;

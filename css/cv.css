@@ -43,3 +43,15 @@
 @media(max-width:480px){.cv-volets button{font-size:15px;padding:0 4px}}
 .cv-suite,.cv-offres,.cv-avis,.cv-import{background:var(--papier);border:1px solid var(--ligne)}.idees button{background:var(--clair)}
 .controle .faire{border-left-color:var(--encre);box-shadow:inset 0 0 0 1px var(--ligne)}
+/* Réglages par rubrique, notes facultatives, duplication */
+.mise{border-top:1px solid var(--ligne);margin-top:22px;padding-top:4px}.mise h4{margin:14px 0 12px;font:700 17px/1.3 'Gabarito','Inter',sans-serif}.mise .cv-reglage{padding-bottom:14px}.mise .seg button{padding:0 10px;font-size:15px}.cv-saisie summary.masquee>span:not(.poignee){opacity:.55}.cv-saisie summary.masquee>span:not(.poignee)::after{content:" (masquée)";font-weight:500;font-size:15px}
+.cv-comp .precision,.cv-comp .texte-b{grid-column:1/-1}.cv-comp .texte-b{justify-self:start;padding:2px 0 6px;font-size:14px}.cv-comp .precision{font-size:15px;margin-bottom:6px}
+.cv-metiers.choix [aria-pressed=true]{background:var(--clair);box-shadow:inset 0 0 0 2px var(--cobalt)}.cv-metiers.choix+.cv-libre{margin-top:18px}.b:disabled{opacity:.5;cursor:default}
+@media(max-width:639px){.cv-comp .precision,.cv-comp .texte-b{grid-row:auto}}
+/* Pages horizontales, formes de photo, couleurs au détail */
+.vignette.h{aspect-ratio:297/210}.cv-galerie button{align-self:start}
+.cv-photo{flex-wrap:wrap}.cv-photo img{width:auto;max-width:110px}.formes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px}.formes button{display:grid;justify-items:center;gap:6px;min-height:78px;padding:10px 4px;border:1px solid #BFCBBF;border-radius:10px;background:#fff;font:600 14px/1.2 'Inter',sans-serif;color:var(--encre);cursor:pointer}.formes svg{width:32px;height:32px;fill:var(--cobalt)}.formes [aria-pressed=true]{border-color:var(--cobalt);box-shadow:inset 0 0 0 1px var(--cobalt);background:var(--clair)}
+.curseur{display:grid;grid-template-columns:140px 1fr;align-items:center;gap:12px;margin:8px 0 0;font-weight:500;font-size:15px}.curseur input{width:100%;min-height:36px;padding:0;accent-color:var(--cobalt)}
+.teinte{display:grid;grid-template-columns:1fr 52px auto;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--ligne)}.teinte label{margin:0;font-weight:500}.teinte input{width:52px;height:42px;min-height:0;padding:3px;cursor:pointer}.teinte .petit-b{margin:0}.teinte [aria-pressed=true]{background:var(--clair);border-color:var(--cobalt)}.teintes>.petit-b{margin-top:14px}
+@media(max-width:480px){.formes{grid-template-columns:repeat(3,minmax(0,1fr))}.curseur{grid-template-columns:1fr;gap:2px}}
+.teintes>.st-aide{font-weight:400}.cv-photo+.cv-reglage{padding-top:20px}

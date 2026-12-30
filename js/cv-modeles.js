@@ -63,8 +63,19 @@
     ['souk', 'Souk', { cote: 'd', fond: 'plein', tete: 'fine', titres: 'etiquette', police: 'nette', couleur: '#1B5E4B', niv: 'barres', puce: 'carre' }],
     ['safran', 'Safran', { cote: 'g', fond: 'plein', titres: 'fil', motif: 'colonne', police: 'nette', couleur: '#0F1F1A', niv: 'barres', photo: 'rond' }]
   ], R = {};
+  // Pages horizontales : page = h (une page) ou dossier (couverture, puis une page par partie).
+  var H = [
+    ['panorama', 'Panorama', { page: 'h', forme: 'panneau', cote: 'g', fond: 'plein', titres: 'souligne', police: 'moderne', couleur: '#1B5E4B', niv: 'points', photo: 'rond' }],
+    ['horizon', 'Horizon', { page: 'h', forme: 'bandeau', cote: 'g', fond: 'clair', motif: 'damier', titres: 'barre', police: 'travail', couleur: '#0F1F1A', niv: 'barres', photo: 'arrondi', puce: 'carre' }],
+    ['corniche', 'Corniche', { page: 'h', forme: 'epure', titres: 'capitales', police: 'etroite', couleur: '#14352C', niv: 'texte', puce: 'tiret' }],
+    ['terrasse', 'Terrasse', { page: 'h', forme: 'panneau', cote: 'd', fond: 'clair', motif: 'bordzellige', titres: 'trait', police: 'elegante', couleur: '#28706F', niv: 'points', photo: 'portrait' }],
+    ['galerie', 'Galerie', { page: 'dossier', couv: 'photo', inte: 'fil', titres: 'souligne', police: 'moderne', couleur: '#1B5E4B', niv: 'barres', puce: 'rond' }],
+    ['prestige', 'Prestige', { page: 'dossier', couv: 'plein', inte: 'cote', titres: 'simple', police: 'presse', couleur: '#14352C', niv: 'points', photo: 'rond', puce: 'rond' }],
+    ['edition', 'Édition', { page: 'dossier', couv: 'edition', inte: 'fil', titres: 'fil', police: 'livre', couleur: '#0F1F1A', niv: 'texte', photo: 'portrait', puce: 'tiret' }],
+    ['mosaique', 'Mosaïque', { page: 'dossier', couv: 'zellige', inte: 'zellige', titres: 'etoile', police: 'douce', couleur: '#1B5E4B', niv: 'points', photo: 'arrondi' }]
+  ];
   // Ordre de la galerie : une et deux colonnes en alternance.
   var une = L.filter(function (m) { return !m[2].cote; }), deux = L.filter(function (m) { return m[2].cote; }), O = []; une.forEach(function (m, i) { O.push(m); if (deux[i]) O.push(deux[i]); });
-  O.forEach(function (m) { R[m[0]] = Object.assign({ nom: m[1], cote: 'n', fond: 'non', tete: 'corps', titres: 'simple', motif: 'non', police: 'moderne', niv: 'texte', dates: '', puce: 'etoile' }, m[2]); R[m[0]].ats = R[m[0]].cote === 'n' && R[m[0]].dates !== 'marge'; });
+  O.concat(H).forEach(function (m) { R[m[0]] = Object.assign({ nom: m[1], cote: 'n', fond: 'non', tete: 'corps', titres: 'simple', motif: 'non', police: 'moderne', niv: 'texte', dates: '', puce: 'etoile' }, m[2]); R[m[0]].ats = R[m[0]].cote === 'n' && R[m[0]].dates !== 'marge' && !R[m[0]].page; });
   window.TafirModeles = R;
 })();

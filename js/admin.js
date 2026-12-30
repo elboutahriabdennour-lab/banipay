@@ -129,6 +129,29 @@
     });
   }
 
+  // ── Qui utilise quoi : le logiciel, la partie carrière, ou les deux ──
+  var GROUPES = [['logiciel', 'Logiciel seulement', 'Ont créé au moins une facture, un devis, un client…'], ['carriere', 'Carrière seulement', 'CV, recherche, offre, message ou alerte'], ['les_deux', 'Les deux', 'Utilisent le logiciel et la partie carrière'], ['logiciel_vide', 'Inscrits au logiciel, rien créé', 'Profil ouvert, aucun document'], ['rien', 'Inscrits, aucune activité', '']], _groupe = 'tous';
+  async function renderUsage() {
+    var z = document.getElementById('ad-usage'), l = null; if (!z) return;
+    try { var r = await appel('admin_inscrits_usage'); if (r.ok) l = await r.json(); } catch (x) {}
+    if (!Array.isArray(l)) { z.innerHTML = '<div class="cx-bloc"><h3>Qui utilise quoi</h3><div class="cx-note">Lancez le SQL 082 dans Supabase, puis revenez ici.</div></div>'; return; }
+    var nomG = function (g) { return (GROUPES.find(function (x) { return x[0] === g; }) || ['', g])[1]; }, jour = function (d) { return d ? new Date(d).toLocaleDateString('fr-FR') : ''; };
+    var dessiner = function () {
+      var v = l.filter(function (x) { return _groupe === 'tous' || x.groupe === _groupe; }), h = '<div class="cx-bloc"><h3>Qui utilise quoi</h3>';
+      GROUPES.forEach(function (g) { h += '<div class="ad-ligne"><span>' + e(g[1]) + (g[2] ? '<br><small>' + e(g[2]) + '</small>' : '') + '</span><b>' + nb(l.filter(function (x) { return x.groupe === g[0]; }).length) + '</b></div>'; });
+      h += '<label for="ad-groupe" style="display:block;margin:14px 0 6px;font-weight:600">Voir les personnes</label><select id="ad-groupe" style="width:100%;min-height:44px"><option value="tous">Tout le monde</option>' + GROUPES.map(function (g) { return '<option value="' + g[0] + '"' + (g[0] === _groupe ? ' selected' : '') + '>' + e(g[1]) + '</option>'; }).join('') + '</select>';
+      v.slice(0, 100).forEach(function (x) { var f = [[x.documents, 'éléments dans le logiciel'], [x.recherches, 'recherches'], [x.offres, 'offres'], [x.messages, 'messages'], [x.cv, 'CV'], [x.alertes, 'alertes']].filter(function (q) { return q[0]; }).map(function (q) { return q[0] + ' ' + q[1]; }).join(', '); h += '<div class="ad-ligne"><span style="min-width:0;overflow-wrap:anywhere">' + e(x.nom || x.email) + (x.nom ? '<br><small>' + e(x.email) + '</small>' : '') + '<br><small>' + e(nomG(x.groupe) + (x.type_compte && x.groupe !== 'carriere' ? ' (' + x.type_compte + ')' : '') + (f ? ' : ' + f : '')) + '</small></span><small>' + e(jour(x.inscrit_le)) + '</small></div>'; });
+      h += (v.length > 100 ? '<div class="cx-note">Les 100 plus récents sont affichés. Le fichier contient tout.</div>' : '') + '<button class="ad-maj" id="ad-usage-csv">Télécharger cette liste</button><div class="cx-note" style="margin-top:8px">Un CV gardé seulement sur un appareil et jamais téléchargé ne peut pas être compté. Pour une campagne par e-mail, écrivez uniquement aux personnes qui acceptent vos nouveautés.</div></div>'; z.innerHTML = h;
+      document.getElementById('ad-groupe').onchange = function () { _groupe = this.value; dessiner(); };
+      document.getElementById('ad-usage-csv').onclick = function () {
+        var c = function (t) { t = String(t == null ? '' : t); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+        var t = [['E-mail', 'Nom', 'Partie utilisée', 'Type de compte', 'Connexion', 'Inscrit le', 'Dernière connexion', 'Éléments logiciel', 'Recherches', 'Offres', 'Messages', 'CV', 'Alertes', 'Accepte les nouveautés']].concat(v.map(function (x) { return [x.email, x.nom, nomG(x.groupe), x.type_compte, x.connexion, jour(x.inscrit_le), jour(x.derniere_connexion), x.documents, x.recherches, x.offres, x.messages, x.cv, x.alertes, x.nouveautes ? 'oui' : 'non']; }));
+        var a = document.createElement('a'), u = URL.createObjectURL(new Blob(['\ufeff' + t.map(function (q) { return q.map(c).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.href = u; a.download = 'tafir-inscrits-' + _groupe + '.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+      };
+    };
+    dessiner();
+  }
+
   window.renderAdmin = async function () {
     var box = document.getElementById('ad-contenu'); if (!box) return;
     if (!window._estAdmin) { box.innerHTML = '<div class="cx-bloc"><div class="cx-vide">Cet écran est réservé à l’administrateur.</div></div>'; return; }
@@ -160,7 +183,8 @@
          liste(i, [['odoo', 'Odoo'], ['sage', 'Sage'], ['sap', 'SAP'], ['d365', 'Dynamics 365'], ['autre', 'Autre']]) +
          '<div class="cx-note" style="margin-top:8px">Seulement les personnes ayant demandé à être prévenues.</div></div>';
     h += '<button class="ad-maj" onclick="renderAdmin()">Actualiser</button>';
-    box.innerHTML = '<div id="ad-stages"></div>' + h;
+    box.innerHTML = '<div id="ad-usage"></div><div id="ad-stages"></div>' + h;
+    renderUsage();
     renderStages();
   };
 
