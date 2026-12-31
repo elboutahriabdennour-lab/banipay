@@ -326,3 +326,9 @@ button.depart{font:inherit;text-align:left;background:#fff;cursor:pointer;width:
 .b.petit{width:auto;min-height:40px;padding:8px 16px;margin:8px 0 0;font-size:15px}.adm-g .st-msg:empty{display:none}
 .a-completer>p:first-child{margin-top:0}
 .a-completer>h3:first-child{margin:0 0 8px;font:700 20px/1.25 'Gabarito','Inter',sans-serif}#c-suite{margin-top:16px}
+/* Formations */
+.b-form{display:flex;align-items:center;gap:18px;margin-top:28px;padding:20px 24px;border-radius:14px;background:var(--clair);color:var(--encre);text-decoration:none}.b-form>.i{width:36px;height:36px;flex:none;color:var(--cobalt)}.b-form>span{flex:1;min-width:0}.b-form b{display:block;font:700 21px/1.25 'Gabarito','Inter',sans-serif}.b-form em{font-style:normal;font-weight:650;color:var(--cobalt);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.form>article>h2{font-size:clamp(28px,3.4vw,38px);margin:0 0 6px}.form .chez{margin:0}.form .essai{display:inline-block;margin:16px 0 20px;padding:7px 14px;border-radius:10px;background:var(--safran);font-weight:650}.cta-f{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.form .boite p{margin:0}.affiche-f img{display:block;width:100%;max-width:440px;height:auto;margin-left:auto;border-radius:14px}
+@media(max-width:899px){.affiche-f img{margin:0 auto}}
+@media(max-width:639px){.b-form{flex-wrap:wrap;padding:18px;gap:8px 14px}.b-form em{width:100%}.cta-f .b{width:100%}.grille div:last-child:nth-child(odd){grid-column:1/-1}}
+.garde p+p{margin-top:16px}

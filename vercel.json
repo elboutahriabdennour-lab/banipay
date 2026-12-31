@@ -143,6 +143,10 @@
       "destination": "/api/stages-page?espace=entreprises"
     },
     {
+      "source": "/carriere/formations",
+      "destination": "/api/stages-page?espace=formations"
+    },
+    {
       "source": "/carriere/a/:slug",
       "destination": "/api/stages-page?slug=:slug"
     },
