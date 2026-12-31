@@ -113,10 +113,7 @@ async function importerFournisseurZelto() {
 
     const profilId = url.searchParams.get('profil') || url.searchParams.get('portail');
     if (profilId) {
-      const r = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id_unique=eq.' + profilId + '&select=*', {
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token }
-      });
-      const data = await r.json();
+      const data = await entreprisesPubliques({ idUnique: profilId });
       const p = data && data[0];
       if (!p) { showToast('Profil introuvable', 'error'); return; }
       remplirFournisseur(p.raison || '', p.id || '', true);
@@ -167,10 +164,7 @@ async function _fetchFacturePublique(factureId) {
 }
 
 async function _fetchProfilPublic(userId) {
-  const r = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id=eq.' + userId + '&select=*', {
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-  });
-  const data = await r.json();
+  const data = await entreprisesPubliques({ ids: [userId] });
   return (data && data[0]) || {};
 }
 

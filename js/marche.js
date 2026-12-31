@@ -75,9 +75,7 @@ function ouvrirAnnonceMarche(id) {
   // Récupère le contact du publicateur au moment de l'ouverture — pas
   // stocké en clair dans la liste, pour limiter l'exposition d'emails
   // à ceux qui ouvrent réellement l'annonce.
-  fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id=eq.' + a.user_id + '&select=raison,tel,email,annuaire_contact_visible', {
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-  }).then(function(r) { return r.json(); }).then(function(profils) {
+  entreprisesPubliques({ ids: [a.user_id] }).then(function(profils) {
     const p = (profils && profils[0]) || {};
     const zone = document.getElementById('marche-contact-zone');
     if (!zone) return;

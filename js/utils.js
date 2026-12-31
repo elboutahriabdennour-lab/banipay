@@ -510,3 +510,21 @@ function rangerActions(z, principale) {
   Array.from(z.children).forEach(function (e) { if (e.tagName === 'DIV' && !e.textContent.trim()) e.remove(); });
   if (p) { p.classList.add('principale'); z.append(p); } utiles.forEach(function (b) { z.append(b); }); z.append(d);
 }
+
+// Fiches des autres entreprises et cabinets : seulement ce qui est public (nom, ville, activité, identifiants légaux,
+// et le téléphone ou l'e-mail si la personne les affiche). Avant le SQL 102, on lit comme avant.
+async function _fichesPubliques(fonction, args, table, ancien) {
+  const h = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + (sb.token || SUPABASE_KEY), 'Content-Type': 'application/json' };
+  let r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fonction, { method: 'POST', headers: h, body: JSON.stringify(args) });
+  if (r.status === 404) r = await fetch(SUPABASE_URL + '/rest/v1/' + table + '?' + ancien, { headers: h });
+  if (!r.ok) return [];
+  return (await r.json()) || [];
+}
+function entreprisesPubliques(f) {
+  const ancien = f.ids ? 'id=in.(' + f.ids.join(',') + ')&select=*' : f.idUnique ? 'id_unique=eq.' + encodeURIComponent(f.idUnique) + '&select=*' : f.q ? 'raison=ilike.*' + encodeURIComponent(f.q) + '*&select=*&limit=10' : 'select=*&raison=not.is.null&order=raison.asc&limit=100';
+  return _fichesPubliques('entreprises_publiques', { p_q: f.q || null, p_id_unique: f.idUnique || null, p_ids: f.ids || null }, 'profils_entreprise', ancien);
+}
+function comptablesPublics(emails) {
+  const ancien = emails ? 'email=in.(' + emails.map(function(e) { return encodeURIComponent('"' + e + '"'); }).join(',') + ')&select=email,nom,cabinet' : 'select=nom,cabinet,tel,email,annuaire_contact_visible&nom=not.is.null&order=nom.asc&limit=100';
+  return _fichesPubliques('comptables_publics', { p_emails: emails || null }, 'profils_comptable', ancien);
+}

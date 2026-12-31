@@ -1328,20 +1328,14 @@ async function envoyerInvitationEntreprise() {
       const url = new URL(saisie.startsWith('http') ? saisie : 'https://x.com?' + saisie);
       const idUnique = url.searchParams.get('profil') || url.searchParams.get('portail');
       if (idUnique) {
-        const r = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id_unique=eq.' + encodeURIComponent(idUnique) + '&select=email', {
-          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token }
-        });
-        const data = (await r.json()) || [];
+        const data = await entreprisesPubliques({ idUnique: idUnique });
         emailEnt = data[0]?.email || null;
       }
     } catch(eLien) {}
     if (!emailEnt) { showToast('Lien invalide ou entreprise introuvable', 'error'); return; }
   } else {
     try {
-      const r = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?raison=ilike.*' + encodeURIComponent(saisie) + '*&select=email,raison&limit=1', {
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token }
-      });
-      const data = (await r.json()) || [];
+      const data = await entreprisesPubliques({ q: saisie });
       emailEnt = data[0]?.email || null;
     } catch(eNom) {}
     if (!emailEnt) { showToast('Aucune entreprise trouvee avec ce nom — essayez son email ou son lien Tafir', 'error'); return; }
@@ -2002,8 +1996,7 @@ async function chargerNotificationsComptable() {
     for (const inv of invitations) {
       if (!inv.entreprise_id) continue;
       try {
-        const respProfil = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id=eq.' + inv.entreprise_id + '&select=raison,secteur,ville,tel', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token } });
-        const profils = respProfil.ok ? ((await respProfil.json()) || []) : [];
+        const profils = await entreprisesPubliques({ ids: [inv.entreprise_id] });
         if (profils[0]) inv._profil = profils[0];
       } catch(eProfil) {}
     }

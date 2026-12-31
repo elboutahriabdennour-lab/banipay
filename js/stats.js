@@ -721,10 +721,7 @@ async function _recupererEmailsAgentsSupport() {
 async function loadAnnuaire() {
   try {
     const emailsAgents = await _recupererEmailsAgentsSupport();
-    const rEnt = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?select=id,raison,secteur,ville,tel,email,id_unique,annuaire_contact_visible,adresse,rc,identifiant_fiscal,ice&raison=not.is.null&order=raison.asc&limit=100', {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + (sb.token || SUPABASE_KEY) }
-    });
-    const entreprises = ((await rEnt.json()) || [])
+    const entreprises = (await entreprisesPubliques({}))
       .filter(function(e) { return !emailsAgents.has((e.email || '').toLowerCase()); })
       .map(function(e) {
         const visible = e.annuaire_contact_visible !== false;
@@ -732,10 +729,7 @@ async function loadAnnuaire() {
       });
     let comptables = [];
     try {
-      const rCpt = await fetch(SUPABASE_URL + '/rest/v1/profils_comptable?select=nom,cabinet,tel,email,annuaire_contact_visible&nom=not.is.null&order=nom.asc&limit=100', {
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + (sb.token || SUPABASE_KEY) }
-      });
-      comptables = ((await rCpt.json()) || [])
+      comptables = (await comptablesPublics())
         .filter(function(c) { return !emailsAgents.has((c.email || '').toLowerCase()); })
         .map(function(c) {
           const visible = c.annuaire_contact_visible !== false;

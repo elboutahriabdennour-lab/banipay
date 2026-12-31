@@ -931,11 +931,7 @@ async function renderMonComptable() {
     const emailCpt = inv.comptable_email;
     let nomAffiche = emailCpt;
     try {
-      const respCpt = await fetch(
-        SUPABASE_URL + '/rest/v1/profils_comptable?email=eq.' + encodeURIComponent(emailCpt) + '&select=nom,cabinet&limit=1',
-        { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token } }
-      );
-      const profCpt = await respCpt.json();
+      const profCpt = await comptablesPublics([emailCpt]);
       const p = profCpt && profCpt[0];
       if (p && p.nom) nomAffiche = p.nom + (p.cabinet ? ' · ' + p.cabinet : '');
     } catch(eCpt) {}

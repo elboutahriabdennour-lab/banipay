@@ -472,10 +472,7 @@ function filtrerPickerClients() {
   if (q.length < 2) return;
   window._timeoutRechercheClientAnnuaire = setTimeout(async function() {
     try {
-      const r = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?raison=ilike.*' + encodeURIComponent(q) + '*&select=id,raison,secteur,ville&limit=10', {
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token }
-      });
-      const resultats = r.ok ? ((await r.json()) || []) : [];
+      const resultats = await entreprisesPubliques({ q: q });
       const container = el('clients-picker-list');
       if (!container || !resultats.length) return;
       const zone = document.createElement('div');

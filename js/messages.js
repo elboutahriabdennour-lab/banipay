@@ -70,12 +70,7 @@ async function chargerNomsComptablesConversations() {
   const emailsAResoudre = emails.filter(function(e) { return !STATE._nomsComptablesConv[e]; });
   if (!emailsAResoudre.length) return;
   try {
-    const filtre = emailsAResoudre.map(function(e) { return '"' + e + '"'; }).join(',');
-    const r = await fetch(
-      SUPABASE_URL + '/rest/v1/profils_comptable?email=in.(' + filtre + ')&select=email,nom,cabinet',
-      { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token } }
-    );
-    const profils = await r.json() || [];
+    const profils = await comptablesPublics(emailsAResoudre);
     profils.forEach(function(p) {
       if (p.nom) STATE._nomsComptablesConv[p.email] = p.nom + (p.cabinet ? ' · ' + p.cabinet : '');
     });
@@ -87,11 +82,7 @@ async function chargerNomsEntreprisesConversations() {
   const idsAResoudre = ids.filter(function(id) { return !STATE._nomsEntreprisesConv[id]; });
   if (!idsAResoudre.length) return;
   try {
-    const r = await fetch(
-      SUPABASE_URL + '/rest/v1/profils_entreprise?id=in.(' + idsAResoudre.join(',') + ')&select=id,raison',
-      { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token } }
-    );
-    const profils = await r.json() || [];
+    const profils = await entreprisesPubliques({ ids: idsAResoudre });
     profils.forEach(function(p) {
       if (p.raison) STATE._nomsEntreprisesConv[p.id] = p.raison;
     });

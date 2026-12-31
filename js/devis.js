@@ -463,10 +463,7 @@ function rechercherFournisseurBC() {
   if (q.length < 2) return;
   _timeoutRechercheFournisseurBC = setTimeout(async function() {
     try {
-      const r = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?raison=ilike.*' + encodeURIComponent(q) + '*&select=id,raison,secteur,ville&limit=10', {
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token }
-      });
-      const resultats = r.ok ? ((await r.json()) || []) : [];
+      const resultats = await entreprisesPubliques({ q: q });
       const list = el('fournisseur-bc-picker-list');
       if (!list) return;
       if (resultats.length) {
@@ -499,10 +496,7 @@ async function importerFournisseurBCDepuisLien() {
     const url = new URL(lien.startsWith('http') ? lien : 'https://x.com?' + lien);
     const profilId = url.searchParams.get('profil') || url.searchParams.get('portail');
     if (!profilId) { showToast('Lien non reconnu', 'error'); return; }
-    const r = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id_unique=eq.' + profilId + '&select=*', {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token }
-    });
-    const data = await r.json();
+    const data = await entreprisesPubliques({ idUnique: profilId });
     const p = data && data[0];
     if (!p) { showToast('Profil introuvable', 'error'); return; }
     el('bc-fournisseur') && (el('bc-fournisseur').value = p.raison || '');
@@ -616,10 +610,7 @@ async function enregistrerBCDepuisDevisAccepte(devisId) {
     const d = data && data[0];
     if (!d) return;
 
-    const rp = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id=eq.' + d.user_id + '&select=*', {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-    });
-    const profils = await rp.json();
+    const profils = await entreprisesPubliques({ ids: [d.user_id] });
     const emetteur = (profils && profils[0]) || {};
     const lignesDevis = typeof d.lignes === 'string' ? JSON.parse(d.lignes || '[]') : (d.lignes || []);
 
@@ -734,10 +725,7 @@ async function convertirFactureEnAchat(factureId) {
   const facture = (STATE.facturesRecues || []).find(function(x) { return x.id === factureId; });
   if (!facture) return;
   try {
-    const rp = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id=eq.' + facture.user_id + '&select=*', {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token }
-    });
-    const profils = await rp.json();
+    const profils = await entreprisesPubliques({ ids: [facture.user_id] });
     const fournisseurProfil = (profils && profils[0]) || {};
 
     const achat = {
@@ -826,10 +814,7 @@ async function convertirBCEnFacture(bcId) {
   const bc = (STATE.bcRecus || []).find(function(x) { return x.id === bcId; });
   if (!bc) return;
   try {
-    const rp = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id=eq.' + bc.user_id + '&select=*', {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sb.token }
-    });
-    const profils = await rp.json();
+    const profils = await entreprisesPubliques({ ids: [bc.user_id] });
     const client = (profils && profils[0]) || {};
     const ht = (typeof bc.lignes === 'string' ? JSON.parse(bc.lignes || '[]') : (bc.lignes||[])).reduce(function(s,l){return s+(l.qte||1)*(l.pu||0);},0);
 

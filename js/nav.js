@@ -512,10 +512,7 @@ async function voirDocumentDepuisNotification(type, docId) {
     const doc = data && data[0];
     if (!doc) { showToast('❌ Document introuvable', 'error'); return; }
 
-    const rp = await fetch(SUPABASE_URL + '/rest/v1/profils_entreprise?id=eq.' + doc.user_id + '&select=*', {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-    });
-    const profils = await rp.json();
+    const profils = await entreprisesPubliques({ ids: [doc.user_id] });
     const emetteur = (profils && profils[0]) || {};
     const isDevis = type === 'devis';
     const lignes = typeof doc.lignes === 'string' ? JSON.parse(doc.lignes || '[]') : (doc.lignes || []);
