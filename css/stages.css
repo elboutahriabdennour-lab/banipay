@@ -332,3 +332,6 @@ button.depart{font:inherit;text-align:left;background:#fff;cursor:pointer;width:
 @media(max-width:899px){.affiche-f img{margin:0 auto}}
 @media(max-width:639px){.b-form{flex-wrap:wrap;padding:18px;gap:8px 14px}.b-form em{width:100%}.cta-f .b{width:100%}.grille div:last-child:nth-child(odd){grid-column:1/-1}}
 .garde p+p{margin-top:16px}
+.onglets.grands a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;font:700 19px 'Gabarito','Inter',sans-serif;color:var(--douce);text-decoration:none}.onglets.grands a:hover{color:var(--encre)}
+@media(max-width:639px){.onglets.grands{gap:0}.onglets.grands button,.onglets.grands a{flex:1 1 auto;padding:0 4px;font-size:17px;white-space:nowrap}.onglets.grands span{margin-left:5px;padding:2px 7px;font-size:14px}}
+@media(max-width:360px){.onglets.grands button,.onglets.grands a{font-size:15.5px;padding:0 2px}}
