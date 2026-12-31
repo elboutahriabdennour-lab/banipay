@@ -1,6 +1,7 @@
 // Tafir — passages.js : compte les passages entre les deux parties du site (logiciel et carrière), sans identifier personne.
 // Visible dans Vercel, Analytics, « Pages » : /passage/carriere/depuis-… et /passage/logiciel/depuis-… ; /arrivee/… pour les liens partagés (?de=whatsapp).
 (function () {
+  if (!document.querySelector('script[data-pub]')) { var pu = document.createElement('script'); pu.src = '/js/pub.js?v=1'; pu.async = true; pu.dataset.pub = '1'; document.head.append(pu); } // la publicité en cours
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   function noter(p) { try { window.va('pageview', { route: p, path: p }); } catch (e) {} }
   var ici = location.pathname, carriere = /^\/carriere/.test(ici) || /^\/stages/.test(ici);

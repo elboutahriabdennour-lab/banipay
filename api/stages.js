@@ -165,6 +165,14 @@ const ACTIONS = {
     await rpc('stage_vue', { p_secret: secret(), p_slug: slug, p_visiteur: cle(ip + agent), p_reseau: cle(ip), p_compte: t ? cle(t.email) : '', p_email: t ? t.email : '' }).catch(function (e) { if (e.statut !== 404) console.error('stages vue', e.message); });
     return [200, { ok: true }];
   },
+  // Publicité : combien de personnes l'ont vue, touchée, et ont contacté l'annonceur. Sans nom, une fois par personne.
+  async pub(b, ip, jeton, agent) {
+    if (!agent || /bot|crawl|spider|preview|headless|facebookexternalhit|whatsapp\//i.test(agent)) return [200, { ok: true }];
+    const id = String(b.pub || ''), g = String(b.geste || ''); if (!/^[a-z0-9-]{3,60}$/.test(id) || ['vue', 'clic', 'whatsapp', 'appel'].indexOf(g) < 0) return [400, 'Demande incorrecte.'];
+    const t = await titulaire(jeton).catch(function () { return null; }), cle = function (x) { return empreinte(secret() + '|pub|' + id + '|' + x).slice(0, 32); };
+    await rpc('stage_pub', { p_secret: secret(), p_pub: id, p_geste: g, p_visiteur: cle(ip + agent), p_reseau: cle(ip), p_lieu: ligne(b.lieu, 60), p_email: t ? t.email : '' }).catch(function (e) { if (e.statut !== 404) console.error('stages pub', e.message); });
+    return [200, { ok: true }];
+  },
   // CV enregistrés dans le compte, seulement à la demande de la personne.
   // Badge « Entreprise vérifiée » : la personne donne l'ICE, l'administrateur contrôle.
   async entreprise(b, ip, jeton) {

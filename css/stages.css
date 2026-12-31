@@ -327,15 +327,10 @@ button.depart{font:inherit;text-align:left;background:#fff;cursor:pointer;width:
 .a-completer>p:first-child{margin-top:0}
 .a-completer>h3:first-child{margin:0 0 8px;font:700 20px/1.25 'Gabarito','Inter',sans-serif}#c-suite{margin-top:16px}
 /* Publicité en bas de page, et page de la formation annoncée */
-.pub-b{margin-top:44px}.pub-b a{display:flex;align-items:center;gap:16px;padding:12px 18px 12px 12px;border:1px solid var(--ligne);border-radius:12px;background:#fff;color:var(--encre);text-decoration:none}.pub-b img{width:54px;height:74px;object-fit:cover;object-position:top;border-radius:7px;flex:none}.pub-b a>span{flex:1;min-width:0;font-size:15px;line-height:1.4;color:var(--douce)}.pub-b small{display:block;font-size:13px}.pub-b b{display:block;color:var(--encre);font-size:16.5px}.pub-b em{font-style:normal;font-weight:650;font-size:15px;color:var(--cobalt);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
-@media(max-width:639px){.pub-b em{display:none}}
 .form .essai{display:inline-block;margin:0 0 20px;padding:7px 14px;border-radius:10px;background:var(--safran);font-weight:650}.cta-f{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.form .boite p{margin:0}.affiche-f img{display:block;width:100%;max-width:440px;height:auto;margin-left:auto;border-radius:14px}
 @media(max-width:899px){.affiche-f img{margin:0 auto}}
 @media(max-width:639px){.cta-f .b{width:100%}.grille div:last-child:nth-child(odd){grid-column:1/-1}}
 .garde p+p{margin-top:16px}
-/* Publicité fixe au-dessus du menu */
-.pub-f{position:fixed;z-index:39;right:20px;bottom:20px;width:460px;border-radius:12px;overflow:hidden;background:#141414;color:#fff}.pub-f div{display:flex;align-items:center;justify-content:space-between;padding-left:12px}.pub-f small{font-size:12.5px}.pub-f button{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:0;background:none;color:#fff;font:600 13px 'Inter',sans-serif;cursor:pointer}.pub-f button span{font-size:21px;line-height:1}.pub-f img{display:block;width:100%;height:auto}.pub-f :focus-visible{outline:3px solid var(--safran);outline-offset:-3px}
-@media(max-width:760px){.pub-f{left:0;right:0;width:auto;bottom:calc(66px + env(safe-area-inset-bottom));border-radius:0}body:has(.pub-f){padding-bottom:calc(200px + env(safe-area-inset-bottom))}}
 .m-commercial-et-vente{background:#C8E55A}.m-marketing-et-communication{background:#9DBBAE}.m-informatique-et-data{background:#0F1F1A;color:#fff}
 /* Salaire et bulletin de paie */
 .sal .seg{margin-bottom:22px}.sal .seg button{flex:1}.sal .gros{font:700 28px 'Gabarito','Inter',sans-serif;padding:14px 16px}.res-s .nature{margin:0}.total-s{font:800 clamp(34px,5vw,48px)/1.1 'Gabarito','Inter',sans-serif;margin:4px 0 18px;color:var(--cobalt);font-variant-numeric:tabular-nums}
