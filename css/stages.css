@@ -344,3 +344,4 @@ button.depart{font:inherit;text-align:left;background:#fff;cursor:pointer;width:
 .porte.psal{background:var(--clair)}.porte.psal .i{color:var(--cobalt)}@media(min-width:900px){.portes{grid-template-columns:repeat(4,1fr)}.porte b{font-size:25px}}
 .sal details.partie{margin-top:26px}.bul legend{margin-bottom:12px}
 .suivi-r{display:grid;gap:4px;justify-items:start;margin:14px 0 4px;padding:14px 16px;border-radius:12px;background:var(--clair);font-size:15px}.suivi-r b{font-size:16.5px}.suivi-r .b{margin-top:8px}
+.apercu-m{width:100%;margin-top:10px;padding:16px;border-radius:10px;background:#fff}.apercu-m .st-aide{margin:0 0 6px;overflow-wrap:anywhere}

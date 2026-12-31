@@ -518,6 +518,8 @@
   var g = $('st-gerer');
   if (g) {
     var jeton = location.hash.slice(1), STATUT = { a_valider: 'Votre offre est enregistrée. Elle sera visible bientôt.', publiee: 'Votre annonce est en ligne.', fermee: 'Votre annonce est fermée.', refusee: 'Cette annonce n\'a pas été publiée.', expiree: 'Votre annonce est arrivée à sa fin.' };
+    // Lien « arrêter » du bilan de la semaine.
+    if (new URLSearchParams(location.search).get('bilan') === 'stop' && jeton) api({ action: 'bilan_stop', jeton: jeton }).then(function (x) { g.before(el('p', x.erreur || 'C\'est noté : vous ne recevrez plus le bilan de la semaine.', 'large st-msg' + (x.erreur ? ' ko' : ' ok'))); });
     var seul = function (h, p) { var z = el('div', null, 'large ges simple'); z.append(el('h1', h), el('p', p, 'etat')); g.replaceChildren(z); };
     var charger = async function () {
       if (!/^[0-9a-f]{64}$/.test(jeton)) return seul('Lien incomplet', 'Ouvrez le lien reçu par e-mail en entier.');

@@ -81,6 +81,32 @@ async function alerter(id) {
   } catch (e) { console.error('stages alertes', e.message); }
 }
 
+// ── Bilan d'une annonce : vues, candidatures ou messages ──
+function pl(n, un, des) { return n + ' ' + (n > 1 ? des : un); }
+function chiffres(a) {
+  const v = a.vues || {}, of = a.sens === 'offre';
+  return [v.total ? '• ' + pl(v.total, 'personne a vu ', 'personnes ont vu ') + (of ? 'l\'offre' : 'votre profil') + ', dont ' + (v.semaine || 0) + ' ces 7 derniers jours' : '',
+    of ? '• ' + pl(a.contacts, 'candidature reçue', 'candidatures reçues') + (a.semaine ? ', dont ' + a.semaine + ' ces 7 derniers jours' : '') : '• ' + pl(a.contacts, 'message reçu', 'messages reçus'),
+    of && a.attente ? '• ' + pl(a.attente, 'candidature attend', 'candidatures attendent') + ' votre réponse' : ''].filter(Boolean).join('\n');
+}
+function bilanRecruteur(a) {
+  return { sujet: 'Votre offre « ' + a.titre + ' » a reçu ' + pl(a.contacts, 'candidature', 'candidatures'), lignes: ['Bonjour,', 'Votre offre « ' + a.titre + ' » à ' + a.ville + ' a reçu ' + pl(a.contacts, 'candidature', 'candidatures') + ' pour le moment' + (a.avec ? ', dont ' + a.avec + ' avec un CV' : '') + '.', chiffres(a),
+    'Dans votre espace, les candidatures sont classées selon leur correspondance avec l\'offre. Ouvrez un CV, puis choisissez : retenir, mettre en attente ou refuser. Tafir peut prévenir le candidat pour vous.', 'Vous avez déjà trouvé, ou répondu par e-mail ? Fermez l\'offre dans votre espace, ou répondez simplement à ce message.'], bouton: ['Voir les candidatures', SITE + '/carriere/compte.html'] };
+}
+// Chaque lundi (vercel.json, « crons »). La base réserve les envois : relancer cette adresse n'envoie rien de plus dans la semaine.
+async function bilans() {
+  const l = await rpc('stage_bilans', { p_secret: secret(), p_max: 20 }); let n = 0;
+  for (const p of l) {
+    const a = p.annonces[0], of = p.annonces.some(function (x) { return x.sens === 'offre'; }), att = p.annonces.reduce(function (s, x) { return s + (x.sens === 'offre' ? x.attente : 0); }, 0);
+    const lignes = ['Bonjour,', p.annonces.length > 1 ? 'Voici le bilan de vos annonces sur Tafir.' : 'Voici le bilan de votre ' + (of ? 'offre' : 'profil') + ' sur Tafir.'].concat(p.annonces.slice(0, 5).map(function (x) { return x.titre + ', ' + x.ville + '\n' + chiffres(x); }));
+    lignes.push(of ? (att ? 'Une réponse, même courte, compte beaucoup pour les candidats. Vous pouvez les prévenir en un clic depuis votre espace.' : 'Vous avez trouvé ? Fermez votre offre au même endroit.') : p.annonces.some(function (x) { return x.sens === 'demande' && !x.cv; }) ? 'Votre profil n\'a pas encore de CV. Joignez-le depuis votre espace : les recruteurs vous connaîtront mieux.' : 'Vous avez trouvé ? Fermez votre profil depuis votre espace.');
+    lignes.push('Vous recevez ce bilan une fois par semaine au plus, tant que votre annonce est en ligne. Pour l\'arrêter : ' + SITE + '/carriere/gerer.html?bilan=stop#' + a.jeton);
+    if (await envoyer(p.email, of ? att ? pl(att, 'candidature attend', 'candidatures attendent') + ' votre réponse sur Tafir' : 'Le bilan de votre offre sur Tafir' : 'Le bilan de votre profil sur Tafir', lignes, ['Ouvrir mon espace', SITE + '/carriere/compte.html']).catch(function () { return false; })) n++;
+    await new Promise(function (r) { setTimeout(r, 550); });
+  }
+  return n;
+}
+
 // Adresses jetables : refusées, pour que chaque compte soit celui d'une vraie personne.
 const JETABLE = /@(?:[^@]*\.)?(?:yopmail|mailinator|guerrillamail|sharklasers|grr\.la|10minutemail|tempmail|temp-mail|throwawaymail|trashmail|getnada|maildrop|dispostable|mohmal|emailondeck|fakeinbox|tempr\.email|mintemail|moakt|mail\.tm|1secmail|minuteinbox|burnermail|spamgourmet)(?:\.|$)/i;
 const CONNEXION = 'Connectez-vous à votre compte Tafir pour continuer.';
@@ -369,6 +395,20 @@ const ACTIONS = {
     await rpc('stage_definir_secret', { p_hash: empreinte(secret()) }, jeton);
     return [200, { ok: true }];
   },
+  // L'administrateur envoie au recruteur le point sur son offre. Avec « voir », rend seulement le texte.
+  async bilan_admin(b, ip, jeton) {
+    if (!jeton) return [401, 'Connexion requise.'];
+    const d = await rpc('admin_carriere', {}, jeton), a = ((d && d.annonces) || []).find(function (x) { return x.id === b.id && x.sens === 'offre' && x.statut === 'publiee'; }); if (!a) return [404, 'Offre introuvable ou terminée.'];
+    const g = a.gens || [], t = O.annonce(a); if (!g.length) return [400, 'Cette offre n\'a pas encore de candidature.'];
+    const m = bilanRecruteur({ sens: 'offre', titre: t.titre, ville: a.ville, vues: a.vues, contacts: a.contacts, avec: g.filter(function (x) { return x.cv; }).length, semaine: g.filter(function (x) { return Date.now() - new Date(x.le) < 7 * 864e5; }).length, attente: g.filter(function (x) { return x.statut === 'nouveau'; }).length });
+    if (b.voir) return [200, { a: a.email, sujet: m.sujet, texte: m.lignes.join('\n\n') }];
+    const libre = await rpc('stage_admin_bilan', { p_id: a.id }, jeton).catch(function (e) { if (e.statut === 404) return true; throw e; }); if (!libre) return [429, 'Un bilan est déjà parti ces dernières 24 heures.'];
+    if (!(await envoyer(a.email, m.sujet, m.lignes, m.bouton).catch(function () { return false; }))) return [502, 'L\'e-mail n\'est pas parti. Réessayez dans un instant.'];
+    return [200, { ok: true, a: a.email }];
+  },
+  async bilan_stop(b) {
+    const ok = await rpc('stage_bilan_stop', { p_secret: secret(), p_jeton: String(b.jeton || '').slice(0, 80) }); return ok ? [200, { ok: true }] : [404, 'Ce lien n\'est plus valable.'];
+  },
   async moderer(b, ip, jeton) {
     if (!jeton) return [401, 'Connexion requise.'];
     const a = b.choix === 'publier' ? 'publier' : b.choix === 'refuser' ? 'refuser' : null;
@@ -389,6 +429,9 @@ const ACTIONS = {
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET' && (req.query || {}).planifie === 'bilan' && process.env.RESEND_API_KEY) {
+    try { return res.status(200).json({ envoyes: await bilans() }); } catch (e) { console.error('stages bilans', e.message); return res.status(200).json({ envoyes: 0 }); }
+  }
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ erreur: 'Méthode non autorisée.' }); }
   if (!process.env.RESEND_API_KEY) return res.status(503).json({ erreur: 'Le service n\'est pas encore ouvert.' });
   let b; try { b = req.body; } catch (e) { b = null; } // corps illisible : refusé proprement

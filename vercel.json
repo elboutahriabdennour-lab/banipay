@@ -1,4 +1,7 @@
 {
+  "crons": [
+    { "path": "/api/stages?planifie=bilan", "schedule": "17 8 * * 1" }
+  ],
   "functions": {
     "api/stages-image.js": {
       "maxDuration": 30,
