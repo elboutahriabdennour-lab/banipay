@@ -14,11 +14,14 @@
     'Ressources humaines': ['Chargé de ressources humaines', 'Chargé de recrutement', 'Assistant RH', 'Responsable formation'],
     'Assistanat de gestion': ['Assistant de gestion', 'Assistant administratif', 'Assistant de direction', 'Secrétaire', 'Office manager', 'Chargé de facturation'],
     'Achats et logistique': ['Acheteur', 'Assistant achats', 'Gestionnaire de stock', 'Approvisionneur', 'Assistant import-export', 'Responsable logistique'],
-    'Informatique de gestion': ['Consultant ERP', 'Consultant SAP', 'Analyste de données', 'Administrateur Sage', 'Chef de projet systèmes financiers'],
+    'Informatique de gestion': ['Consultant ERP', 'Consultant SAP', 'Administrateur Sage', 'Chef de projet systèmes financiers'],
+    'Commercial et vente': ['Commercial', 'Commercial terrain', 'Technico-commercial', 'Assistant commercial', 'Responsable commercial', 'Conseiller de vente', 'Chargé de clientèle', 'Téléconseiller', 'Administrateur des ventes', 'Responsable de magasin'],
+    'Marketing et communication': ['Assistant marketing', 'Chargé de marketing', 'Chef de produit', 'Community manager', 'Chargé de communication', 'Responsable marketing digital', 'Rédacteur web', 'Graphiste', 'Chargé d\'événementiel'],
+    'Informatique et data': ['Développeur web', 'Développeur mobile', 'Développeur full stack', 'Analyste de données', 'Data scientist', 'Data engineer', 'Ingénieur en intelligence artificielle', 'Technicien support informatique', 'Administrateur systèmes et réseaux', 'Testeur logiciel', 'Chef de projet informatique'],
     'Autre métier': []
   };
   // Mots qui permettent de ranger ce qui est écrit, même avec une faute. L'ordre compte : du plus précis au plus général.
-  var MOTS = [['Contrôle de gestion', /controle?u?r?s? (de|du) gestion|control.* gestion|budget|analyste des couts|business analyst/], ['Paie et social', /\bpaie|\bpaye\b|payroll|social/], ['Fiscalité', /fiscal|impot|\btax/], ['Trésorerie', /tresor|recouvrement|credit manager|caissi/], ['Informatique de gestion', /\berp\b|\bsap\b|\bsage\b|odoo|informati|data|donnees|developpeu|systeme/], ['Audit', /audit|commissaire aux comptes|controle?u?r? interne|risk|risque/], ['Banque et assurance', /banqu|bancair|assuranc|sinistre|analyste credit/], ['Comptabilité', /compta|\bcompt\b|expert.?compt/], ['Droit des affaires', /jurist|juridi|droit|avocat|notai/], ['Ressources humaines', /ressources humaines|\brh\b|recrut|formation/], ['Achats et logistique', /achat|achet|stock|logisti|approvision|import|export|supply|magasin/], ['Finance', /financ|consolid|reporting|\bdaf\b|investiss/], ['Assistanat de gestion', /assistant|secretair|administrati|office|gestion|factur/]];
+  var MOTS = [['Marketing et communication', /marketing|communicat|community|reseaux sociaux|social media|\bseo\b|graphis|infograph|designer|redacteur web|publicit|evenementiel|chef de produit/], ['Contrôle de gestion', /controle?u?r?s? (de|du) gestion|control.* gestion|budget|analyste des couts|business analyst/], ['Paie et social', /\bpaie|\bpaye\b|payroll|social/], ['Fiscalité', /fiscal|impot|\btax/], ['Trésorerie', /tresor|recouvrement|credit manager|caissi/], ['Informatique de gestion', /\berp\b|\bsap\b|\bsage\b|odoo|informatique de gestion|systemes? financ/], ['Informatique et data', /informati|\bdata\b|donnees|developpeu|developpement (web|mobile|informatique|logiciel)|full ?stack|front ?end|back ?end|devops|cyber|intelligence artificielle|machine learning|\bia\b|logiciel|reseaux?\b|systeme/], ['Audit', /audit|commissaire aux comptes|controle?u?r? interne|risk|risque/], ['Banque et assurance', /banqu|bancair|assuranc|sinistre|analyste credit/], ['Comptabilité', /compta|\bcompt\b|expert.?compt/], ['Droit des affaires', /jurist|juridi|droit|avocat|notai/], ['Commercial et vente', /commercia|\bventes?\b|vendeu|teleconseill|televente|business develop|account manager|clientele|relation client|responsable de magasin/], ['Ressources humaines', /ressources humaines|\brh\b|recrut|formation/], ['Achats et logistique', /achat|achet|stock|logisti|approvision|import|export|supply|magasin/], ['Finance', /financ|consolid|reporting|\bdaf\b|investiss/], ['Assistanat de gestion', /assistant|secretair|administrati|office|gestion|factur/]];
   // Guides de Tafir utiles pour préparer un entretien, selon le métier.
   var GUIDES = {
   'Comptabilité': [['Le plan comptable marocain', '/comptabilite/plan-comptable-marocain-classes.html'], ['Le rapprochement bancaire', '/comptabilite/rapprochement-bancaire-maroc.html'], ['Suivi de TVA sur Excel', '/modeles/suivi-tva-mensuel-excel-maroc.html']],
@@ -31,6 +34,7 @@ GUIDES.Finance = [GUIDES['Trésorerie'][0], GUIDES.Audit[0], ['Tableau d\'amorti
   GUIDES['Banque et assurance'] = [['Le bilan et le CPC', '/comptabilite/etats-de-synthese-bilan-cpc-maroc.html'], ['Les indicateurs à connaître', '/comptabilite/kpi-indicateurs-petite-entreprise-maroc.html'], ['Tableau d\'amortissement', '/outils/tableau-amortissement-en-ligne.html']];
   GUIDES['Achats et logistique'] = [['Valoriser un stock', '/comptabilite/stock-valorisation-inventaire-maroc.html'], ['Bon de commande et de livraison', '/ressources/bon-de-livraison-bon-de-commande-maroc.html'], ['Les délais de paiement', '/comptabilite/delais-de-paiement-maroc.html']];
   GUIDES['Assistanat de gestion'] = [['Les mentions d\'une facture', '/ressources/mentions-obligatoires-facture-maroc.html'], ['Relancer une facture impayée', '/ressources/relancer-facture-impayee-maroc.html'], ['Suivi des factures sur Excel', '/modeles/suivi-factures-clients-excel-maroc.html']];
+  GUIDES['Commercial et vente'] = [['Les mentions d\'une facture', '/ressources/mentions-obligatoires-facture-maroc.html'], ['Les délais de paiement', '/comptabilite/delais-de-paiement-maroc.html'], ['Les indicateurs à connaître', '/comptabilite/kpi-indicateurs-petite-entreprise-maroc.html']];
   GUIDES['Paie et social'] = [['Les obligations comptables', '/comptabilite/obligations-comptables-petite-entreprise-maroc.html'], ['Le plan comptable marocain', '/comptabilite/plan-comptable-marocain-classes.html']];
   function norme(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’\-]/g, ' ').replace(/\s+/g, ' ').trim(); }
   function connu(t) { var n = norme(t), r = null; Object.keys(POSTES).forEach(function (f) { if (norme(f) === n) r = { t: f, f: f }; POSTES[f].forEach(function (p) { if (norme(p) === n) r = { t: p, f: f }; }); }); return r; }
@@ -52,14 +56,30 @@ GUIDES.Finance = [GUIDES['Trésorerie'][0], GUIDES.Audit[0], ['Tableau d\'amorti
     'Ressources humaines': ['Rédaction et diffusion des offres d\'emploi', 'Tri des candidatures et premiers entretiens', 'Préparation des contrats de travail', 'Suivi des congés et des absences', 'Organisation des formations'],
     'Achats et logistique': ['Demandes de prix et comparaison des offres', 'Passation et suivi des commandes', 'Suivi des stocks et inventaires', 'Relation avec les fournisseurs et les transporteurs', 'Contrôle des factures fournisseurs'],
     'Informatique de gestion': ['Recueil des besoins des utilisateurs', 'Paramétrage et tests du logiciel', 'Formation et assistance des utilisateurs', 'Création de rapports et de tableaux de bord', 'Contrôle de la qualité des données'],
+    'Commercial et vente': ['Prospection de nouveaux clients', 'Suivi d\'un portefeuille de clients', 'Préparation des devis et des offres', 'Négociation et conclusion des ventes', 'Suivi des commandes et des paiements', 'Compte rendu des visites et des résultats'],
+    'Marketing et communication': ['Animation des réseaux sociaux', 'Rédaction de contenus pour le site et les réseaux', 'Création de visuels et de supports', 'Préparation des campagnes et suivi des résultats', 'Étude du marché et des concurrents', 'Organisation d\'événements'],
+    'Informatique et data': ['Développement de nouvelles fonctions', 'Correction des anomalies et tests', 'Analyse et préparation des données', 'Création de rapports et de tableaux de bord', 'Assistance aux utilisateurs', 'Rédaction de la documentation technique'],
     'Autre métier': ['Suivi des dossiers au quotidien', 'Relation avec les clients et les partenaires', 'Préparation de documents et de rapports', 'Travail en équipe sur des projets']
   };
+  // Compétences proposées selon le métier. Pour les métiers de la comptabilité et de la finance : la liste commune.
+  var BASE = ['Excel', 'Saisie comptable', 'Rapprochement bancaire', 'Déclaration de TVA', 'États de synthèse', 'Paie', 'CNSS', 'Audit légal', 'Contrôle interne', 'Reporting', 'Budget', 'IFRS', 'Sage', 'SAP', 'Odoo', 'Power BI', 'Relance clients', 'Rédaction juridique'];
+  var PAR = {
+    'Commercial et vente': ['Prospection', 'Négociation', 'Relation client', 'Vente en magasin', 'Téléprospection', 'Préparation de devis', 'Suivi de portefeuille', 'CRM', 'Relance clients', 'Reporting', 'Excel', 'Permis B'],
+    'Marketing et communication': ['Réseaux sociaux', 'Rédaction web', 'Marketing digital', 'Canva', 'Photoshop', 'Montage vidéo', 'Google Ads', 'Meta Ads', 'SEO', 'Étude de marché', 'Événementiel', 'Excel'],
+    'Informatique et data': ['Python', 'SQL', 'JavaScript', 'Java', 'PHP', 'React', 'Laravel', 'Machine learning', 'Power BI', 'Git', 'Réseaux', 'Support utilisateurs'],
+    'Ressources humaines': ['Recrutement', 'Entretiens', 'Paie', 'CNSS', 'Droit du travail', 'Formation du personnel', 'Reporting', 'Excel'],
+    'Achats et logistique': ['Gestion de stock', 'Négociation', 'Import-export', 'Transport', 'Inventaire', 'Approvisionnement', 'SAP', 'Excel'],
+    'Banque et assurance': ['Relation client', 'Analyse de crédit', 'Conformité', 'Gestion des sinistres', 'Reporting', 'Excel'],
+    'Assistanat de gestion': ['Excel', 'Word', 'Accueil', 'Classement', 'Préparation de devis', 'Relance clients', 'Saisie comptable', 'Odoo', 'Reporting', 'Organisation']
+  };
+  var TOUTES = BASE.slice(); Object.keys(PAR).forEach(function (f) { PAR[f].forEach(function (c) { if (TOUTES.indexOf(c) < 0) TOUTES.push(c); }); });
   var M = {
+    competencesDe: function (f) { return PAR[f] || BASE; },
     MISSIONS: MISSIONS,
     zone: zone, voisines: function (v) { var n = norme(v); return ZONES.some(function (x) { return x.indexOf(n) >= 0; }); },
     POSTES: POSTES, GUIDES: GUIDES, FAMILLES: Object.keys(POSTES), norme: norme, connu: connu,
     famille: function (t) { var c = connu(t), n = norme(t); if (c) return c.f; for (var i = 0; i < MOTS.length; i++) if (MOTS[i][1].test(n)) return MOTS[i][0]; return 'Autre métier'; },
-    COMPETENCES: ['Excel', 'Saisie comptable', 'Rapprochement bancaire', 'Déclaration de TVA', 'États de synthèse', 'Paie', 'CNSS', 'Audit légal', 'Contrôle interne', 'Reporting', 'Budget', 'IFRS', 'Sage', 'SAP', 'Odoo', 'Power BI', 'Relance clients', 'Rédaction juridique'],
+    COMPETENCES: TOUTES,
     NATURES: ['Stage de fin d\'études (PFE)', 'Stage d\'application', 'Stage d\'observation', 'Stage d\'été', 'Stage de préembauche', 'Alternance'],
     DUREES: ['Moins d\'un mois', '1 mois', '2 mois', '3 mois', '4 mois', '5 mois', '6 mois', 'Plus de 6 mois', 'Durée à convenir'],
     CONTRATS: ['CDI', 'CDD', 'Contrat ANAPEC (insertion)', 'Freelance ou mission', 'Temps partiel', 'Contrat à convenir'],

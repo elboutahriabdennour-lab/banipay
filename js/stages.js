@@ -37,7 +37,7 @@
   // Corrections et mots ajoutés depuis l'administration.
   var donnees = function () { return donnees.p || (donnees.p = fetch('/api/stages-page?donnees=1').then(function (r) { return r.json(); }).catch(function () { return { annonces: [], mots: [] }; })); };
   function norme(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
-  function ico(n) { var NS = 'http://www.w3.org/2000/svg', v = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); v.setAttribute('class', 'i'); v.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '/carriere/icones.svg?v=2#' + n); v.append(u); return v; }
+  function ico(n) { var NS = 'http://www.w3.org/2000/svg', v = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); v.setAttribute('class', 'i'); v.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '/carriere/icones.svg?v=3#' + n); v.append(u); return v; }
   // Même présentation que dans la liste publique (api/stages-page.js, fonction ecriture).
   function ecrire(a, href, lettre) {
     var d = a.details || {}, o = a.sens === 'offre', c = el(href ? 'a' : 'div', null, 'ecr'), k = norme(a.metier).replace(/[^a-z]+/g, '-'); if (href) c.href = href;
@@ -158,7 +158,7 @@
   async function preparerCv() {
     var z = $('c-cv'); if (!z) return; z.addEventListener('change', function () { if (z.value === 'fichier') { z.value = ''; $('c-fichier').click(); } });
     $('c-fichier').onchange = function () { var x = this.files[0], a = $('c-cv-aide'); if (!x) return; if (x.size > 1.5e6 || !/\.pdf$/i.test(x.name)) { a.textContent = x.size > 1.5e6 ? 'Ce fichier est trop lourd (1,5 Mo au plus).' : 'Choisissez un fichier PDF.'; this.value = ''; return; } fichierCv = x; var o = z.querySelector('[value=perso]') || el('option'); o.value = 'perso'; o.textContent = x.name; z.insertBefore(o, z.lastElementChild); z.value = 'perso'; };
-    try { await script('/js/cv-modeles.js?v=3'); await script('/js/cv.js?v=11'); await window.TafirCV.pret; window.TafirCV.liste().forEach(function (c, i) { var o = el('option', window.TafirCV.nom(c) + (c.titre && c.titre !== window.TafirCV.metier(c) ? ' : ' + c.titre : '')); o.value = 'cv' + i; z.insertBefore(o, z.lastElementChild); }); if (z.querySelector('[value=cv0]')) z.value = 'cv0'; } catch (e) {}
+    try { await script('/js/cv-modeles.js?v=3'); await script('/js/cv.js?v=12'); await window.TafirCV.pret; window.TafirCV.liste().forEach(function (c, i) { var o = el('option', window.TafirCV.nom(c) + (c.titre && c.titre !== window.TafirCV.metier(c) ? ' : ' + c.titre : '')); o.value = 'cv' + i; z.insertBefore(o, z.lastElementChild); }); if (z.querySelector('[value=cv0]')) z.value = 'cv0'; } catch (e) {}
   }
   async function lirePdf(f) {
     var P = await import('/js/vendor/pdfjs/pdf.min.mjs'); P.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.mjs';
@@ -325,7 +325,7 @@
       var z = $('p-rapide'), o = sens() === 'offre', em = fp.querySelector('input[name=type]:checked').value === 'emploi', me = $('p-metier').value, vi = $('p-ville').value, ok = false;
       var seg = function (nom, l, v, f) { var g = el('div', null, 'seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', nom); l.forEach(function (x) { var b = el('button', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(x[0] === v)); b.onclick = function () { f(x[0]); }; g.append(b); }); return g; };
       var mettre = function () {
-        o = sens() === 'offre'; $('h-titre').textContent = o ? 'Trouvez votre stagiaire ou votre comptable' : 'Trouvez votre stage ou votre emploi'; $('h-sous').textContent = 'Comptabilité, finance et audit au Maroc. Gratuit.'; z.replaceChildren();
+        o = sens() === 'offre'; $('h-titre').textContent = o ? 'Trouvez votre stagiaire ou votre collaborateur' : 'Trouvez votre stage ou votre emploi'; $('h-sous').textContent = 'Comptabilité, finance et métiers de l\'entreprise au Maroc. Gratuit.'; z.replaceChildren();
         if (!$('p-qui').hidden) z.append(seg('Vous êtes', [['demande', 'Je cherche'], ['offre', 'Je recrute']], sens(), function (v) { fp.querySelector('input[value=' + v + ']').checked = true; adapter(); $('p-coller').hidden = true; mettre(); }));
         z.append(el('h2', o ? 'Qui cherchez-vous ?' : 'Que cherchez-vous ?'), seg('Stage ou emploi', [['stage', o ? 'Un stagiaire' : 'Un stage'], ['emploi', o ? 'Un salarié' : 'Un emploi']], em ? 'emploi' : 'stage', function (v) { em = v === 'emploi'; fp.querySelector('input[name=type][value=' + v + ']').checked = true; mettre(); }));
         var ch = el('div', null, 'choix-m'), i = el('input'), li = el('label', 'Métier'), v = el('input'), lv = el('label', 'Ville'), et = el('p', '', 'st-msg'); et.setAttribute('role', 'status');
@@ -363,6 +363,9 @@
     // Phrases à cliquer pour décrire l'offre ou se présenter.
     var idees = function () {
       var z = $('p-idees'), o = sens() === 'offre', f = M.famille($('p-metier').value || ''), cle = o + f; if (!z || z.dataset.cle === cle) return; z.dataset.cle = cle; z.replaceChildren();
+      // Les compétences proposées suivent le métier ; celles déjà cochées restent.
+      var zc = fp.querySelector('.coches>div'), pris = []; zc.querySelectorAll('input[name=comp]').forEach(function (x) { if (x.checked) pris.push(norme(x.value)); else x.closest('label').remove(); });
+      M.competencesDe(f).forEach(function (c) { if (pris.indexOf(norme(c)) >= 0) return; var l = el('label'), x = el('input'); x.type = 'checkbox'; x.name = 'comp'; x.value = c; x.dataset.libre = '1'; x.disabled = pris.length >= 8; l.append(x, c); zc.append(l); });
       (o ? M.MISSIONS[f] || M.MISSIONS['Autre métier'] : ['Je cherche à mettre en pratique ma formation.', 'Je suis disponible tout de suite.', 'Je suis à l\'aise avec Excel.', 'J\'ai déjà fait un stage dans ce métier.', 'Je peux me déplacer dans la région.']).forEach(function (t) { var b = el('button', t); b.type = 'button'; b.onclick = function () { var d = $('p-desc'); d.value = (d.value.trim() ? d.value.trim() + (o ? '\n' : ' ') : '') + t + (o ? '.' : ''); b.remove(); d.dispatchEvent(new Event('input', { bubbles: true })); }; z.append(b); });
     };
     fp.addEventListener('change', idees); setTimeout(idees, 0);
@@ -445,7 +448,7 @@
     if (em) un('contrat', o ? 'Quel contrat proposez-vous ?' : 'Quel contrat cherchez-vous ?', M.CONTRATS.slice(0, -1), d.contrat && d.contrat !== 'Contrat à convenir');
     else un('duree', o ? 'Combien de temps dure le stage ?' : 'Quelle durée de stage cherchez-vous ?', M.DUREES.slice(1, -1), a.duree && a.duree !== 'Durée à convenir', function (v) { return { duree: v }; });
     un('niveau', o ? 'Quel niveau d\'études faut-il au minimum ?' : 'Quel est votre niveau d\'études ?', (o ? [['Peu importe', 0]] : []).concat(M.NIVEAUX.filter(Boolean).map(function (n) { return [M.niveau(n), n]; })), a.niveau > 0, function (v) { return { niveau: v }; });
-    Q.push({ k: 'competences', t: o ? 'Que doit savoir faire la personne ?' : 'Que savez-vous faire ?', aide: 'Plusieurs réponses possibles, 8 au plus.', l: M.COMPETENCES, plus: 8, deja: d.competences || [], fait: (d.competences || []).length > 1, m: det('competences') });
+    Q.push({ k: 'competences', t: o ? 'Que doit savoir faire la personne ?' : 'Que savez-vous faire ?', aide: 'Plusieurs réponses possibles, 8 au plus.', l: M.competencesDe(a.metier), plus: 8, deja: d.competences || [], fait: (d.competences || []).length > 1, m: det('competences') });
     if (em) un('experience', o ? 'Quelle expérience demandez-vous ?' : 'Quelle est votre expérience ?', o ? ['Débutant accepté', '1 à 2 ans', '3 à 5 ans', 'Plus de 5 ans'] : [['Je débute', 'Débutant accepté'], '1 à 2 ans', '3 à 5 ans', 'Plus de 5 ans'], d.experience);
     un('remuneration', o ? 'Quelle rémunération proposez-vous ?' : 'Quelle rémunération souhaitez-vous ?', em ? ['Moins de 4 000 DH par mois', '4 000 à 6 000 DH par mois', '6 000 à 8 000 DH par mois', '8 000 à 12 000 DH par mois', 'Plus de 12 000 DH par mois', 'À négocier'] : ['Moins de 2 000 DH par mois', '2 000 à 3 000 DH par mois', 'Plus de 3 000 DH par mois', 'À négocier'].concat(o ? ['Stage non rémunéré'] : []), d.remuneration);
     un('debut', o ? 'Quand commence le poste ?' : 'Quand pouvez-vous commencer ?', [['Tout de suite', dans(1)], ['Dans un mois', dans(30)], ['Dans deux mois', dans(60)], ['Dans trois mois ou plus', dans(95)]], a.debut, function (v) { return { debut: v }; });

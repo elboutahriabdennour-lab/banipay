@@ -54,11 +54,11 @@ async function rpc(nom, args, jeton) {
 }
 async function envoyer(a, sujet, lignes, bouton, reponse, pieces) {
   lignes = lignes.filter(Boolean);
-  const texte = lignes.join('\n\n') + (bouton ? '\n\n' + bouton[0] + ' : ' + bouton[1] : '') + '\n\nTafir, stages et emplois en comptabilité, finance et audit';
+  const texte = lignes.join('\n\n') + (bouton ? '\n\n' + bouton[0] + ' : ' + bouton[1] : '') + '\n\nTafir, stages et emplois en comptabilité, finance et métiers de l\'entreprise';
   const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#14241F;max-width:560px">' +
     lignes.map(function (l) { return '<p style="margin:0 0 14px;white-space:pre-line">' + esc(l) + '</p>'; }).join('') +
     (bouton ? '<p style="margin:18px 0"><a href="' + esc(bouton[1]) + '" style="background:#1B5E4B;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;display:inline-block;font-weight:bold">' + esc(bouton[0]) + '</a></p>' : '') +
-    '<p style="margin:22px 0 0;font-size:12px;color:#5B6B64">Tafir, stages et emplois en comptabilité, finance et audit. Si ce message ne vous concerne pas, ignorez-le.</p></div>';
+    '<p style="margin:22px 0 0;font-size:12px;color:#5B6B64">Tafir, stages et emplois en comptabilité, finance et métiers de l\'entreprise. Si ce message ne vous concerne pas, ignorez-le.</p></div>';
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: EXPEDITEUR, to: [a], reply_to: reponse || CONTACT, subject: ligne(sujet, 150), text: texte, html: html, attachments: pieces }) });
   return r.ok;
 }
