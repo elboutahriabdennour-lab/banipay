@@ -54,6 +54,7 @@ Site : https://tafir.fr
 - [Suivi des factures clients et des relances : modèle Excel à télécharger](https://tafir.fr/modeles/suivi-factures-clients-excel-maroc.html): Modèle Excel pour suivre vos factures clients : reste à payer, jours de retard, statut et relance conseillée. Calcul automatique pour 60 factures.
 - [Tableau de bord d'indicateurs (marge, point mort, délai clients, BFR) : modèle Excel](https://tafir.fr/modeles/tableau-de-bord-indicateurs-excel-maroc.html): Modèle Excel de tableau de bord : marge brute, résultat estimé, point mort, délai de paiement des clients, BFR et part des factures en retard.
 - [Tableau d'amortissement en ligne (linéaire et dégressif)](https://tafir.fr/outils/tableau-amortissement-en-ligne.html): Calculez en ligne un tableau d'amortissement linéaire ou dégressif et téléchargez-le en CSV. Gratuit, sans inscription.
+- [Simulateur de salaire brut net au Maroc 2027 et bulletin de paie](https://tafir.fr/carriere/salaire.html): CNSS, AMO, impôt sur le revenu 2026 et 2027, coût employeur, bulletin de paie en PDF. Gratuit.
 - [Calculateur de seuil de rentabilité (point mort)](https://tafir.fr/outils/seuil-de-rentabilite-calculateur.html): Calculez votre seuil de rentabilité : le chiffre d'affaires minimum pour couvrir vos charges fixes. Gratuit, sans inscription.
 
 ## Stages
