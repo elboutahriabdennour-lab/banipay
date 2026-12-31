@@ -69,6 +69,6 @@ module.exports = async function handler(req, res) {
     return res.status(200).send(png);
   } catch (e) {
     if (e.message !== 'absente') console.error('stages-image', e.message);
-    res.setHeader('Cache-Control', 'no-store'); res.setHeader('Location', '/og-stages.jpg?v=4'); return res.status(302).end();
+    res.setHeader('Cache-Control', 'no-store'); res.setHeader('Location', '/og-stages.jpg?v=5'); return res.status(302).end();
   }
 };
