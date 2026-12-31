@@ -214,6 +214,8 @@
     var r = await api({ action: 'contacter', cv: cv, slug: fc.dataset.slug, nom: $('c-nom').value, email: $('c-email').value, message: $('c-msg').value, accord: $('c-ok').checked, equipe: surOffre && /équipe Tafir/.test($('c-ok').parentNode.textContent), site: $('c-site').value });
     if (r.erreur) { b.disabled = false; return dire(z, r.erreur, true); }
     dire(z, (surOffre ? (cv ? 'Candidature envoyée, avec votre CV.' : 'Candidature envoyée, sans CV.') : 'Message envoyé.') + ' La réponse arrivera dans votre boîte e-mail.'); $('c-msg').value = ''; etape('stage-contact');
+    // Le candidat vient de postuler : c'est le bon moment pour publier aussi sa demande.
+    if (surOffre && !$('c-suite')) { var su = el('div', null, 'a-completer'), lp = el('a', 'Publier ma demande', 'b'); su.id = 'c-suite'; lp.href = '/carriere/publier.html?type=demande'; su.append(el('p', 'Publiez aussi votre demande de stage ou d\'emploi : d\'autres recruteurs pourront vous écrire. C\'est gratuit.'), lp); z.after(su); }
   });
 
   function ici() {} // le menu dit déjà où l'on est

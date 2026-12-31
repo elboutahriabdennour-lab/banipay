@@ -320,13 +320,21 @@ const ACTIONS = {
     return [200, { statut: r.statut, prevenu: r.envoyer }];
   },
   // Administration : demande leur CV, une seule fois, aux candidats dont le profil en ligne n'en a pas.
-  async demander_accord(b, ip, jeton) {
+  // Administration : une seule fois par personne qui cherche un poste, propose de publier son profil et demande l'accord pour lire le CV.
+  async ecrire_candidats(b, ip, jeton) {
     if (!jeton) return [401, 'Connexion requise.'];
-    const l = await rpc('stage_admin_accords', {}, jeton); let n = 0, rates = 0;
-    for (const p of l.slice(0, 15)) {
-      if (!(await rpc('stage_admin_accord', { p_id: p.id, p_oui: true }, jeton))) continue;
-      const ok = await envoyer(p.email, 'Votre candidature : nous autorisez-vous à voir votre CV ?', ['Bonjour ' + p.nom + ',', 'Vous avez postulé à l\'offre « ' + p.titre + ' » sur Tafir. Votre CV a bien été transmis au recruteur.', 'L\'équipe Tafir aimerait aussi le lire, pour vérifier votre niveau et vous proposer d\'autres offres qui vous correspondent. Nous ne l\'ouvrirons pas sans votre accord.', 'Pour accepter, touchez le bouton, connectez-vous avec le même compte, puis choisissez « J\'accepte ».', 'C\'est facultatif : votre candidature continue dans tous les cas, et vous pouvez changer d\'avis à tout moment. Vous recevez cette demande une seule fois.'], ['Répondre', SITE + '/carriere/compte.html']).catch(function () { return false; });
-      if (ok) n++; else { rates++; await rpc('stage_admin_accord', { p_id: p.id, p_oui: false }, jeton).catch(function () {}); }
+    const l = await rpc('stage_admin_candidats', {}, jeton).catch(function (e) { if (e.statut === 404) return null; throw e; });
+    if (!l) return b.voir ? [200, { indisponible: true }] : [503, 'Lancez le fichier SQL 097 dans Supabase.'];
+    if (b.voir) return [200, { total: l.length, profil: l.filter(function (p) { return p.sans_profil; }).length, accord: l.filter(function (p) { return p.sans_accord; }).length }];
+    let n = 0, rates = 0;
+    for (const p of l.slice(0, 15)) { // 15 par clic : l'envoi doit finir en 30 secondes
+      if (!(await rpc('stage_admin_ecrire', { p_email: p.email, p_oui: true, p_accord: p.sans_accord }, jeton))) continue;
+      const espace = SITE + '/carriere/compte.html', lignes = [p.nom ? 'Bonjour ' + p.nom + ',' : 'Bonjour,', p.titre ? 'Merci d\'avoir postulé à l\'offre « ' + p.titre + ' » sur Tafir.' : 'Merci d\'utiliser Tafir pour votre recherche de stage ou d\'emploi.'];
+      if (p.sans_profil) lignes.push('Vous pouvez ' + (p.titre ? 'aussi ' : '') + 'publier votre propre demande de stage ou d\'emploi, gratuitement. Les recruteurs la voient et peuvent vous écrire, même pour des postes qui ne sont pas encore annoncés.', 'Indiquez le poste, la ville et vos compétences, puis joignez votre CV. Seul votre prénom apparaît sur la page publique.');
+      if (p.sans_accord) lignes.push((p.sans_profil ? 'Autre question' : 'Une question') + ' : acceptez-vous que l\'équipe Tafir lise le CV envoyé avec votre candidature, pour vérifier votre niveau et vous proposer d\'autres offres ? Si oui, touchez « J\'accepte » dans votre espace' + (p.sans_profil ? ' : ' + espace : '.'));
+      lignes.push('C\'est facultatif' + (p.titre ? ', et votre candidature continue dans tous les cas' : '') + '. Vous recevez ce message une seule fois.');
+      const ok = await envoyer(p.email, p.sans_profil ? 'Publiez votre demande de stage ou d\'emploi sur Tafir' : 'Votre candidature : nous autorisez-vous à voir votre CV ?', lignes, p.sans_profil ? ['Publier ma demande', SITE + '/carriere/publier.html?type=demande'] : ['Répondre', espace]).catch(function () { return false; });
+      if (ok) n++; else { rates++; await rpc('stage_admin_ecrire', { p_email: p.email, p_oui: false, p_accord: p.sans_accord }, jeton).catch(function () {}); }
       await new Promise(function (r) { setTimeout(r, 550); });
     }
     return [200, { envoyes: n, rates: rates, reste: Math.max(0, l.length - 15) }];

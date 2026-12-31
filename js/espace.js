@@ -88,11 +88,14 @@
     var p = pan('Administration'), t = el('div', null, 'adm-n'), avec = 0, ETAPE = { nouveau: 'À traiter', retenu: 'Retenue', attente: 'En attente', refuse: 'Non retenue' }, jr = function (x) { return new Date(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
     d.annonces.forEach(function (a) { if (a.sens === 'offre') avec += (a.gens || []).filter(function (g) { return g.cv; }).length; });
     [[d.candidatures, 'Candidatures'], [avec, 'Avec un CV'], [d.vues, 'Vues des annonces'], [d.offres, 'Offres en ligne'], [d.profils, 'Profils en ligne'], [d.messages, 'Messages de recruteurs']].forEach(function (x) { var k = el('div'); k.append(el('b', String(x[0])), el('span', x[1])); t.append(k); }); p.append(t);
-    // CV reçus avant que les candidats aient accepté que Tafir les lise : on leur demande.
-    var sans = {}, encours = 0; d.annonces.forEach(function (a) { if (a.sens === 'offre') (a.gens || []).forEach(function (g) { if (g.garde && !g.equipe) { if (g.demande) encours++; sans[g.email] = sans[g.email] || g.demande; } }); });
-    var af = Object.keys(sans).filter(function (k) { return !sans[k]; }).length;
-    if (af || encours) { var za = el('div', null, 'a-completer'), ma = msg(); za.append(el('p', af ? dit(af, 'candidat a envoyé son CV au recruteur seulement.', 'candidats ont envoyé leur CV au recruteur seulement.') + ' Demandez-leur l\'accord pour le lire : un e-mail part, une seule fois par personne.' : 'La demande est partie. Le bouton « Voir le CV » apparaît dès qu\'un candidat accepte.'));
-      if (af) za.append(bt('Demander leur accord (' + af + ')', '', async function (b) { if (!confirm('Envoyer cet e-mail à ' + dit(af, 'personne', 'personnes') + ' ?')) return; b.disabled = true; ma.dire('Envoi en cours…'); var x = await serveur((await T.session()) || s, { action: 'demander_accord' }); if (x.erreur) { b.disabled = false; return ma.dire(x.erreur, true); } b.remove(); ma.dire(dit(x.envoyes, 'e-mail envoyé.', 'e-mails envoyés.') + (x.rates ? ' ' + x.rates + ' à refaire.' : '') + (x.reste ? ' Rechargez la page pour envoyer les ' + x.reste + ' suivants.' : '')); })); za.append(ma); p.append(za); }
+    // Une seule fois par personne qui cherche un poste : publier son profil, et accepter que Tafir lise son CV.
+    var za = el('div', null, 'a-completer'), ma = msg(); za.hidden = true; za.append(el('h3', 'Écrire aux personnes qui cherchent un poste')); p.append(za);
+    serveur(s, { action: 'ecrire_candidats', voir: true }).then(function (v) {
+      if (v.erreur || (!v.indisponible && !v.total)) return; za.hidden = false;
+      if (v.indisponible) return za.append(el('p', 'Lancez le fichier SQL 097 dans Supabase, puis rechargez cette page.'));
+      za.append(el('p', [v.profil ? dit(v.profil, 'personne n\'a pas encore de profil : l\'e-mail lui propose de publier sa demande.', 'personnes n\'ont pas encore de profil : l\'e-mail leur propose de publier leur demande.') : '', v.accord ? 'Il demande aussi l\'accord pour lire ' + (v.accord > 1 ? v.accord + ' CV.' : '1 CV.') : '', 'Chaque personne le reçoit une seule fois.'].filter(Boolean).join(' ')),
+        bt('Envoyer l\'e-mail (' + v.total + ')', '', async function (b) { if (!confirm('Envoyer cet e-mail à ' + dit(v.total, 'personne', 'personnes') + ' ?')) return; b.disabled = true; ma.dire('Envoi en cours…'); var x = await serveur((await T.session()) || s, { action: 'ecrire_candidats' }); if (x.erreur) { b.disabled = false; return ma.dire(x.erreur, true); } b.remove(); ma.dire(dit(x.envoyes, 'e-mail envoyé.', 'e-mails envoyés.') + (x.rates ? ' ' + x.rates + ' à refaire.' : '') + (x.reste ? ' Rechargez la page pour envoyer les ' + x.reste + ' suivants.' : '')); }), ma);
+    });
     var bloc = function (titre, l, vide, of) {
       p.append(el('h3', titre, 'adm-t')); if (!l.length) return p.append(el('p', vide, 'st-aide'));
       l.forEach(function (a) {

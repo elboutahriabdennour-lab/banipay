@@ -325,3 +325,4 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}.haut{height:54px}
 button.depart{font:inherit;text-align:left;background:#fff;cursor:pointer;width:100%}button.depart[aria-pressed=true]{border:2px solid var(--cobalt)}.autre-compte{margin:20px 0}
 .b.petit{width:auto;min-height:40px;padding:8px 16px;margin:8px 0 0;font-size:15px}.adm-g .st-msg:empty{display:none}
 .a-completer>p:first-child{margin-top:0}
+.a-completer>h3:first-child{margin:0 0 8px;font:700 20px/1.25 'Gabarito','Inter',sans-serif}#c-suite{margin-top:16px}
