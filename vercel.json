@@ -110,6 +110,11 @@
       "permanent": false
     },
     {
+      "source": "/carriere/:page(compte|publier|cv|salaire|conditions|alertes|gerer)",
+      "destination": "/carriere/:page.html",
+      "permanent": false
+    },
+    {
       "source": "/candidat",
       "destination": "/carriere/publier.html?type=demande",
       "permanent": false
