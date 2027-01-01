@@ -95,6 +95,13 @@
       l.forEach(function (x) { zp.append(el('span', (x.pub === 'comptable-confirme-geeks' ? 'Comptable confirmé, Les Geeks de la Finance' : x.pub) + ' : ' + dit(x.vues, 'personne l\'a vue', 'personnes l\'ont vue') + ', ' + dit(x.clics, 'a cliqué', 'ont cliqué') + (x.vues ? ' (' + Math.min(100, Math.round(x.clics / x.vues * 100)) + ' %)' : '') + ', ' + dit(x.whatsapp, 'a ouvert WhatsApp', 'ont ouvert WhatsApp') + ', ' + dit(x.appels, 'a touché le téléphone', 'ont touché le téléphone') + '. ' + x.clics_semaine + ' clic' + (x.clics_semaine > 1 ? 's' : '') + ' ces 7 derniers jours.')); });
       zp.append(el('span', 'Chaque personne compte une seule fois. Les visites des administrateurs connectés ne comptent pas.', 'st-aide'));
     });
+    // Facture gratuite : les contacts laissés avant le PDF.
+    var zf = el('div', null, 'suivi-r'); zf.append(el('b', 'Contacts de la facture gratuite'), el('span', 'Chargement…')); p.append(zf);
+    T.adminBase('outil_admin_contacts').then(function (x) {
+      zf.lastChild.remove(); if (!x) return zf.append(el('span', 'La demande de contact n\'est pas activée. Lancez le fichier SQL 103 dans Supabase pour l\'activer.')); if (!x.total) return zf.append(el('span', 'Aucun contact pour l\'instant.'));
+      zf.append(el('span', dit(x.total, 'contact', 'contacts') + ', dont ' + x.accords + ' avec l\'accord pour être contacté.')); var ul = el('ul', null, 'contacts-f');
+      x.liste.forEach(function (c) { var li = el('li'), b = bt('Effacer', 'c', async function () { if (!confirm('Effacer ce contact ?')) return; if (await T.adminBase('outil_admin_effacer', { p_id: c.id })) li.remove(); }); b.setAttribute('aria-label', 'Effacer ' + c.contact); li.append(el('b', c.contact), el('span', jr(c.vu_le) + (c.fois > 1 ? ', ' + c.fois + ' fois' : '')), el('span', c.accord ? 'Accepte d\'être contacté' : 'Ne pas contacter', c.accord ? 'oui' : 'non'), b); ul.append(li); }); zf.append(ul);
+    });
     // Une seule fois par personne qui cherche un poste : publier son profil, et accepter que Tafir lise son CV.
     var za = el('div', null, 'a-completer'), ma = msg(); za.hidden = true; za.append(el('h3', 'Écrire aux personnes qui cherchent un poste')); p.append(za);
     serveur(s, { action: 'ecrire_candidats', voir: true }).then(function (v) {

@@ -266,6 +266,7 @@
     };
     var t = new URLSearchParams(location.search).get('type');
     if (t === 'offre') fp.querySelector('input[value=offre]').checked = true;
+    if (new URLSearchParams(location.search).get('pour') === 'emploi') fp.querySelector('input[name=type][value=emploi]').checked = true;
     if (t === 'offre' || t === 'demande') $('p-qui').hidden = true; // déjà répondu en choisissant l'espace
     // Compétences libres : la personne ajoute les siennes, elles rejoignent les autres cases.
     var ajouterComp = function (t) {
@@ -394,7 +395,7 @@
       if (m.length) { $(m[0][0]).focus({ preventScroll: true }); $(m[0][0]).scrollIntoView({ block: 'center' }); }
       return m.length;
     };
-    var tm = new URLSearchParams(location.search).get('metier'); if (tm && !$('p-metier').value) $('p-metier').value = tm;
+    var tm = new URLSearchParams(location.search).get('metier'); if (tm && !$('p-metier').value) $('p-metier').value = tm; var tv = new URLSearchParams(location.search).get('ville'); if (tv && !$('p-ville').value) $('p-ville').value = tv.slice(0, 50);
     var cochees = function (n) { return Array.from(fp.querySelectorAll('input[name=' + n + ']:checked')).map(function (x) { return x.value; }); };
     var enStage = function () { return fp.querySelector('input[name=type]:checked').value === 'stage'; };
     var dureeTexte = function () { var v = function (i) { return $(i).value.trim(); }, c = v('p-contrat'); return enStage() ? v('p-duree-s') : c + (c && !$('z-duree').hidden && v('p-duree') ? ', ' + v('p-duree') : ''); };

@@ -6,7 +6,7 @@ Pour qui : TPE, PME, indépendants et auto-entrepreneurs au Maroc, et leurs comp
 Prix : gratuit pour commencer.
 Fonctionnement : application web (téléphone et ordinateur), sans installation. Le comptable consulte et exporte les documents (PDF, CSV).
 Données : chaque entreprise ne voit que ses propres documents.
-Langue : français.
+Langue : français, avec deux pages de présentation en arabe (https://tafir.fr/ar/).
 Limites : Tafir n'est pas un cabinet juridique ni comptable.
 Site : https://tafir.fr
 
@@ -15,6 +15,7 @@ Site : https://tafir.fr
 - [Accueil](https://tafir.fr/) : présentation du service
 - [Mentions obligatoires d'une facture au Maroc](https://tafir.fr/ressources/mentions-obligatoires-facture-maroc.html) : ICE, numérotation, TVA, conservation, avec sources officielles
 - [Calculateur de TVA au Maroc](https://tafir.fr/outils/calculateur-tva-maroc.html) : HT vers TTC et inversement
+- [Facture gratuite au Maroc](https://tafir.fr/outils/facture-gratuite-maroc.html) : facture ou devis en PDF, sans compte
 - [Ressources : tous les guides](https://tafir.fr/ressources/) : liste des guides de facturation pour le Maroc
 - [Facture proforma au Maroc](https://tafir.fr/ressources/facture-proforma-maroc.html) : rôle, mentions, numérotation
 - [Bon de livraison et bon de commande au Maroc](https://tafir.fr/ressources/bon-de-livraison-bon-de-commande-maroc.html) : rôle, mentions, lien avec la facture
@@ -62,3 +63,5 @@ Site : https://tafir.fr
 - [Espace candidats](https://tafir.fr/carriere/candidats): offres en ligne, publication d'une recherche, alertes par e-mail.
 - [Espace entreprises](https://tafir.fr/carriere/entreprises): publication d'une offre, profils des candidats.
 - [Créer un CV gratuit](https://tafir.fr/carriere/cv.html): 56 modèles dont 30 à une colonne pour les logiciels de recrutement (ATS), un CV par métier, import d'un CV existant, PDF et Word, avec un compte gratuit.
+
+- [Préparer son entretien en comptabilité](https://tafir.fr/comptabilite/entretien-comptable-maroc.html): 20 questions avec réponses et 6 exercices corrigés.

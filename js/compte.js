@@ -84,6 +84,7 @@
       if (w) w.location.href = u; else { var a = document.createElement('a'); a.href = u; a.download = x.nom; document.body.append(a); a.click(); a.remove(); } setTimeout(function () { URL.revokeObjectURL(u); }, 6e5); return '';
     },
     // Administrateur : résultats des publicités. null si le SQL 099 n'est pas encore lancé.
+    adminBase: async function (nom, args) { try { var s = await session(), r = s && await fetch(URL_B + '/rest/v1/rpc/' + nom, { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + s.t, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) }); return r && r.ok ? await r.json() : null; } catch (e) { return null; } },
     adminPub: async function () { try { var s = await session(), r = s && await fetch(URL_B + '/rest/v1/rpc/stage_admin_pub', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + s.t, 'Content-Type': 'application/json' }, body: '{}' }); return r && r.ok ? await r.json() : null; } catch (e) { return null; } },
     // Vrai si ce compte ne peut pas faire l'action. voulu : 'candidat' ou 'pro'.
     refuse: function (x, voulu) { return !!(x && !x.libre && x.type && (x.type === 'candidat') !== (voulu === 'candidat')); },

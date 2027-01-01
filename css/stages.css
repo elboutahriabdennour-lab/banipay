@@ -345,3 +345,5 @@ button.depart{font:inherit;text-align:left;background:#fff;cursor:pointer;width:
 .sal details.partie{margin-top:26px}.bul legend{margin-bottom:12px}
 .suivi-r{display:grid;gap:4px;justify-items:start;margin:14px 0 4px;padding:14px 16px;border-radius:12px;background:var(--clair);font-size:15px}.suivi-r b{font-size:16.5px}.suivi-r .b{margin-top:8px}
 .apercu-m{width:100%;margin-top:10px;padding:16px;border-radius:10px;background:#fff}.apercu-m .st-aide{margin:0 0 6px;overflow-wrap:anywhere}
+
+.contacts-f{list-style:none;margin:8px 0 0;padding:0;max-height:340px;overflow:auto}.contacts-f li{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:8px 0;border-top:1px solid #C9DDD2}.contacts-f b{overflow-wrap:anywhere}.contacts-f .oui{color:#1B5E4B;font-weight:600}.contacts-f .non{color:#B23A2E}.contacts-f button{margin-left:auto}

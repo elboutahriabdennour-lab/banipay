@@ -199,6 +199,14 @@ const ACTIONS = {
     await rpc('stage_pub', { p_secret: secret(), p_pub: id, p_geste: g, p_visiteur: cle(ip + agent), p_reseau: cle(ip), p_lieu: ligne(b.lieu, 60), p_email: t ? t.email : '' }).catch(function (e) { if (e.statut !== 404) console.error('stages pub', e.message); });
     return [200, { ok: true }];
   },
+  // Facture gratuite sans compte : le contact laissé avant le PDF. Sans le SQL 103, la page ne demande rien.
+  async facture_etat() { const ok = await rpc('outil_contact_etat', { p_secret: secret() }).catch(function () { return false; }); return [200, { actif: ok === true }]; },
+  async facture_contact(b, ip, jeton, agent) {
+    if (!agent || /bot|crawl|spider|preview|headless/i.test(agent)) return [200, { ok: true }];
+    const t = ligne(b.contact, 120), n = t.replace(/[\s.\-()]/g, ''), mail = emailOk(t); if (!mail && !/^\+?\d{9,14}$/.test(n)) return [400, 'Écrivez un e-mail ou un numéro WhatsApp complet.'];
+    const ok = await rpc('outil_contact', { p_secret: secret(), p_genre: mail ? 'email' : 'telephone', p_contact: mail ? t.toLowerCase() : n, p_accord: b.accord === true, p_reseau: empreinte(secret() + '|outil|' + ip).slice(0, 32) });
+    return [200, { ok: ok === true }];
+  },
   // CV enregistrés dans le compte, seulement à la demande de la personne.
   // Badge « Entreprise vérifiée » : la personne donne l'ICE, l'administrateur contrôle.
   async entreprise(b, ip, jeton) {
